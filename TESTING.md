@@ -66,3 +66,5 @@ First complex run f177d0e recovered 172 of 175 tasks, with one extra from an age
 5629248 on e712854 recovered 129/130 tasks with one extra (logo in an agency update) and one miss (ticket routing). This failed the no-extra requirement. The set is now regression data.
 
 Release checks passed 32 domain tests, 4 Chrome journeys, 6 backend tests, 41 plan cases, lint, type checking and build. Long source and findings were checked at 320, 390, 760, 761, 820, 1120 and 1806 pixels. Native zoom and physical mobile devices remain unverified.
+
+H005 trace at ce81d62. The clause and request role were correct. The candidate matcher returned only activity feed, whereas replacing assignment with document preserved both requested features. The fault was a missing object family before uploads. F073 also missed a qualified chart phrase and treated a requested dashboard view as an existing destination. Require exact precision and recall on each suite with --strict.

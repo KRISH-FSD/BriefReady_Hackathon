@@ -76,7 +76,7 @@ function run(name, rows) {
   );
   if (
     args.includes("--strict") &&
-    (!(precision === 1 && recall >= 0.98) || leaks)
+    (!(precision === 1 && recall === 1) || leaks)
   )
     process.exitCode = 1;
 }
@@ -121,4 +121,10 @@ if (args.includes("--audit")) {
   const cases = load("task-audit");
   assert.equal(cases.length, 20);
   run("audit", cases);
+}
+
+if (args.includes("--transfer")) {
+  const cases = load("task-transfer");
+  assert.equal(cases.length, 40);
+  run("transfer", cases);
 }

@@ -65,3 +65,5 @@ Codex authored the 50 complex English messages and expected task phrases after f
 Codex added supplier safeguards, format and workflow detection. The 30 final synthetic messages were authored and labelled by Codex after freezing 5629248 and committed before scoring. These examples have no independent annotation.
 
 After 260c72e, Codex prepared 20 further synthetic English messages with expected tasks, including unfamiliar supplier actions. Labels were committed before scoring.
+
+Codex traced H005 with a one-word substitution and added an exact task benchmark gate.
