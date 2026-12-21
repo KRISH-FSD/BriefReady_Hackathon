@@ -27,3 +27,5 @@ User confirmed build window open. Setup 0d55b4f, analysis caccd83, review b026f2
 Dashboard update — delivered linked mobile source navigation, finding filters and category readiness. Browser extraction benchmark and responsive checks recorded in TESTING.md.
 
 Phase 7 adds a standalone build guide, release journeys and split evaluation data. Live key and public hosting checks are separate from the local test run.
+
+21 December 2026 · Codex delivered intelligence phases in 5cfa8fd, 395aba0, 7c9f579, 5dd7bb5, 640328d, 8daf8df, 365627c, cdae847 and 30ca5b9 with a follow-up for overlapping evidence and quote eligibility. See TESTING.md for outcomes. User chose local use and deferred deployment. Outstanding evaluation includes independent labels, unseen task accuracy, live Gemini if enabled and manual accessibility verification.

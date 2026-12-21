@@ -140,6 +140,15 @@ export function LocalReview({
                 accept({
                   id: Math.max(-1, ...rows.map((i) => i.id)) + 1,
                   label: "Verified task",
+                  speaker: "client",
+                  evidence: [
+                    {
+                      sourceId: "request",
+                      quote: q,
+                      start: source.indexOf(q),
+                      end: source.indexOf(q) + q.length,
+                    },
+                  ],
                   category: "Scope",
                   quote: q,
                   method,

@@ -1,3 +1,4 @@
+import { eligibleQuote } from "./context.ts";
 import { ClientReplies } from "./ClientReplies";
 import { additional } from "./decisions.ts";
 import { Findings, Readiness } from "./Dashboard";
@@ -566,15 +567,29 @@ export function Review({
                     if (
                       start < 0 ||
                       !quote.trim() ||
-                      source.lastIndexOf(quote) !== start
+                      source.lastIndexOf(quote) !== start ||
+                      !eligibleQuote(source, quote, rows)
                     )
                       return alert(
-                        "Paste an exact, unique phrase from the request.",
+                        "Use a unique client phrase for new work. Resolve any uncertainty or exclusions in Findings first.",
                       );
                     dispatch({
                       rows: [
-                        ...rows,
+                        ...rows.filter(
+                          (i) => !(task && i.task && i.status === "Missing"),
+                        ),
                         {
+                          speaker: "client",
+                          method: "reviewer",
+                          polarity: "include",
+                          evidence: [
+                            {
+                              sourceId: "request",
+                              quote,
+                              start,
+                              end: start + quote.length,
+                            },
+                          ],
                           id: Math.max(-1, ...rows.map((i) => i.id)) + 1,
                           category: "Scope",
                           quote,

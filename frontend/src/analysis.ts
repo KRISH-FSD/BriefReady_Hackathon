@@ -364,7 +364,10 @@ export function analyse(text: string) {
     const work = s.matchAll(
       /\b(?:(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)[ -]page\s+)?(?:e-?commerce |portfolio |business |mobile |web |landing |booking |brand |online |marketing )?(?:about us page|website|site|app(?:lication)?|store|logo|dashboard|portal|platform|page|identity|brochure|flyer|blog|shop|chatbot|video|poster|API|newsletter|web app)\b(?: redesign)?/gi,
     );
+    const occupied = new Set<number>();
     for (const hit of work) {
+      for (let j = hit.index; j < hit.index + hit[0].length; j++)
+        occupied.add(j);
       const prefix = s.slice(0, hit.index);
       if (
         /\b(?:our|the|your|my) $/i.test(prefix) &&
@@ -386,6 +389,7 @@ export function analyse(text: string) {
     for (const feature of s.matchAll(
       /\b(?:admin panel|live booking|paid orders|user profiles?|my orders|customer accounts?|saas|automation|ui\/ux|prototype|gallery|mobile responsive|live chat|SMS alerts|(?:online |card )?payments?(?: integration| gateway)?|(?:csv|pdf|excel|data) exports?|password (?:reset|recovery)|offline (?:access|mode)|(?:weekly|daily|monthly) reports?|appointment scheduling|two-factor authentication|email notifications?|file uploads?|social login|product filters?|multi-factor authentication|inventory management|order history|contact form|user login|login|registration|shopping cart|checkout|push notifications|pickup (?:time )?slots?|search|order tracking|dark mode|social media kit|style guide|bookings?|reservations?|online orders?|SEO)\b/gi,
     )) {
+      if (occupied.has(feature.index)) continue;
       add("Scope", "Feature", feature[0], offset + feature.index, "", true);
     }
     for (const vague of s.matchAll(vagueTerms)) {

@@ -56,3 +56,39 @@ test("reply suggestions require a unique, specific, unresolved target", () => {
   }
   assert.equal(rows.find((i) => i.category === "Deadline")?.status, "Missing");
 });
+
+import { eligibleQuote } from "../src/context.ts";
+test("nested task words stay attached to their deliverable", () => {
+  const tasks = analyse("Build a booking site. Add login.").filter(
+    (i) => i.task,
+  );
+  assert.deepEqual(
+    tasks.map((i) => i.quote),
+    ["booking site", "login"],
+  );
+});
+test("manual and provider evidence must be unique and eligible", () => {
+  for (const source of [
+    "Me: Add reports",
+    "No reports",
+    "Maybe reports",
+    "reports and reports",
+    "If time permits, add reports",
+    "Add daily reports",
+    "We have reports",
+    "Add reportsNow",
+  ]) {
+    assert.equal(
+      eligibleQuote(source, "reports", analyse(source)),
+      false,
+      source,
+    );
+  }
+  assert.ok(
+    eligibleQuote(
+      "Build custom reports",
+      "custom reports",
+      analyse("Build custom reports"),
+    ),
+  );
+});

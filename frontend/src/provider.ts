@@ -1,4 +1,4 @@
-import { clauses } from "./clauses.ts";
+import { eligibleQuote } from "./context.ts";
 import type { Item } from "./analysis.ts";
 export type Engine = "patterns" | "ollama" | "gemini";
 export async function suggest(
@@ -34,7 +34,7 @@ export async function suggest(
     data.candidates.length > 100
   )
     throw Error();
-  const parts = [...clauses(source)];
+
   const accepted: { quote: string; method: "spacy" | "model" }[] = [];
   for (const candidate of data.candidates) {
     const q = candidate?.quote;
@@ -47,25 +47,7 @@ export async function suggest(
       !["model", "spacy"].includes(candidate.method)
     )
       continue;
-    const start = source.indexOf(q);
-    if (
-      start < 0 ||
-      source.lastIndexOf(q) !== start ||
-      rows.some(
-        (i) =>
-          i.quote === q ||
-          (i.start <= start &&
-            i.start + i.quote.length >= start + q.length &&
-            (i.status === "Unclear" ||
-              i.polarity === "exclude" ||
-              i.category === "Inputs")),
-      )
-    )
-      continue;
-    const part = parts.find(
-      (c) => c.offset <= start && c.offset + c.s.length >= start + q.length,
-    );
-    if (part?.speaker === "client" && !part.question)
+    if (eligibleQuote(source, q, rows))
       accepted.push({ quote: q, method: candidate.method });
   }
   return {

@@ -98,3 +98,46 @@ export function riskReason(item: Item) {
       return "This decision can change the work or the estimate.";
   }
 }
+
+// Verify both boundaries and context for manually supplied and provider quotes.
+export function eligibleQuote(source: string, quote: string, rows: Item[]) {
+  const start = source.indexOf(quote);
+  if (!quote.trim() || start < 0 || source.lastIndexOf(quote) !== start)
+    return false;
+  const end = start + quote.length;
+  if (
+    /[\p{L}\d_]$/u.test(source.slice(0, start)) ||
+    /^[\p{L}\d_]/u.test(source.slice(end))
+  )
+    return false;
+  const part = [...clauses(source)].find(
+    (c) => c.offset <= start && c.offset + c.s.length >= end,
+  );
+  if (
+    !part ||
+    part.speaker !== "client" ||
+    part.question ||
+    mixedLanguage.test(part.s) ||
+    isBackground.test(part.s) ||
+    hedged.test(part.s) ||
+    revisionCue.test(part.s)
+  )
+    return false;
+  if (
+    /\b(no|not|never|without|avoid|remove|exclude|skip|except|unless|if|later|might|optional|or|may|ignore)\b|n['’]t\b/i.test(
+      part.s,
+    )
+  )
+    return false;
+  return !rows.some((i) =>
+    (i.evidence?.length ? i.evidence : [i]).some(
+      (e) =>
+        e.start < end &&
+        e.start + e.quote.length > start &&
+        (i.task ||
+          i.polarity === "exclude" ||
+          i.status === "Unclear" ||
+          i.category === "Inputs"),
+    ),
+  );
+}
