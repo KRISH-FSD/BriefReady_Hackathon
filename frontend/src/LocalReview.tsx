@@ -39,9 +39,7 @@ export function LocalReview({
     status(
       engine === "gemini"
         ? "Checking with Google Gemini…"
-        : engine === "ollama"
-          ? "Checking with the local model…"
-          : "Checking phrases…",
+        : "Checking phrases…",
     );
     setQuotes([]);
     const timer = setTimeout(() => client.abort(), 16000);
@@ -76,8 +74,8 @@ export function LocalReview({
     <details style={{ marginTop: 18 }}>
       <summary>Check for missed tasks</summary>
       <p>
-        Send the original request above to the local BriefReady service. Choose
-        a phrase check or include Llama 3.2 on this device.
+        Send the original request above to the local BriefReady service. Check
+        phrases with spaCy.
       </p>
       <div className="line">
         <button
@@ -86,12 +84,6 @@ export function LocalReview({
           onClick={() => run("patterns")}
         >
           Check phrases
-        </button>
-        <button
-          disabled={busy || source.length > 1200}
-          onClick={() => run("ollama")}
-        >
-          Include local AI
         </button>
       </div>
       {cloud && (
@@ -120,9 +112,7 @@ export function LocalReview({
           </dialog>
         </>
       )}
-      {source.length > 1200 && (
-        <small>Local AI supports short messages up to 1,200 characters.</small>
-      )}
+
       {busy && (
         <button onClick={() => controller.current?.abort()}>Cancel</button>
       )}

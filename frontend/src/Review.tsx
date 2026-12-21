@@ -1,3 +1,4 @@
+import { QuestionReview } from "./QuestionReview";
 import { eligibleQuote } from "./context.ts";
 import { ClientReplies } from "./ClientReplies";
 import { additional } from "./decisions.ts";
@@ -682,6 +683,11 @@ export function Review({
                 <h2>Client questions</h2>
                 <CopyText title="questions" text={questions} />
               </div>
+              <QuestionReview
+                source={source}
+                rows={rows}
+                apply={(updated) => dispatch({ rows: updated })}
+              />
               {!open.length && <p>All questions resolved.</p>}
               {open.length > 0 && (
                 <ClientReplies

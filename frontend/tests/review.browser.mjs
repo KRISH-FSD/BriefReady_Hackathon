@@ -263,3 +263,77 @@ test("long findings keep source accessible and reflow across the breakpoint", as
     await row.locator("summary").click();
   }
 });
+
+test("question refinement needs consent, selection and one undo", async (t) => {
+  const server = await preview({
+    preview: { host: "127.0.0.1", port: 0, open: false },
+  });
+  t.after(() => server.close());
+  const browser = await chromium.launch({
+    channel: process.env.CHROME_CHANNEL || "chrome",
+  });
+  t.after(() => browser.close());
+  const p = await browser.newPage({ viewport: { width: 390, height: 760 } });
+  p.setDefaultTimeout(5000);
+  const btn = (name) => p.getByRole("button", { name, exact: true });
+  const calls = [];
+  await p.route("**/api/capabilities", (r) =>
+    r.fulfill({ json: { gemini: true } }),
+  );
+  await p.route("**/api/analyse**", (r) => {
+    const request = r.request(),
+      body = request.postDataJSON();
+    calls.push({
+      url: request.url(),
+      consent: request.headers()["x-briefready-consent"],
+      body,
+    });
+    const target = body.targets.find((i) => i.topic === "Pages");
+    return r.fulfill({
+      json: {
+        ok: true,
+        runId: body.runId,
+        version: 1,
+        picks: [
+          {
+            id: target.id,
+            choice: calls.length === 1 ? 1 : 900,
+            reason: "specificity",
+          },
+        ],
+      },
+    });
+  });
+  await p.goto(server.resolvedUrls.local[0]);
+  await btn("Website redesign").click();
+  await btn("Analyse request").click();
+  await btn("Questions (4)").click();
+  const pages = p.getByLabel("Question for Pages");
+  const before = await pages.inputValue();
+  await btn("Preview Gemini review").click();
+  assert.match(
+    await p.getByLabel("Gemini question data").inputValue(),
+    /three-page site/,
+  );
+  await p.keyboard.press("Escape");
+  assert.equal(calls.length, 0);
+  await btn("Preview Gemini review").click();
+  await btn("Send once to Google").click();
+  await btn("Apply selected wording").waitFor();
+  assert.equal(calls.length, 1);
+  assert.match(calls[0].url, /engine=questions$/);
+  assert.equal(calls[0].consent, calls[0].body.runId);
+  assert.equal(await pages.inputValue(), before);
+  await p.locator(".questionReview input").check();
+  await btn("Apply selected wording").click();
+  assert.notEqual(await pages.inputValue(), before);
+  await btn("Undo").click();
+  assert.equal(await pages.inputValue(), before);
+  await btn("Preview Gemini review").click();
+  await btn("Send once to Google").click();
+  await p.getByText(/invalid result/).waitFor();
+  assert.equal(await pages.inputValue(), before);
+  assert.ok(
+    await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  );
+});

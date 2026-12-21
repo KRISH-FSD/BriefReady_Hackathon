@@ -1,6 +1,6 @@
 import { eligibleQuote } from "./context.ts";
 import type { Item } from "./analysis.ts";
-export type Engine = "patterns" | "ollama" | "gemini";
+export type Engine = "patterns" | "gemini";
 export async function suggest(
   engine: Engine,
   source: string,

@@ -509,3 +509,8 @@ html:has(.answerDialog[open]) {
 
 
 @media (min-width: 761px) { .app main.workspace {padding-bottom: 14px;} }
+
+.questionReview {margin-block: 1rem;}
+.questionReview article strong {font-size: 1rem;}
+.questionReview article label {display:flex; align-items:baseline; gap:.6rem; max-width:100%; cursor:pointer;}
+.questionReview article input[type=checkbox] {width:auto; flex:none; accent-color: var(--accent);}

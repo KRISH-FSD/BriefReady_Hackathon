@@ -75,3 +75,5 @@ Codex authored 40 synthetic client messages and expected tasks after freezing 4f
 Codex added contextual clarification wording and tests with synthetic requests.
 
 Codex implemented the spaCy and Gemini question selection endpoint. Tests use mocked Gemini results, malformed choices and timeout simulation.
+
+Codex added browser comparison, explicit Gemini preview and reviewer selection. The new browser test intercepts cloud requests and uses synthetic responses.
