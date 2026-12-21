@@ -7,6 +7,12 @@ const features =
 // Preserve the scope of named artifacts. A prototype of an app, for
 // example, is a single design deliverable.
 const artifacts = [
+  /\b(?:notifications?|settings|control|management|moderation|reporting|analytics|billing|activity|filters?) panels?\b/gi,
+  /\b(?:RSVP|attendance|contact request|consent|medical history|enrollment|enrolment|cancellation|waitlist|return|refund|request for quote|membership|event signup|volunteer signup) forms?\b/gi,
+  /\b(?:price|pricing|rate|stock|guest|attendee|vendor|waiting|mailing|inventory|product|service) lists?\b/gi,
+  /\b(?:donation|donate|booking|registration|checkout|referral|unsubscribe|invitation|invite|reset|calendar|sign[- ]?up) (?:links?|buttons?)\b/gi,
+  /\b(?:RSS|Atom|news|activity|product|event|social media|data) feeds?\b/gi,
+  /\b(?:progress|attendance|expense|time|shipment|delivery|inventory|conversion|goal|application|task|status|project|payment|sales|mileage|location) tracking\b/gi,
   /\b(?:customer|user|client|staff|manager|operations|finance|inventory|performance|project|student|vendor|revenue|business|marketing|team|order|support) dashboards?\b/gi,
   /\b(?:real estate|restaurant|school|company|corporate|nonprofit|personal|photography|travel|hotel|agency|wedding|educational|membership|charity|medical|fitness|news) (?:website|site)s?\b/gi,
   /\b(?:volunteer|event|member|online|user|student|participant|vendor|team|guest|attendee) registration(?: forms?)?\b/gi,

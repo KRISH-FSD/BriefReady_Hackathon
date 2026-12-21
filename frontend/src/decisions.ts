@@ -330,7 +330,17 @@ export function checkConflicts(rows: Item[]) {
           /(?<!social |google |apple |facebook |admin |staff )\blogin\b/i.test(
             i.quote,
           )) ||
-        (/checkout|paid orders/i.test(subject) && /payment/i.test(i.quote)),
+        (/\bcheckout\b/i.test(subject) &&
+          /\b(?:no|without|exclude|skip|remove|avoid) (?:any )?checkout\b/i.test(
+            i.quote,
+          )) ||
+        (/checkout|paid orders/i.test(subject) &&
+          /payment/i.test(i.quote) &&
+          !(
+            /checkout/i.test(subject) &&
+            /\b(?:online|card|digital) payments?\b/i.test(i.quote) &&
+            !/\b(?:all|any) payments?\b/i.test(i.quote)
+          )),
     );
     if (conflict) {
       const kind = access ? "login" : subject;

@@ -97,3 +97,40 @@ test("distinguish compatible alternatives from contradictory revisions", () => {
   assert.deepEqual(tasks("Add a blog. Build a shop instead."), []);
   assert.deepEqual(tasks("No login. Enable login instead."), []);
 });
+
+test("channel exclusions do not exclude checkout or imply another method", () => {
+  assert.deepEqual(tasks("Add guest checkout. Skip card payments."), [
+    "guest checkout",
+  ]);
+  for (const text of [
+    "Add guest checkout. No checkout.",
+    "Include checkout. No payments.",
+    "Add guest checkout. No guest checkout.",
+  ])
+    assert.deepEqual(tasks(text), [], text);
+});
+test("polite requests still respect conditions and speakers", () => {
+  assert.deepEqual(tasks("Could you also please include a consent form?"), [
+    "consent form",
+  ]);
+  for (const text of [
+    "Could you also include a consent form if time allows?",
+    "Me: Please add a donation link.",
+    "Our previous site had an RSS feed.",
+    "What would a price list cost?",
+    "Maybe progress tracking in phase two.",
+  ])
+    assert.deepEqual(tasks(text), [], text);
+});
+test("match complete feature names and exact evidence", () => {
+  const source =
+    "📬 Add a notification panel, a booking link and an activity feed. Include attendance tracking.";
+  assert.deepEqual(tasks(source), [
+    "notification panel",
+    "booking link",
+    "activity feed",
+    "attendance tracking",
+  ]);
+  for (const i of outputs(analyse(source)).Checklist.items)
+    assert.equal(source.slice(i.start, i.start + i.quote.length), i.quote);
+});

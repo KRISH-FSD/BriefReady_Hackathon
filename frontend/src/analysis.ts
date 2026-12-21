@@ -117,7 +117,7 @@ export function analyse(text: string) {
     }
     if (
       question &&
-      !/\b(?:can|could|would) (?:you|u) (?:please |pls )?(?:add|build|create|include|provide|design|make|set up|develop|implement|enable|integrate)\b/i.test(
+      !/\b(?:can|could|would) (?:you|u) (?:(?:please|pls|also|kindly) ){0,2}(?:add|build|create|include|provide|design|make|set up|develop|implement|enable|integrate)\b/i.test(
         s,
       )
     ) {

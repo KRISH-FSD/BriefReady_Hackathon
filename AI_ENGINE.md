@@ -32,3 +32,5 @@ Use tasks.ts to select complete, non-overlapping domain phrases and check the ro
 Keep explicit counts with named artifacts and treat a prototype, design or audit as a single deliverable. An excluded social login option alone does not rule out customer accounts.
 
 Preserve counted print assets, qualified dashboard and site names, documentation, filters and notification phrases. Treat wishlist as a possible store feature, with explicit planning language still excluded. An imperative ending in instead can follow a compatible exclusion. Existing conflicts still require review.
+
+Recognise named panels, forms, lists, links, feeds and tracking features under the existing evidence checks. Polite request verbs can follow also or kindly. Excluding one payment channel alone does not exclude checkout or imply an alternative payment method. Broad payment exclusions and explicit checkout exclusions still trigger review.
