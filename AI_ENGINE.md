@@ -22,3 +22,5 @@ Use trained English spaCy dependencies for supplemental object suggestions when 
 Scope contradictions and incompatible counts precede open decisions. Group identical tasks and retain every occurrence. Optional project-specific questions enter the review only when selected.
 
 Reject unresolved answers and incomplete deadlines. Keep client answer evidence separate from original spans. Require a currency for budget replies.
+
+The browser and server share frontend/src/lexicon.json for background and hedge phrases. A possible reference links to the preceding client clause for clarification. Conflicting edits, static site dependencies and Tamil wording require review. Project-specific prompts remain optional under the six-category contract.

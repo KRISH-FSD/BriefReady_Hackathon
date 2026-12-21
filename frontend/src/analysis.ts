@@ -1,4 +1,11 @@
-import { additional, checkConflicts, consolidate } from "./decisions.ts";
+import {
+  isBackground,
+  hedged,
+  mixedLanguage,
+  revisionCue,
+  linkContext,
+} from "./context.ts";
+import { checkConflicts, consolidate } from "./decisions.ts";
 import { clauses, vagueTerms, type Speaker } from "./clauses.ts";
 export type Status = "Confirmed" | "Unclear" | "Missing";
 export type Item = {
@@ -10,6 +17,7 @@ export type Item = {
   method?: "rules" | "spacy" | "model" | "reviewer";
   rule?: string;
   conflict?: string;
+  related?: number[];
   evidence?: { sourceId: string; start: number; end: number; quote: string }[];
   optional?: boolean;
   category: string;
@@ -86,6 +94,26 @@ export function analyse(text: string) {
       );
       continue;
     }
+    if (mixedLanguage.test(s)) {
+      add(
+        "Details",
+        "Language review",
+        s,
+        offset,
+        "Can you confirm the intended meaning of this wording in English?",
+      );
+      continue;
+    }
+    if (/\b(?:scratch that|on second thought|change of plans)\b/i.test(s)) {
+      add(
+        "Details",
+        "Revision",
+        s,
+        offset,
+        "Which earlier instruction should change?",
+      );
+      continue;
+    }
     if (
       question &&
       !/\b(?:can|could|would) (?:you|u) (?:please |pls )?(?:add|build|create|include|provide|design|make)\b/i.test(
@@ -115,6 +143,7 @@ export function analyse(text: string) {
       );
     }
     if (
+      isBackground.test(s) ||
       /\b(?:our competitor|the old|we have|we use|we run|we own|we currently|our current|already|previously|used to|for reference|for example|we might|we may|would consider|nice to have)\b/i.test(
         s,
       )
@@ -145,7 +174,7 @@ export function analyse(text: string) {
       /\b(?:maybe|might|possibly|optional|either|could consider|thinking about|not sure|tbd|perhaps|phase 2|eventually|later(?! than)|probably|would like to consider)\b/i.test(
         s,
       );
-    const uncertain = conditional || hesitant;
+    const uncertain = conditional || hesitant || hedged.test(s);
     if (
       /\b(?:don['’]t|do not|doesn['’]t) have\b.*\b(?:content|domain|logo|copy|photos)\b/i.test(
         s,
@@ -261,7 +290,7 @@ export function analyse(text: string) {
       continue;
     }
     if (
-      /\b(?:like |similar to |same thing|last time|as discussed|as before|add it|do that|usual|works well|looks good|bug free|perfect)\b/i.test(
+      /\b(?:like |similar to |same thing|last time|as discussed|as before|add (?:it|this|that)|do that|include (?:this|it|that)|build it|usual|works well|looks good|bug free|perfect)\b/i.test(
         s,
       )
     ) {
@@ -330,6 +359,8 @@ export function analyse(text: string) {
     }
     if (/\b(?:visa|mastercard)\b/i.test(s))
       add("Scope", "Feature", s, offset, "", true);
+    if (/\bstatic (?:website|site)\b/i.test(s))
+      add("Details", "Constraint", s, offset);
     const work = s.matchAll(
       /\b(?:(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)[ -]page\s+)?(?:e-?commerce |portfolio |business |mobile |web |landing |booking |brand |online |marketing )?(?:about us page|website|site|app(?:lication)?|store|logo|dashboard|portal|platform|page|identity|brochure|flyer|blog|shop|chatbot|video|poster|API|newsletter|web app)\b(?: redesign)?/gi,
     );
@@ -353,7 +384,7 @@ export function analyse(text: string) {
       );
     }
     for (const feature of s.matchAll(
-      /\b(?:my orders|customer accounts?|saas|automation|ui\/ux|prototype|gallery|mobile responsive|live chat|SMS alerts|(?:online |card )?payments?(?: integration| gateway)?|(?:csv|pdf|excel|data) exports?|password (?:reset|recovery)|offline (?:access|mode)|(?:weekly|daily|monthly) reports?|appointment scheduling|two-factor authentication|email notifications?|file uploads?|social login|product filters?|multi-factor authentication|inventory management|order history|contact form|user login|login|registration|shopping cart|checkout|push notifications|pickup (?:time )?slots?|search|order tracking|dark mode|social media kit|style guide|bookings?|reservations?|online orders?|SEO)\b/gi,
+      /\b(?:admin panel|live booking|paid orders|user profiles?|my orders|customer accounts?|saas|automation|ui\/ux|prototype|gallery|mobile responsive|live chat|SMS alerts|(?:online |card )?payments?(?: integration| gateway)?|(?:csv|pdf|excel|data) exports?|password (?:reset|recovery)|offline (?:access|mode)|(?:weekly|daily|monthly) reports?|appointment scheduling|two-factor authentication|email notifications?|file uploads?|social login|product filters?|multi-factor authentication|inventory management|order history|contact form|user login|login|registration|shopping cart|checkout|push notifications|pickup (?:time )?slots?|search|order tracking|dark mode|social media kit|style guide|bookings?|reservations?|online orders?|SEO)\b/gi,
     )) {
       add("Scope", "Feature", feature[0], offset + feature.index, "", true);
     }
@@ -376,6 +407,7 @@ export function analyse(text: string) {
       add("Acceptance", "Approval", s, offset);
   }
   checkConflicts(items);
+  linkContext(text, items);
   if (!items.some((i) => i.task))
     add("Scope", "Deliverable", "", -1, "What should we deliver?", true);
   const site = items.find(
@@ -416,10 +448,7 @@ export function analyse(text: string) {
     if (!items.some((i) => i.category === category))
       add(category, label, "", -1, question);
   }
-  for (const [, , label, question] of additional(items)) {
-    add("Details", label, "", -1, question);
-    items[items.length - 1].optional = true;
-  }
+
   if (
     ((site && !/[- ]page\b/i.test(site.quote)) ||
       /break the bank|affordable|cheap/i.test(text)) &&
@@ -434,12 +463,16 @@ export function analyse(text: string) {
     );
     items[items.length - 1].optional = true;
   }
-  return consolidate(items);
+  const result = consolidate(items);
+  for (const i of result) {
+    if (i.status === "Missing" && !i.reason) i.reason = i.question;
+  }
+  return result;
 }
 export function resolved(items: Item[]) {
   return categories.filter(
     (c) =>
-      items.some((i) => i.category === c) &&
+      items.some((i) => !i.optional && i.category === c) &&
       items.every(
         (i) => i.optional || i.category !== c || i.status === "Confirmed",
       ) &&
@@ -455,6 +488,12 @@ export function answer(item: Item, value: string): Item {
   )
     return item;
   const quote = value.trim();
+  if (
+    mixedLanguage.test(quote) ||
+    hedged.test(quote) ||
+    revisionCue.test(quote)
+  )
+    return item;
   if (
     /\b(?:soon|maybe|later|tbd|probably|asap|not sure|still deciding|depends|if possible|not decided)\b/i.test(
       quote,

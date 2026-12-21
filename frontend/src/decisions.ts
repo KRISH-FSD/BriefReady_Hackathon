@@ -1,6 +1,187 @@
 import type { Item } from "./analysis.ts";
 const catalog: [RegExp, RegExp, string, string][] = [
   [
+    new RegExp("website|site", "i"),
+    /hosting|hosted/i,
+    "Hosting",
+    "Where will the website be hosted?",
+  ],
+  [
+    new RegExp("website|site", "i"),
+    /domain|URL/i,
+    "Domain",
+    "Which domain will the website use?",
+  ],
+  [
+    new RegExp("website|site", "i"),
+    /responsive|mobile/i,
+    "Mobile support",
+    "What mobile layouts need support?",
+  ],
+  [
+    new RegExp("website|site", "i"),
+    /reference|design example/i,
+    "Design reference",
+    "Do you have an example of the design direction?",
+  ],
+  [
+    new RegExp("website|site", "i"),
+    /maintenance/i,
+    "Maintenance",
+    "Who will maintain the site after launch?",
+  ],
+  [
+    new RegExp("shop|store|e-?commerce", "i"),
+    /products|catalog/i,
+    "Product count",
+    "How many products will be listed?",
+  ],
+  [
+    new RegExp("shop|store|e-?commerce", "i"),
+    /tax/i,
+    "Tax",
+    "What tax rules apply?",
+  ],
+  [
+    new RegExp("shop|store|e-?commerce", "i"),
+    /returns/i,
+    "Returns",
+    "How should returns be handled?",
+  ],
+  [
+    new RegExp("shop|store|e-?commerce", "i"),
+    /accounts?|login/i,
+    "Accounts",
+    "Are customer accounts needed?",
+  ],
+  [
+    new RegExp("shop|store|e-?commerce", "i"),
+    /admin/i,
+    "Administration",
+    "How will the store be managed?",
+  ],
+  [
+    new RegExp("shop|store|e-?commerce", "i"),
+    /payments?|checkout/i,
+    "Payments",
+    "Are payments part of the store?",
+  ],
+  [
+    new RegExp("mobile app", "i"),
+    /accounts?|login/i,
+    "Login",
+    "Does the app need sign-in?",
+  ],
+  [
+    new RegExp("mobile app", "i"),
+    /offline/i,
+    "Offline use",
+    "What should work offline?",
+  ],
+  [
+    new RegExp("mobile app", "i"),
+    /notifications?/i,
+    "Notifications",
+    "Which notifications are needed, if any?",
+  ],
+  [
+    new RegExp("mobile app", "i"),
+    /publishing|app store/i,
+    "Publishing",
+    "Who handles store publishing?",
+  ],
+  [
+    new RegExp("mobile app", "i"),
+    /backend|API/i,
+    "Backend",
+    "What services will the app connect to?",
+  ],
+  [
+    new RegExp("ui/ux|prototype", "i"),
+    /screens?/i,
+    "Screens",
+    "Which screens need designs?",
+  ],
+  [
+    new RegExp("ui/ux|prototype", "i"),
+    /brand|logo/i,
+    "Brand assets",
+    "Which brand assets are available?",
+  ],
+  [
+    new RegExp("ui/ux|prototype", "i"),
+    /interactive|wireframe/i,
+    "Prototype level",
+    "How interactive should the prototype be?",
+  ],
+  [
+    new RegExp("dashboard", "i"),
+    /users?|roles?/i,
+    "Users",
+    "Who will use the dashboard?",
+  ],
+  [
+    new RegExp("dashboard", "i"),
+    /metrics?|KPIs?/i,
+    "Metrics",
+    "Which metrics should it show?",
+  ],
+  [
+    new RegExp("dashboard", "i"),
+    /refresh/i,
+    "Refresh rate",
+    "How often should the data refresh?",
+  ],
+  [
+    new RegExp("dashboard", "i"),
+    /exports?/i,
+    "Exports",
+    "Are any exports required?",
+  ],
+  [
+    new RegExp("automation", "i"),
+    /input/i,
+    "Workflow inputs",
+    "What data starts the workflow?",
+  ],
+  [
+    new RegExp("automation", "i"),
+    /output/i,
+    "Workflow outputs",
+    "What should the workflow produce?",
+  ],
+  [
+    new RegExp("automation", "i"),
+    /tools?|integration/i,
+    "Tools",
+    "Which tools are involved?",
+  ],
+  [
+    new RegExp("automation", "i"),
+    /failure|error/i,
+    "Failure handling",
+    "What should happen if a step fails?",
+  ],
+  [
+    new RegExp("automation", "i"),
+    /volume/i,
+    "Volume",
+    "How many runs do you expect per day?",
+  ],
+  [
+    new RegExp(".", "i"),
+    /revisions?/i,
+    "Revisions",
+    "How many revision rounds are included?",
+  ],
+  [
+    new RegExp(".", "i"),
+    /goal|objective/i,
+    "Goal",
+    "What result should this work achieve?",
+  ],
+
+  [
     /\b(e-?commerce|store|shop)\b/i,
     /shipping|delivery|pickup|digital goods/i,
     "Fulfilment",
@@ -92,6 +273,20 @@ export function checkConflicts(rows: Item[]) {
     members.set(value, list);
     groups.set(kind, members);
   }
+  const staticSite = rows.find(
+    (i) =>
+      i.label === "Constraint" && /\bstatic (?:site|website)\b/i.test(i.quote),
+  );
+  const rush = rows.filter(
+    (i) => i.category === "Deadline" && /no rush|asap|urgent/i.test(i.quote),
+  );
+  if (
+    rush.some((i) => /no rush/i.test(i.quote)) &&
+    rush.some((i) => !/no rush/i.test(i.quote))
+  ) {
+    for (const r of rush)
+      flag(r, "urgency", "What is the actual delivery priority and date?");
+  }
   const exclude = rows.filter((i) => i.polarity === "exclude");
   for (const row of rows) {
     if (row.status !== "Confirmed") continue;
@@ -114,6 +309,15 @@ export function checkConflicts(rows: Item[]) {
         row,
       );
     if (!row.task) continue;
+    if (staticSite && /admin panel|live booking/i.test(row.quote)) {
+      const question =
+        "How should the interactive feature work with a static site?";
+      flag(row, "static", question);
+      flag(staticSite, "static", question);
+      row.related = [staticSite.id];
+      staticSite.related = [...(staticSite.related ?? []), row.id];
+      continue;
+    }
     const subject = row.quote
       .toLowerCase()
       .replace(/^(online |card |user )/, "")
@@ -132,6 +336,8 @@ export function checkConflicts(rows: Item[]) {
         : "Which requirement applies to “" + row.quote + "”?";
       flag(row, kind, question);
       flag(conflict, kind, question);
+      row.related = [conflict.id];
+      conflict.related = [...(conflict.related ?? []), row.id];
     }
   }
   for (const [kind, values] of groups) {
@@ -150,22 +356,31 @@ export function checkConflicts(rows: Item[]) {
 }
 export function consolidate(items: Item[]) {
   const kept: Item[] = [];
+  const aliases = new Map<number, number>();
   const seen = new Map<string, Item>();
   for (const row of items) {
     const key = [
       row.label,
       row.quote.toLowerCase(),
+      row.status,
+      row.conflict,
       row.polarity,
       row.speaker,
     ].join("|");
     const existing = seen.get(key);
     if (existing && row.task && existing.task) {
+      aliases.set(row.id, existing.id);
       existing.evidence?.push(...(row.evidence ?? []));
       continue;
     }
     seen.set(key, row);
     kept.push(row);
   }
+  for (const row of kept)
+    if (row.related)
+      row.related = [
+        ...new Set(row.related.map((id) => aliases.get(id) ?? id)),
+      ];
   const priority = (row: Item) =>
     row.conflict
       ? 0

@@ -1,3 +1,4 @@
+import { additional } from "./decisions.ts";
 import { Findings, Readiness } from "./Dashboard";
 import "./dashboard.css";
 import { Pencil, FileText } from "lucide-react";
@@ -247,6 +248,9 @@ export function Review({
   const open = rows.filter((i) => !i.optional && i.status !== "Confirmed"),
     tasks = rows.filter((i) => i.task && i.status === "Confirmed");
   const closed = resolved(rows);
+  const suggestions = additional(rows).filter(
+    ([, , label]) => !rows.some((i) => i.label === label),
+  );
   const [all, expand] = useState(false);
   const [replacement, setReplacement] = useState("");
   const requestDialog = useRef<HTMLDialogElement>(null);
@@ -595,9 +599,37 @@ export function Review({
                   <button className="outline">Add finding</button>
                 </form>
               </Findings>
-              {rows.some((i) => i.optional) && (
+              {(suggestions.length > 0 || rows.some((i) => i.optional)) && (
                 <details>
                   <summary>Optional decisions</summary>
+                  {suggestions.map(([, , label, question]) => (
+                    <article key={label}>
+                      <p>{question}</p>
+                      <button
+                        onClick={() =>
+                          dispatch({
+                            rows: [
+                              ...rows,
+                              {
+                                id: Math.max(-1, ...rows.map((i) => i.id)) + 1,
+                                key: "optional-" + label,
+                                category: "Details",
+                                label,
+                                question,
+                                reason: question,
+                                status: "Missing",
+                                start: -1,
+                                quote: "",
+                                method: "reviewer",
+                              },
+                            ],
+                          })
+                        }
+                      >
+                        Add question
+                      </button>
+                    </article>
+                  ))}
                   {rows
                     .filter((i) => i.optional)
                     .map((i) => (

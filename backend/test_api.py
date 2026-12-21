@@ -63,3 +63,8 @@ def test_cloud_consent_and_filtering(monkeypatch):
         raise ValueError()
     monkeypatch.setattr(app,"gemini",invalid)
     assert client.post(endpoint, headers=headers,json=body).status_code == 502
+
+def test_guard_terms():
+    for phrase in ["We discussed a portal", "Possibly add login", "Login வேண்டாம்", "Scratch that"]:
+        assert not app.safe_context(phrase)
+    assert app.safe_context("Add order tracking")

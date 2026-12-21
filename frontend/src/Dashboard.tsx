@@ -1,3 +1,4 @@
+import { riskReason } from "./context.ts";
 import {
   Check,
   CircleHelp,
@@ -144,7 +145,17 @@ export function Findings({
               <small className={i.status}>{i.status}</small>
               <ChevronRight />
             </summary>
+            {i.status !== "Confirmed" && <p>{riskReason(i)}</p>}
             <div className="actions">
+              {i.related?.map(
+                (id) =>
+                  rows.some((row) => row.id === id) && (
+                    <button key={id} onClick={() => showSource(id)}>
+                      Related evidence ·{" "}
+                      {rows.find((row) => row.id === id)?.label}
+                    </button>
+                  ),
+              )}
               {i.quote && (
                 <button className="evidence" onClick={() => showSource(i.id)}>
                   <FileText />“{i.quote}”
@@ -171,15 +182,19 @@ export function Findings({
                   Ask for clarification
                 </button>
               )}
-              {i.quote && i.status === "Unclear" && (
-                <button
-                  onClick={() =>
-                    change({ ...i, status: "Confirmed", answer: undefined })
-                  }
-                >
-                  Verify quote
-                </button>
-              )}
+              {i.quote &&
+                !i.conflict &&
+                i.speaker === "client" &&
+                i.label !== "Language review" &&
+                i.status === "Unclear" && (
+                  <button
+                    onClick={() =>
+                      change({ ...i, status: "Confirmed", answer: undefined })
+                    }
+                  >
+                    Verify quote
+                  </button>
+                )}
               <button onClick={() => remove(i.id)}>Remove</button>
             </div>
           </details>

@@ -16,3 +16,5 @@ D05 — Adopted Python FastAPI as the optional local service in place of the pro
 D06 — Stage the intelligence upgrade behind existing browser contracts. Keep the 10,000-unit limit, six readiness categories and optional budget. Use the 41 Claude plan cases as a separate suite.
 
 D07 — constrain provider output to exact quote candidates. Derive IDs and eligibility locally and require reviewer confirmation. Disable cloud by default.
+
+D08 — Keep additional project questions optional and link ambiguous references to evidence instead of accepting inferred scope. Require clarification of mixed Tamil and English clauses until semantic coverage is measured.

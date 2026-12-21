@@ -28,7 +28,10 @@ dependencies.add("action", [[
     {"LEFT_ID": "verb", "REL_OP": ">", "RIGHT_ID": "object", "RIGHT_ATTRS": {"DEP": {"IN": ["dobj", "obj"]}}}
 ]])
 hedges = PhraseMatcher(nlp.vocab, attr="LOWER")
-hedges.add("uncertain", [nlp.make_doc(s) for s in ("subject to", "provided that", "we already", "phase two", "our competitor", "used to", "the old", "not sure")])
+lexicon = json.loads((Path(__file__).resolve().parents[1] / "frontend/src/lexicon.json").read_text(encoding="utf8"))
+guard_terms = lexicon["background"] + lexicon["hedges"]
+hedges.add("uncertain", [nlp.make_doc(s) for s in guard_terms])
+guard = re.compile(r"\b(?:" + "|".join(map(re.escape, guard_terms)) + r"|scratch that|actually|on second thought)\b|[\u0b80-\u0bff]", re.I)
 matcher = Matcher(nlp.vocab)
 matcher.add("request", [[
     {"LOWER": {"IN": "need needs want include provide add permit support allow enable implement deliver design create require".split()}},
@@ -130,7 +133,7 @@ async def gemini(text):
 
 
 def safe_context(context):
-    return not (uncertain.search(context) or re.search(
+    return not (guard.search(context) or uncertain.search(context) or re.search(
         r"^\s*(?:>|(?!client:|features:)\w+:)|\b(competitor|old|previous|instead|unless|assuming|suggest|considering|might|maybe|ignore|provide the logo|supplied by)\b",
         context, re.I))
 
