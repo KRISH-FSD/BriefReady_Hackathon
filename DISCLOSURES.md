@@ -71,3 +71,5 @@ Codex traced H005 with a one-word substitution and added an exact task benchmark
 Codex extended transfer and chart matching and tested negative, conditional and supplier contexts.
 
 Codex authored 40 synthetic client messages and expected tasks after freezing 4f16203 and before scoring. The suite targets typed transfers, chart placement, actor changes and plausible context. No independent annotation.
+
+Codex added contextual clarification wording and tests with synthetic requests.

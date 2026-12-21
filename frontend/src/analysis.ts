@@ -1,3 +1,4 @@
+import { personalise } from "./questions.ts";
 import { taskMentions } from "./tasks.ts";
 import {
   isBackground,
@@ -27,6 +28,7 @@ export type Item = {
   start: number;
   status: Status;
   question: string;
+  generatedQuestion?: string;
   answer?: string;
   answerEvidence?: {
     sourceId: string;
@@ -456,7 +458,7 @@ export function analyse(text: string) {
   for (const i of result) {
     if (i.status === "Missing" && !i.reason) i.reason = i.question;
   }
-  return result;
+  return personalise(result);
 }
 export function resolved(items: Item[]) {
   return categories.filter(

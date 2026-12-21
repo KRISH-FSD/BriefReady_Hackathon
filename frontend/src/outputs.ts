@@ -50,7 +50,11 @@ export function reconcile(previous: Item[], source: string) {
       });
     }
     if (before.status === row.status) {
-      row.question = before.question;
+      if (
+        !before.generatedQuestion ||
+        before.question !== before.generatedQuestion
+      )
+        row.question = before.question;
       row.skip = before.skip;
       row.done = before.done;
     }
