@@ -39,3 +39,5 @@ Codex added local reply matching, a milestone view, automated evaluation and a m
 Codex addressed an overlapping feature from the development split and added checks for manual evidence eligibility.
 
 Codex wrote the synthetic task precision requests and explicit task labels. No private conversations or paid model calls were used. These labels have no independent human review.
+
+Codex implemented task phrase selection and context checks with synthetic regression examples and a local Node benchmark.

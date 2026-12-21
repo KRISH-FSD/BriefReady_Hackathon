@@ -26,3 +26,5 @@ Reject unresolved answers and incomplete deadlines. Keep client answer evidence 
 The browser and server share frontend/src/lexicon.json for background and hedge phrases. A possible reference links to the preceding client clause for clarification. Conflicting edits, static site dependencies and Tamil wording require review. Project-specific prompts remain optional under the six-category contract.
 
 A deliverable owns its text range. A feature found inside that range cannot create another task. Manual and supplemental quotes also require a unique, whole phrase in eligible client context.
+
+Use tasks.ts to select complete, non-overlapping domain phrases and check the role of each mention. Past projects, assigned work, URLs and feature destinations are context. Ambiguous mentions go to review. Run node bench/tasks.mjs --strict to check exact task quotes, missed work and false commitments.

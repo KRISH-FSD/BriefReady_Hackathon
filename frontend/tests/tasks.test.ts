@@ -1,0 +1,52 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { analyse } from "../src/analysis.ts";
+import { outputs } from "../src/outputs.ts";
+import { eligibleQuote } from "../src/context.ts";
+const tasks = (message: string) =>
+  outputs(analyse(message)).Checklist.items.map((i) => i.quote);
+test("past scope, actors and destinations stay separate from requested work", () => {
+  for (const text of [
+    "Our previous store used live chat.",
+    "Our team will design the website.",
+    "We manage the shop ourselves.",
+    "The dashboard is slow.",
+    "We talked about adding a chatbot.",
+  ]) {
+    assert.deepEqual(tasks(text), [], text);
+  }
+  assert.deepEqual(
+    tasks("Please add a booking calendar to our current dashboard."),
+    ["booking calendar"],
+  );
+  assert.equal(eligibleQuote("Our old site had a blog", "blog", []), false);
+});
+test("retain the complete object, not a nested feature, including beside a URL", () => {
+  const message =
+    "Reference https://shop.example.org/login. 🚀 Build a login page and a newsletter signup form.";
+  assert.deepEqual(tasks(message), ["login page", "newsletter signup form"]);
+  for (const item of outputs(analyse(message)).Checklist.items)
+    assert.equal(
+      message.slice(item.start, item.start + item.quote.length),
+      item.quote,
+    );
+});
+test("qualifiers apply to the proposal without discarding agreed work", () => {
+  assert.deepEqual(
+    tasks("Add file uploads and maybe add order tracking later."),
+    ["file uploads"],
+  );
+  assert.deepEqual(tasks("I'd like a web app with search."), [
+    "web app",
+    "search",
+  ]);
+  assert.deepEqual(tasks("Make it like our website."), []);
+});
+
+test("list continuations require a requested first item", () => {
+  assert.deepEqual(tasks("Only a flyer and a brochure."), [
+    "flyer",
+    "brochure",
+  ]);
+  assert.deepEqual(tasks("Our previous site had a flyer and a brochure."), []);
+});

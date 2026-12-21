@@ -18,3 +18,5 @@ D06 — Stage the intelligence upgrade behind existing browser contracts. Keep t
 D07 — constrain provider output to exact quote candidates. Derive IDs and eligibility locally and require reviewer confirmation. Disable cloud by default.
 
 D08 — Keep additional project questions optional and link ambiguous references to evidence instead of accepting inferred scope. Require clarification of mixed Tamil and English clauses until semantic coverage is measured.
+
+D09 — Score the unchanged browser checklist and require both precision and recall. The original seven cases became regression data at diagnosis. Freeze the rules before writing a new evaluation set. Keep the core independent of paid inference.

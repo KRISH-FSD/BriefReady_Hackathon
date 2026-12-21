@@ -1,3 +1,4 @@
+import { scopeRole } from "./tasks.ts";
 import type { Item } from "./analysis.ts";
 import { clauses } from "./clauses.ts";
 import lexicon from "./lexicon.json" with { type: "json" };
@@ -117,6 +118,7 @@ export function eligibleQuote(source: string, quote: string, rows: Item[]) {
     !part ||
     part.speaker !== "client" ||
     part.question ||
+    scopeRole(part.s, start - part.offset, end - part.offset) === "context" ||
     mixedLanguage.test(part.s) ||
     isBackground.test(part.s) ||
     hedged.test(part.s) ||

@@ -13,7 +13,7 @@ export function* clauses(text: string) {
       /^\s*(?:(?:\[[^\]]{1,45}\]|\d[\d/:., -]*(?:am|pm)?)\s*(?:-\s*)?)?([\p{L}][\p{L} ._-]{0,32}):\s*/iu,
     );
     let from = 0;
-    if (header && !headings.test(header[1])) {
+    if (header && !headings.test(header[1]) && !/\bhttps?$/i.test(header[1])) {
       speaker = /^(client|customer)$/i.test(header[1])
         ? "client"
         : /^(me|freelancer|builder)$/i.test(header[1])
@@ -26,13 +26,16 @@ export function* clauses(text: string) {
       .slice(from)
       .replace(
         /(?:https?:\/\/|www\.)[^\s]+|[\w.+-]+@[\w.-]+|\b(?:e\.g|i\.e|a\.s\.a\.p)\.|\d+\.\d+/gi,
-        (m) => m.replace(/[.!?;]/g, "_"),
+        (m) =>
+          /^(?:https?:|www\.)/i.test(m)
+            ? m.replace(/[.!?;](?=.)/g, "_")
+            : m.replace(/[.!?;]/g, "_"),
       );
     for (const part of mask.matchAll(/[^.!?;•]+/g)) {
       const question = mask[part.index + part[0].length] === "?";
       let cursor = 0;
       for (const piece of part[0].split(
-        /(?:,\s*|\s+)(?:but|however|although|though|whereas|with(?= no\b)|and(?= (?:no\b|we\b|I\b|don't|do not)))\s+|\s+(?=without\b|except\b)/i,
+        /(?:,\s*|\s+)(?:but|however|although|though|whereas|with(?= no\b)|and(?= (?:maybe\b|possibly\b|perhaps\b|no\b|we\b|I\b|don't|do not)))\s+|,\s+(?=(?:maybe|perhaps|possibly)\b|(?:a |an )?[\w -]{1,35} would be nice\b)|\s+(?=without\b|except\b)/i,
       )) {
         const pos = part[0].indexOf(piece, cursor);
         cursor = pos + piece.length;

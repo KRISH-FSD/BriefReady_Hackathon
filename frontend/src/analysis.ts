@@ -1,3 +1,4 @@
+import { taskMentions } from "./tasks.ts";
 import {
   isBackground,
   hedged,
@@ -116,7 +117,7 @@ export function analyse(text: string) {
     }
     if (
       question &&
-      !/\b(?:can|could|would) (?:you|u) (?:please |pls )?(?:add|build|create|include|provide|design|make)\b/i.test(
+      !/\b(?:can|could|would) (?:you|u) (?:please |pls )?(?:add|build|create|include|provide|design|make|set up|develop|implement|enable|integrate)\b/i.test(
         s,
       )
     ) {
@@ -142,11 +143,15 @@ export function analyse(text: string) {
         "What limits or acceptance criteria should apply to this work?",
       );
     }
+    // A current destination does not cancel an explicit change to it.
+    const context = s.replace(
+      /\b(to|in|on|for|into)\s+(?:our |my |the )?(?:existing|current|old)\s+(?=\w)/gi,
+      "$1 ",
+    );
     if (
-      isBackground.test(s) ||
-      /\b(?:our competitor|the old|we have|we use|we run|we own|we currently|our current|already|previously|used to|for reference|for example|we might|we may|would consider|nice to have)\b/i.test(
-        s,
-      )
+      (isBackground.test(context) &&
+        !/^redesign (?:our |the |my )?existing /i.test(context)) ||
+      /\b(?:we might|we may|would consider|nice to have)\b/i.test(s)
     ) {
       add(
         "Details",
@@ -290,7 +295,7 @@ export function analyse(text: string) {
       continue;
     }
     if (
-      /\b(?:like |similar to |same thing|last time|as discussed|as before|add (?:it|this|that)|do that|include (?:this|it|that)|build it|usual|works well|looks good|bug free|perfect)\b/i.test(
+      /\b(?:(?<!would |[\x27’]d )like |similar to |same thing|last time|as discussed|as before|add (?:it|this|that)|do that|include (?:this|it|that)|build it|usual|works well|looks good|bug free|perfect)\b/i.test(
         s,
       )
     ) {
@@ -357,40 +362,20 @@ export function analyse(text: string) {
           : "",
       );
     }
-    if (/\b(?:visa|mastercard)\b/i.test(s))
+    if (/\b(?:accept|allow|support)\b.+\b(?:visa|mastercard)\b/i.test(s))
       add("Scope", "Feature", s, offset, "", true);
     if (/\bstatic (?:website|site)\b/i.test(s))
       add("Details", "Constraint", s, offset);
-    const work = s.matchAll(
-      /\b(?:(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)[ -]page\s+)?(?:e-?commerce |portfolio |business |mobile |web |landing |booking |brand |online |marketing )?(?:about us page|website|site|app(?:lication)?|store|logo|dashboard|portal|platform|page|identity|brochure|flyer|blog|shop|chatbot|video|poster|API|newsletter|web app)\b(?: redesign)?/gi,
-    );
-    const occupied = new Set<number>();
-    for (const hit of work) {
-      for (let j = hit.index; j < hit.index + hit[0].length; j++)
-        occupied.add(j);
-      const prefix = s.slice(0, hit.index);
-      if (
-        /\b(?:our|the|your|my) $/i.test(prefix) &&
-        /\b(?:on|from|for|in|to) (?:our|the|your|my) $/i.test(prefix)
-      )
-        continue;
-      const redesign =
-        /redesign/i.test(hit[0]) ||
-        /redesign (?:our |the |my |a )?$/i.test(prefix);
+    for (const mention of taskMentions(s)) {
+      const explicit = mention.role === "requested";
       add(
         "Scope",
-        redesign ? "Redesign" : "Deliverable",
-        hit[0],
-        offset + hit.index,
-        "",
-        true,
+        explicit ? mention.label : "Possible request",
+        mention.quote,
+        offset + mention.start,
+        explicit ? "" : "Should this be part of the agreed scope?",
+        explicit,
       );
-    }
-    for (const feature of s.matchAll(
-      /\b(?:admin panel|live booking|paid orders|user profiles?|my orders|customer accounts?|saas|automation|ui\/ux|prototype|gallery|mobile responsive|live chat|SMS alerts|(?:online |card )?payments?(?: integration| gateway)?|(?:csv|pdf|excel|data) exports?|password (?:reset|recovery)|offline (?:access|mode)|(?:weekly|daily|monthly) reports?|appointment scheduling|two-factor authentication|email notifications?|file uploads?|social login|product filters?|multi-factor authentication|inventory management|order history|contact form|user login|login|registration|shopping cart|checkout|push notifications|pickup (?:time )?slots?|search|order tracking|dark mode|social media kit|style guide|bookings?|reservations?|online orders?|SEO)\b/gi,
-    )) {
-      if (occupied.has(feature.index)) continue;
-      add("Scope", "Feature", feature[0], offset + feature.index, "", true);
     }
     for (const vague of s.matchAll(vagueTerms)) {
       add(
