@@ -69,3 +69,5 @@ After 260c72e, Codex prepared 20 further synthetic English messages with expecte
 Codex traced H005 with a one-word substitution and added an exact task benchmark gate.
 
 Codex extended transfer and chart matching and tested negative, conditional and supplier contexts.
+
+Codex authored 40 synthetic client messages and expected tasks after freezing 4f16203 and before scoring. The suite targets typed transfers, chart placement, actor changes and plausible context. No independent annotation.
