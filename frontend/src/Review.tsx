@@ -1,3 +1,4 @@
+import { LocalReview } from "./LocalReview";
 import { useState, useReducer, useRef } from "react";
 import { analyse, answer, resolved, categories, type Item } from "./analysis";
 import { Undo2, Redo2, Copy, ArrowUp, ArrowDown } from "lucide-react";
@@ -248,6 +249,18 @@ export function Review({ source, back }: { source: string; back: () => void }) {
         <aside ref={ref} className="panel">
           <h3>Client request</h3>
           <Source source={source} rows={rows} focus={focus} select={jump} />
+          <LocalReview
+            source={source}
+            rows={rows}
+            accept={(item) =>
+              dispatch({
+                rows: [
+                  ...rows.filter((i) => !(i.task && i.status === "Missing")),
+                  item,
+                ],
+              })
+            }
+          />
           <hr />
           <h3 aria-live="polite">
             {Math.round((closed.length / 6) * 100)}% ready · {closed.length} of

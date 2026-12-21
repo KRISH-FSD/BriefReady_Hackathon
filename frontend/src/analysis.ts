@@ -60,6 +60,16 @@ export function analyse(text: string) {
           line.indexOf(clause, cursor) +
           clause.indexOf(s);
         cursor = line.indexOf(clause, cursor) + clause.length;
+        if (sentence.segment[part.index + line.length] === "?") {
+          add(
+            "Details",
+            "Possible request",
+            s,
+            offset,
+            "Should this be part of the agreed scope?",
+          );
+          continue;
+        }
         const at = (value: string) => offset + s.indexOf(value);
         if (
           /\b(maybe|might|later|possibly|if|optional|either|or|could consider|already have|existing|currently have|used to|thinking about)\b/i.test(
