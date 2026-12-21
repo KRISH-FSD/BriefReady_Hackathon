@@ -326,7 +326,10 @@ export function checkConflicts(rows: Item[]) {
     const conflict = exclude.find(
       (i) =>
         i.quote.toLowerCase().includes(subject) ||
-        (access && /\blogin\b/i.test(i.quote)) ||
+        (access &&
+          /(?<!social |google |apple |facebook |admin |staff )\blogin\b/i.test(
+            i.quote,
+          )) ||
         (/checkout|paid orders/i.test(subject) && /payment/i.test(i.quote)),
     );
     if (conflict) {

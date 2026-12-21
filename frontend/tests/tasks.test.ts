@@ -50,3 +50,23 @@ test("list continuations require a requested first item", () => {
   ]);
   assert.deepEqual(tasks("Our previous site had a flyer and a brochure."), []);
 });
+
+test("prototypes, quantities and destinations preserve the intended scope", () => {
+  assert.deepEqual(
+    tasks("Please design a web app prototype and three banners."),
+    ["web app prototype", "three banners"],
+  );
+  assert.deepEqual(tasks("Add a feedback form to our alumni site."), [
+    "feedback form",
+  ]);
+  assert.deepEqual(tasks("Our former agency set up the platform."), []);
+  assert.deepEqual(tasks("Include customer accounts. No Google login."), [
+    "customer accounts",
+  ]);
+  assert.deepEqual(tasks("Include customer accounts. No login."), []);
+});
+
+test("estimates and capability checks do not establish agreement", () => {
+  assert.deepEqual(tasks("We need a quote for a website and an app."), []);
+  assert.deepEqual(tasks("Please advise on whether to add file uploads."), []);
+});

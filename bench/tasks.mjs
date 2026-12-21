@@ -92,3 +92,9 @@ if (suite === "fresh") {
   assert.ok(fresh.length >= 60);
   run("fresh", fresh);
 }
+
+if (process.argv.includes("--validation")) {
+  const validation = load("task-validation");
+  assert.equal(validation.length, 80);
+  run("validation", validation);
+}

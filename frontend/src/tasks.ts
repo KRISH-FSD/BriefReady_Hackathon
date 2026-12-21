@@ -4,6 +4,22 @@ const deliverables =
   /\b(?:(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)[ -]page\s+)?(?:e-?commerce |portfolio |business |mobile |web |landing |booking |brand |online |marketing )?(?:(?:about us|login|registration|pricing|product|home|contact|checkout|signup|booking|profile|sales|services|thank you) page|(?:admin|analytics|custom|sales|reporting|web) dashboard|(?:support|customer|client|student|vendor|staff|member|patient) portal|(?:REST|GraphQL) API|(?:event|promotional) poster|(?:business|visiting) cards?|(?:email|newsletter|invoice) templates?|(?:invoice|report|PDF) generator|(?:booking|reservation|ordering|inventory) system|help cent(?:er|re)|(?:online |appointment )?booking calendar|website|site|app(?:lication)?|store|logo|dashboard|portal|platform|page|identity|brochure|flyer|blog|shop|chatbot|video|poster|API|newsletter|web app)\b(?: redesign)?/gi;
 const features =
   /\b(?:(?:newsletter (?:sign[- ]?up|subscription)|(?:customer )?feedback|registration|enquiry|inquiry|booking|login|request|sign[- ]?up|application|order|contact us) forms?|newsletter sign[- ]?up|(?:photo|image|product|video) gallery|(?:search (?:box|bar|filters?))|(?:email|sms|appointment) reminders?|(?:exports? to (?:CSV|PDF|Excel))|(?:Google|Apple|email|secure|admin) login|(?:guest|one[- ]page) checkout|(?:online )?payment gateways?|(?:booking|appointment|event) calendar|calendar|admin panel|live booking|paid orders|user profiles?|my orders|customer accounts?|saas|automation|ui\/ux|prototype|gallery|mobile responsive|live chat|SMS alerts|(?:online |card )?payments?(?: integration| gateway)?|(?:csv|pdf|excel|data) exports?|password (?:reset|recovery)|offline (?:access|mode)|(?:weekly|daily|monthly) reports?|appointment scheduling|two-factor authentication|email notifications?|file uploads?|social login|product filters?|multi-factor authentication|inventory management|order history|contact form|user login|login|registration|shopping cart|checkout|push notifications|pickup (?:time )?slots?|search|order tracking|dark mode|social media kit|style guide|bookings?|reservations?|online orders?|SEO)\b/gi;
+// Preserve the scope of named artifacts. A prototype of an app, for
+// example, is a single design deliverable.
+const artifacts = [
+  /\b(?:(?:mobile|web|desktop|native|iOS|Android) )?(?:app|application|site|website|dashboard|portal|platform|store|shop|landing page) (?:prototype|mockups?|wireframes?|redesign|design|audit|migration)\b/gi,
+  /\b(?:delivery|food delivery|fitness|shopping|learning|booking|travel|finance|banking|desktop|native|iOS|Android|e-?commerce|dating|rental|ride sharing) app\b/gi,
+  /\b(?:product|sales|digital|company|corporate|marketing|travel|event|print|tri[- ]fold) (?:brochure|catalogue?|flyer|poster|video|leaflet|presentation|banner)s?\b/gi,
+  /\b(?:event|returns?|refund|privacy|terms|faq|support|donation|payment|confirmation|account|booking|details|team|category|cart|tracking|order|portfolio|services?|subscription|check[- ]?out|log[- ]?in|sign[- ]?in) pages?\b/gi,
+  /\b(?:donation|subscription|quote request|request a quote|intake|payment|sign[- ]?in|contact|survey|lead capture|support|reservation|appointment|checkout|delivery|upload) forms?\b/gi,
+  /\b(?:QR|bar ?code) (?:codes?|scanners?|scanning|generators?|readers?)\b/gi,
+  /\b(?:audit|activity|transaction|access|error|change) logs?\b/gi,
+  /\b(?:packaging|label|invitation|banner|menu|business card|poster|logo|flyer|brochure|catalogue?|email|icon) designs?\b/gi,
+  /\b(?:banners?|invitations?|letterheads?|schedules?|wireframes?|mockups?|business cards?|infographics?|catalogues?|testimonials?|wish ?lists?|product reviews?|coupon codes?|discount codes?|stock alerts?|payment links?|reminders?|invoices?|user accounts?|guest accounts?|file downloads?|image uploads?|role[- ]based access|refunds?|analytics|order confirmation|shipping calculator|map integration|subscription plans?|contact information|customer reviews?)\b/gi,
+];
+const quantity =
+  /\b(?:[1-9]\d*|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+$/i;
+
 const requestVerb =
   /\b(?:need(?:s)?|want(?:s)?|require(?:s)?|would like|['’]d like|looking for|rebuild|replace|please|add|include|build|create|make|design|redesign|launch|set up|implement|develop|deliver|allow|support|provide|enable|integrate|install|offer|show|display|start with|must|should|has to|have to|let|accept|turn on)\b/gi;
 const explicitList =
@@ -13,7 +29,7 @@ const contextOnly =
 const assignedElsewhere =
   /\b(?:we|i|our (?:team|developer|designer|agency|staff|engineer|vendor)|my (?:team|assistant|designer|developer|agency)|they)(?:[’']ll| (?:will|can|shall|are going to|plan to))\s+(?:be\s+)?(?:build|create|develop|prepare|design|supply|provide|handle|manage|write|make|set up|add|implement|do|deliver|take care of)\w*\b/i;
 const destination =
-  /\b(?:to|on|in|from|for|into|via|through|inside|using|of|across|under|within|link to)\s+(?:(?:the|a|an|my|our|your|this|that|existing|current|old|new|company|main|small|online|business|brand|client['’]s)\s+){0,5}$/i;
+  /\b(?:to|on|in|from|for|into|via|through|inside|using|of|across|under|within)\s+(?:(?:the|a|an|my|our|your|this|that|existing|current|old|new|company|main|small|online|business|brand|client['’]s)\s+){1,4}(?:(?!and\b|with\b|include\b|need\b|want\b|add\b|please\b|build\b|design\b|deliver\b|create\b|support\b|enable\b)[\w'-]+\s+){0,2}$/i;
 const descriptive =
   /^\s+(?:(?:is|are|was|were|has|had|have|does|did|needs?|requires?|shows?|runs?|offers?|supports?|keeps?|hangs?|crashes|exists?|went|looks?|works?|remains?|stays?)\b|(?:production|owner|team|company|developer|address|link|URL|example|copy|content|text|assets|ideas?|files?)\b)/i;
 const past =
@@ -23,14 +39,24 @@ export function scopeRole(s: string, start: number, end: number) {
   const before = s.slice(0, start),
     after = s.slice(end);
   if (
-    /\b(?:wanted to ask|want to know|want to discuss|could we|might we|we were wondering|could consider|may need|possible future|phase (?:two|2)|wish list|wishlist|tentative|interested in learning|would it be possible)\b/i.test(
+    /\b(?:wanted to ask|like to know|want to know|want to understand|plan to consider|might want|please advise|please quote|need a quote|need an estimate|quote for|estimate for|how much|interested in learning|want to discuss|could we|might we|we were wondering|could consider|may need|possible future|phase (?:two|2)|wish list|wishlist|tentative|interested in learning|would it be possible)\b/i.test(
       s,
     )
   )
     return "context";
+  if (
+    /\b(?:last|previous|original|former|prior) (?:developer|team|agency|designer|contractor|vendor)\b/i.test(
+      before,
+    ) &&
+    !/\b(?:now|please|need|want)\b/i.test(before)
+  )
+    return "context";
   if (contextOnly.test(s) || assignedElsewhere.test(s)) return "context";
   if (
-    destination.test(before) ||
+    (destination.test(before) &&
+      !/\b(?:looking for|need to|want to) (?:a |an )?$/i.test(before)) ||
+    (/\b(?:for|on|into|via|from|using|in|to) $/i.test(before) &&
+      !/\blooking for $/i.test(before)) ||
     (/\b(?:old|legacy|existing|current|previous)\s+$/i.test(before) &&
       !/\b(?:redesign|rebuild|replace)\b/i.test(before))
   )
@@ -76,6 +102,23 @@ export function taskMentions(s: string) {
   }));
   for (const m of s.matchAll(features))
     hits.push({ quote: m[0], start: m.index, label: "Feature" });
+  for (const pattern of artifacts) {
+    for (const match of s.matchAll(pattern))
+      hits.push({ quote: match[0], start: match.index, label: "Deliverable" });
+  }
+  for (const h of hits) {
+    const count = s.slice(0, h.start).match(quantity);
+    if (
+      count &&
+      /s$/i.test(h.quote) &&
+      !/\b(?:payments|notifications|alerts|access|reports|analytics|accounts|orders|slots)$/i.test(
+        h.quote,
+      )
+    ) {
+      h.start -= count[0].length;
+      h.quote = count[0] + h.quote;
+    }
+  }
   // Prefer the longest overlapping span, even when the feature starts
   // before a deliverable keyword (e.g. newsletter signup form).
   const candidates = hits.sort((a, b) => b.quote.length - a.quote.length);

@@ -28,3 +28,5 @@ The browser and server share frontend/src/lexicon.json for background and hedge 
 A deliverable owns its text range. A feature found inside that range cannot create another task. Manual and supplemental quotes also require a unique, whole phrase in eligible client context.
 
 Use tasks.ts to select complete, non-overlapping domain phrases and check the role of each mention. Past projects, assigned work, URLs and feature destinations are context. Ambiguous mentions go to review. Run node bench/tasks.mjs --strict to check exact task quotes, missed work and false commitments.
+
+Keep explicit counts with named artifacts and treat a prototype, design or audit as a single deliverable. An excluded social login option alone does not rule out customer accounts.
