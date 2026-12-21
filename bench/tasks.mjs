@@ -76,7 +76,7 @@ function run(name, rows) {
   );
   if (
     args.includes("--strict") &&
-    (!(precision >= Math.max(0.95, 177 / 182) && recall >= 0.95) || leaks)
+    (!(precision === 1 && recall >= 0.98) || leaks)
   )
     process.exitCode = 1;
 }
@@ -103,4 +103,10 @@ if (args.includes("--recall")) {
   const rows = load("task-recall");
   assert.equal(rows.length, 60);
   run("recall", rows);
+}
+
+if (args.includes("--complex")) {
+  const cases = load("task-complex");
+  assert.equal(cases.length, 50);
+  run("complex", cases);
 }
