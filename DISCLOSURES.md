@@ -19,3 +19,5 @@ Codex generated the application, rule engine, tests and styling with an ImageGen
 Codex implemented local analysis and integration tests with Python, FastAPI, Pydantic, Uvicorn, spaCy Matcher, HTTPX and pytest. Versions are in backend/requirements.txt. Optional Ollama uses locally installed Meta Llama 3.2 3B. The twelve synthetic evaluation cases are in bench/requests.json.
 
 Codex expanded English extraction rules and regression tests using the synthetic requests and additional scope and date cases.
+
+Codex implemented the review dashboard and exercised Chrome through Playwright. ImageGen provided a design concept. Live counts and statuses derive from project data.

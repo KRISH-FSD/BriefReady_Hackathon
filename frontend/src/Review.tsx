@@ -1,6 +1,9 @@
+import { Findings, Readiness } from "./Dashboard";
+import "./dashboard.css";
+import { Pencil, FileText } from "lucide-react";
 import { LocalReview } from "./LocalReview";
 import { useState, useReducer, useRef } from "react";
-import { analyse, answer, resolved, categories, type Item } from "./analysis";
+import { analyse, answer, resolved, type Item } from "./analysis";
 import { Undo2, Redo2, Copy, ArrowUp, ArrowDown } from "lucide-react";
 type Draft = { rows: Item[]; edits: Record<string, string>; notes: string };
 type History = { past: Draft[]; now: Draft; future: Draft[] };
@@ -72,6 +75,7 @@ function Question({ item, update }: { item: Item; update: (a: Item) => void }) {
       >
         <input
           placeholder="Client-confirmed answer"
+          id={"answer" + item.id}
           aria-label="Client answer"
           value={value}
           onChange={(e) => set(e.target.value)}
@@ -115,6 +119,8 @@ function Source({
         ) : (
           <button
             key={p}
+            data-source={matches[0].id}
+            aria-label={word + " — " + matches[0].status}
             className={matches.includes(selected!) ? "lit" : matches[0].status}
             onClick={() =>
               select(
@@ -145,6 +151,8 @@ export function Review({ source, back }: { source: string; back: () => void }) {
     [label, setLabel] = useState(""),
     [task, setTask] = useState(false);
   const ref = useRef<HTMLElement>(null);
+  const [filter, setFilter] = useState("All"),
+    [reading, setReading] = useState(false);
   const open = rows.filter((i) => i.status !== "Confirmed"),
     tasks = rows.filter((i) => i.task && i.status === "Confirmed");
   const closed = resolved(rows);
@@ -159,10 +167,32 @@ export function Review({ source, back }: { source: string; back: () => void }) {
         rows: rows.map((i) => (i === other ? item : i === item ? other : i)),
       });
   }
+  function locate(id: string) {
+    requestAnimationFrame(() => {
+      const target = document.getElementById(id);
+      if (target?.parentElement instanceof HTMLDetailsElement)
+        target.parentElement.open = true;
+      target?.focus();
+      target?.scrollIntoView({ block: "center" });
+    });
+  }
   function jump(id: number) {
     select(id);
+    setReading(false);
+    setFilter("All");
     show("Review");
-    requestAnimationFrame(() => document.getElementById("row" + id)?.focus());
+    locate("row" + id);
+  }
+  function showSource(id: number) {
+    select(id);
+    setReading(window.matchMedia("(max-width:760px)").matches);
+    requestAnimationFrame(() => {
+      const target = ref.current?.querySelector<HTMLButtonElement>(
+        '[data-source="' + id + '"]',
+      );
+      target?.focus();
+      target?.scrollIntoView({ block: "center" });
+    });
   }
   const fact = (i: Item) =>
     i.answer ? "Client answer — " + i.answer : "“" + i.quote + "”";
@@ -221,7 +251,24 @@ export function Review({ source, back }: { source: string; back: () => void }) {
     <main className="workspace">
       <div className="line">
         <h2>Project review</h2>
-        <button onClick={back}>Edit request</button>
+        <button
+          className="compactScore"
+          aria-label="View project readiness"
+          onClick={() => {
+            setReading(true);
+            requestAnimationFrame(() =>
+              ref.current
+                ?.querySelector("section.readiness")
+                ?.scrollIntoView({ block: "center" }),
+            );
+          }}
+        >
+          {Math.round((100 * closed.length) / 6)}% ready
+        </button>
+        <button onClick={back}>
+          <Pencil />
+          Edit request
+        </button>
         <button
           aria-label="Undo"
           disabled={!h.past.length}
@@ -238,172 +285,151 @@ export function Review({ source, back }: { source: string; back: () => void }) {
         </button>
       </div>
       <nav>
+        <button
+          className="mobileSource"
+          aria-pressed={reading}
+          onClick={() => setReading(true)}
+        >
+          Source
+        </button>
         {["Review", "Questions", "Brief"].map((t) => (
-          <button key={t} aria-pressed={tab === t} onClick={() => show(t)}>
+          <button
+            key={t}
+            aria-pressed={!reading && tab === t}
+            onClick={() => {
+              setReading(false);
+              show(t);
+            }}
+          >
             {t}
             {t === "Questions" ? " (" + open.length + ")" : ""}
           </button>
         ))}
       </nav>
-      <div className="columns">
-        <aside ref={ref} className="panel">
-          <h3>Client request</h3>
-          <Source source={source} rows={rows} focus={focus} select={jump} />
-          <LocalReview
-            source={source}
-            rows={rows}
-            accept={(item) =>
-              dispatch({
-                rows: [
-                  ...rows.filter((i) => !(i.task && i.status === "Missing")),
-                  item,
-                ],
-              })
-            }
+      <div className={reading ? "columns reading" : "columns"}>
+        <aside ref={ref}>
+          <section className="panel original">
+            <button
+              className="mobileSource"
+              onClick={() => (focus >= 0 ? jump(focus) : setReading(false))}
+            >
+              Back to findings
+            </button>
+            <h3>
+              <FileText /> Client request
+            </h3>
+            <Source source={source} rows={rows} focus={focus} select={jump} />
+            <LocalReview
+              source={source}
+              rows={rows}
+              accept={(item) =>
+                dispatch({
+                  rows: [
+                    ...rows.filter((i) => !(i.task && i.status === "Missing")),
+                    item,
+                  ],
+                })
+              }
+            />
+          </section>
+          <Readiness
+            closed={closed}
+            go={(category) => {
+              const row =
+                rows.find(
+                  (i) => i.category === category && i.status !== "Confirmed",
+                ) ?? rows.find((i) => i.category === category);
+              if (row) jump(row.id);
+              else {
+                show("Review");
+                setReading(false);
+                setFilter("All");
+              }
+            }}
           />
-          <hr />
-          <h3 aria-live="polite">
-            {Math.round((closed.length / 6) * 100)}% ready · {closed.length} of
-            6 resolved
-          </h3>
-          <progress max="6" value={closed.length} />
-          <p>
-            {closed.length === 6
-              ? "Ready for review"
-              : "Open decisions — " +
-                categories.filter((c) => !closed.includes(c)).join(", ")}
-          </p>
           <small>Temporary review · Copy your work before refreshing.</small>
         </aside>
-        <section className="panel">
+        <section className="panel results">
           {tab === "Review" ? (
             <>
-              <h3>Findings</h3>
-              <p>Check each quote against the original message.</p>
-              {rows.map((i) => (
-                <article
-                  key={i.id}
-                  id={"row" + i.id}
-                  tabIndex={-1}
-                  className={focus === i.id ? "selected" : ""}
-                >
-                  <div className="line">
-                    <b>{i.label}</b>
-                    <small className={i.status}>{i.status}</small>
-                  </div>
-                  {i.quote && (
-                    <button
-                      className="quote"
-                      onClick={() => {
-                        select(i.id);
-                        ref.current?.scrollIntoView({ block: "nearest" });
-                      }}
-                    >
-                      “{i.quote}”
-                    </button>
-                  )}
-                  {i.answer && <p>{fact(i)}</p>}
-                  {i.status !== "Confirmed" && <p>{i.question}</p>}
-                  <details>
-                    <summary>Correct finding</summary>
-                    {(i.quote || i.answer) && (
-                      <button
-                        onClick={() =>
-                          change({
-                            ...i,
-                            status: "Unclear",
-                            answer: undefined,
-                            question:
-                              i.question ||
-                              "Could you clarify " +
-                                i.label.toLowerCase() +
-                                "?",
-                          })
-                        }
-                      >
-                        Ask for clarification
-                      </button>
-                    )}
-                    {i.quote && (
-                      <button
-                        onClick={() =>
-                          change({
-                            ...i,
-                            status: "Confirmed",
-                            answer: undefined,
-                          })
-                        }
-                      >
-                        Verify quote
-                      </button>
-                    )}
-                    <button
-                      onClick={() =>
-                        dispatch({ rows: rows.filter((r) => r !== i) })
-                      }
-                    >
-                      Remove
-                    </button>
-                  </details>
-                </article>
-              ))}
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  const start = source.indexOf(quote);
-                  if (
-                    start < 0 ||
-                    !quote.trim() ||
-                    source.lastIndexOf(quote) !== start
-                  )
-                    return alert(
-                      "Paste an exact, unique phrase from the request.",
-                    );
-                  dispatch({
-                    rows: [
-                      ...rows,
-                      {
-                        id: Math.max(-1, ...rows.map((i) => i.id)) + 1,
-                        category: "Scope",
-                        quote,
-                        start,
-                        label: label.trim() || "Additional scope",
-                        status: "Confirmed",
-                        question: "",
-                        task,
-                      },
-                    ],
-                  });
-                  setQuote("");
-                  setLabel("");
+              <Findings
+                rows={rows}
+                focus={focus}
+                filter={filter}
+                setFilter={setFilter}
+                showSource={showSource}
+                ask={(id) => {
+                  show("Questions");
+                  locate("answer" + id);
                 }}
+                change={change}
+                remove={(id) =>
+                  dispatch({ rows: rows.filter((i) => i.id !== id) })
+                }
               >
-                <h3>Add verified evidence</h3>
-                <input
-                  placeholder="Label"
-                  value={label}
-                  onChange={(e) => setLabel(e.target.value)}
-                />
-                <input
-                  required
-                  placeholder="Exact quote"
-                  value={quote}
-                  onChange={(e) => setQuote(e.target.value)}
-                />
-                <label>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const start = source.indexOf(quote);
+                    if (
+                      start < 0 ||
+                      !quote.trim() ||
+                      source.lastIndexOf(quote) !== start
+                    )
+                      return alert(
+                        "Paste an exact, unique phrase from the request.",
+                      );
+                    dispatch({
+                      rows: [
+                        ...rows,
+                        {
+                          id: Math.max(-1, ...rows.map((i) => i.id)) + 1,
+                          category: "Scope",
+                          quote,
+                          start,
+                          label: label.trim() || "Additional scope",
+                          status: "Confirmed",
+                          question: "",
+                          task,
+                        },
+                      ],
+                    });
+                    setQuote("");
+                    setLabel("");
+                  }}
+                >
+                  <h3>Add verified evidence</h3>
                   <input
-                    type="checkbox"
-                    checked={task}
-                    onChange={() => setTask(!task)}
+                    aria-label="Finding label"
+                    placeholder="Label"
+                    value={label}
+                    onChange={(e) => setLabel(e.target.value)}
                   />
-                  Add as task
-                </label>
-                <button className="outline">Add finding</button>
-              </form>
+                  <input
+                    required
+                    aria-label="Exact quote"
+                    placeholder="Exact quote"
+                    value={quote}
+                    onChange={(e) => setQuote(e.target.value)}
+                  />
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={task}
+                      onChange={() => setTask(!task)}
+                    />
+                    Add as task
+                  </label>
+                  <button className="outline">Add finding</button>
+                </form>
+              </Findings>
             </>
           ) : tab === "Questions" ? (
             <>
-              <h3>Client questions</h3>
+              <div className="line">
+                <h2>Client questions</h2>
+                <CopyText title="questions" text={questions} />
+              </div>
               {!open.length && <p>All questions resolved.</p>}
               {open.map((i) => (
                 <article key={i.id}>
@@ -423,7 +449,7 @@ export function Review({ source, back }: { source: string; back: () => void }) {
                   <Question item={i} update={change} />
                 </article>
               ))}
-              <CopyText title="questions" text={questions} />
+
               <h3>Private proposals</h3>
               <textarea
                 value={notes}

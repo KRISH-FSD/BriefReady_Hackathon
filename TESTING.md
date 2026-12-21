@@ -30,3 +30,5 @@ Baseline 96c00b3 used node bench/baseline.mjs on twelve synthetic examples. Exac
 Five frontend tests, ESLint, build and three pytest checks passed. Chrome 1280 and 360 wide confirmed that CSV exports only entered the checklist after confirmation and disappeared on undo. Live Ollama returned the rescheduling request and excluded refunds after CPU preload. Default cold starts exceeded 15 seconds.
 
 Browser accuracy update — eight domain tests, lint and production build passed. On the twelve development fixtures in bench/requests.json, node bench/baseline.mjs reported six misses before and zero after, with zero extras. These cases guided rule tuning and are not an independent evaluation.
+
+Dashboard pass — Playwright Chrome at widths 1487, 640 and 360 verified filters, keyboard expansion, client answers, readiness and undo, bidirectional quote focus and checklist copying. Dark mode and a 9,500-character token fit the viewport. Native browser zoom and screen readers remain unverified.

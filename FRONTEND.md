@@ -15,3 +15,5 @@ The user owns the initial Vite React TypeScript scaffold. Follow Architecture Tw
 | adapters | Isolate clipboard, optional storage and optional model I/O. Handle failures without losing work. |
 
 Build the section 3 example end to end first. Use real domain outputs in the UI. Keep filters, focus and uncommitted text local. Clear temporary state on reset. Check the copied text against the preview. See [release tests](TESTING.md).
+
+Dashboard.tsx renders filterable findings and six readiness categories. Open a finding to focus the original evidence or jump to its client answer. Below 761px, Source and the readiness shortcut expose the original request and category navigation.
