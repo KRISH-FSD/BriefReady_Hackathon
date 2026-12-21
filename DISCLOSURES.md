@@ -5,10 +5,13 @@ Keep entries accurate for the applicable event stage. Replace pending details wi
 | Item | Use and scope | Evidence or next action |
 |---|---|---|
 | OpenAI Codex assistance | Planning, problem analysis, architecture, agent instructions and supporting guides | Review generated documents and record later code assistance separately |
-| Frontend template | Pending user setup | Record actual tool, version, licence and generated baseline |
-| Libraries, datasets and external services | Inventory pending implementation | Record names, versions, licences, purpose and data shared |
+| Frontend template | Custom React and Vite setup by Codex | Record actual tool, version, licence and generated baseline |
+| Libraries, datasets and external services | See frontend/package-lock.json for pinned versions | Record names, versions, licences, purpose and data shared |
 | AI used by the product | No provider selected in the plan | If adopted record provider, model, processing location and limitations |
 
 ## Individual contributions
 
 Record each participant’s actual role, work, dates and supporting commits or demonstrations. Distinguish generated material from team decisions, modifications and testing. Never include keys or private client text.
+
+## Implementation disclosure
+Codex generated the application, rule engine, tests and styling with an ImageGen layout concept. Custom setup uses React, TypeScript, Vite, Lucide icons and locally bundled Inter. Development uses npm, ESLint, Prettier, Node test runner and Playwright. See frontend/package-lock.json for dependency versions. Synthetic examples only. No external inference service.

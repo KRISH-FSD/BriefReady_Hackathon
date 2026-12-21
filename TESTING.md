@@ -1,6 +1,6 @@
 # Verification record
 
-Use [Architecture Two section 13](BriefReady-Implementation-Architecture.md#13-release-tests) for the exact T01–T16 scenarios. No application tests have run yet.
+Use [Architecture Two section 13](BriefReady-Implementation-Architecture.md#13-release-tests) for the exact T01–T16 scenarios. The table tracks full release coverage. See the partial checks below.
 
 | Area | Checks | Status |
 |---|---|---|
@@ -18,3 +18,8 @@ Use actual scaffold scripts for type checks, lint, tests and production build. E
 |---|---|---|---|---|---|
 
 Record anonymised user feedback separately from automated results. Include observed task difficulty, changes and retest outcome.
+
+## Build fb1b3e0
+Five Node tests passed for readiness transitions, bakery exclusions and dates, Unicode offsets, vague requests and conflicting scope. ESLint and TypeScript plus Vite production build passed. Vite warned about Lucide client directives.
+
+Playwright with Chrome at 1536 x 1024 and 360 x 800 passed the website sample, four questions, answer entry, undo, edited brief copy and one-task checklist copy. No console errors on rerun. Browser plugin unavailable. Compared rendered entry with concept for headline, editor size, palette, icons, spacing and sample controls. Increased desktop scale and fixed a favicon 404. Visible entry copy matches. Mobile stacks source above findings. Other browsers, screen readers and full regression matrix remain unverified.
