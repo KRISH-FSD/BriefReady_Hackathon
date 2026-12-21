@@ -73,3 +73,5 @@ Codex extended transfer and chart matching and tested negative, conditional and 
 Codex authored 40 synthetic client messages and expected tasks after freezing 4f16203 and before scoring. The suite targets typed transfers, chart placement, actor changes and plausible context. No independent annotation.
 
 Codex added contextual clarification wording and tests with synthetic requests.
+
+Codex implemented the spaCy and Gemini question selection endpoint. Tests use mocked Gemini results, malformed choices and timeout simulation.

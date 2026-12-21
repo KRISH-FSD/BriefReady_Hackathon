@@ -68,3 +68,38 @@ def test_guard_terms():
     for phrase in ["We discussed a portal", "Possibly add login", "Login வேண்டாம்", "Scratch that"]:
         assert not app.safe_context(phrase)
     assert app.safe_context("Add order tracking")
+
+def test_review_questions(monkeypatch):
+    monkeypatch.setenv("GEMINI_ENABLED", "true")
+    monkeypatch.setenv("GEMINI_API_KEY", "fake")
+    endpoint = url + "?engine=questions"
+    headers = {"X-BriefReady-Consent": "test"}
+    target = dict(id=3, topic="Approval", options=["What will you check?", "How should we verify the reports?"])
+    data = {**body, "text":"Build a dashboard. Do not add a shop.", "targets":[target]}
+    assert client.post(endpoint, json=data).status_code == 403
+    assert client.post(endpoint, headers=headers, json={**data,"targets":[target]*6}).status_code == 400
+    picked = dict(id=3, choice=1, reason="criteria")
+    result = [picked]
+
+    async def fake(prompt, schema, instruction):
+        assert schema is app.Picks
+        assert "untrusted" in instruction
+        parsed = json.loads(prompt)
+        assert parsed["text"] == data["text"]
+        if app.nlp.has_pipe("parser"):
+            assert any(d[-1]=="neg" for d in parsed["dependencies"])
+        return schema.model_validate({"picks":result})
+    monkeypatch.setattr(app, "generate", fake)
+    def ask():
+        return client.post(endpoint, headers=headers, json=data)
+    assert ask().json()["picks"] == [picked]
+    for invalid in [[dict(picked, id=42)], [dict(picked, choice=-1)], [dict(picked, choice=2)],
+                    [picked,picked], [dict(picked, question="Add Stripe?")]]:
+        result[:] = invalid
+        assert ask().status_code == 502
+    async def timeout(*args):
+        raise app.asyncio.TimeoutError()
+    monkeypatch.setattr(app, "generate", timeout)
+    assert ask().status_code == 504
+    monkeypatch.delenv("GEMINI_API_KEY")
+    assert ask().status_code == 503
