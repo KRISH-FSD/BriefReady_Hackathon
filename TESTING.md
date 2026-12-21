@@ -23,3 +23,8 @@ Record anonymised user feedback separately from automated results. Include obser
 Five Node tests passed for readiness transitions, bakery exclusions and dates, Unicode offsets, vague requests and conflicting scope. ESLint and TypeScript plus Vite production build passed. Vite warned about Lucide client directives.
 
 Playwright with Chrome at 1536 x 1024 and 360 x 800 passed the website sample, four questions, answer entry, undo, edited brief copy and one-task checklist copy. No console errors on rerun. Browser plugin unavailable. Compared rendered entry with concept for headline, editor size, palette, icons, spacing and sample controls. Increased desktop scale and fixed a favicon 404. Visible entry copy matches. Mobile stacks source above findings. Other browsers, screen readers and full regression matrix remain unverified.
+
+## Local analysis run
+Baseline 96c00b3 used node bench/baseline.mjs on twelve synthetic examples. Exact task quotes missed six of eight expected examples and produced one extra task. After 98730c8 browser rules missed six with zero extras. The optional phrase check surfaced all six as candidates. These are development fixtures, not an independent measure of accuracy. No comparative model ranking or user correction times measured.
+
+Five frontend tests, ESLint, build and three pytest checks passed. Chrome 1280 and 360 wide confirmed that CSV exports only entered the checklist after confirmation and disappeared on undo. Live Ollama returned the rescheduling request and excluded refunds after CPU preload. Default cold starts exceeded 15 seconds.

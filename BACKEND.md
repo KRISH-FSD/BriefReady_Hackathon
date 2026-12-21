@@ -13,3 +13,15 @@ For POST /api/analyse validate version, run ID, source ID and approved text. Enf
 Map invalid input to 400, oversized input to 413, throttling to 429 and upstream failures to 502–504. Return safe error codes without raw payloads. Never log request text or keys. No automatic retries or provider switching.
 
 Before enabling a mode, verify consent, restricted origins, secret isolation, timeout, malformed responses, cancellation and rules-only recovery. Document actual configuration names without values in setup instructions. Record provider details in [disclosures](DISCLOSURES.md).
+
+## Local review service
+Run from the project root in Windows PowerShell with Python 3.10 and Node 24.
+
+    npm.cmd --prefix frontend ci
+    npm.cmd --prefix frontend run build
+    python -m venv backend/.venv
+    backend/.venv/Scripts/python.exe -m pip install -r backend/requirements.txt
+    backend/.venv/Scripts/python.exe -m pytest backend
+    ./backend/start.ps1
+
+Open http://127.0.0.1:8010 and expand Check for missed tasks after analysis. The Vite preview port serves only static assets. For AI install llama3.2:3b in Ollama and use ./backend/start.ps1 -WithModel for CPU preloading. Restart with this flag if the model unloads and checks time out. Browser rules run by default. Check phrases sends only the original request to the loopback API. Include local AI adds Ollama for short requests. Errors leave the browser review intact.

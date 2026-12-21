@@ -15,3 +15,5 @@ Record each participant’s actual role, work, dates and supporting commits or d
 
 ## Implementation disclosure
 Codex generated the application, rule engine, tests and styling with an ImageGen layout concept. Custom setup uses React, TypeScript, Vite, Lucide icons and locally bundled Inter. Development uses npm, ESLint, Prettier, Node test runner and Playwright. See frontend/package-lock.json for dependency versions. Synthetic examples only. No external inference service.
+
+Codex implemented local analysis and integration tests with Python, FastAPI, Pydantic, Uvicorn, spaCy Matcher, HTTPX and pytest. Versions are in backend/requirements.txt. Optional Ollama uses locally installed Meta Llama 3.2 3B. The twelve synthetic evaluation cases are in bench/requests.json.
