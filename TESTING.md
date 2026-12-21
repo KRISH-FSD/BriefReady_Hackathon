@@ -36,3 +36,9 @@ Dashboard pass — Playwright Chrome at widths 1487, 640 and 360 verified filter
 Answer regression — from frontend run npm run build then node --test tests/review.browser.mjs with Chrome installed. Chrome passed Mobile app → Missing → Materials at 1120 and 360 pixels. Manual automation additionally covered 768 and 1280, last-answer focus, Questions and Brief in dark mode at 320, 640 and 1024. Physical mobile keyboards, screen readers and native zoom remain unverified.
 
 Run node bench/intelligence.mjs --strict at the root for the 41 plan checks. After building in frontend run node --test tests/review.browser.mjs with Chrome installed. The second journey exercises keyboard submission, the readiness sequence, clipboard, no POST and input boundaries. bench/evaluation.jsonl contains 23 development examples and 7 held out. Tasks are explicit checklist phrases. Ambiguous marks requests needing clarification on stated intent. Gap labels cover absent inputs (I), responsibility (R), deadline (D) and acceptance (A).
+
+Run node bench/evaluate.mjs to report exact checklist phrase precision and recall, four-category missing recall, message-level ambiguity F1, valid UTF-16 quote percentage and median rule time in milliseconds. Do not interpret these as all-finding accuracy or a live model evaluation.
+
+## Phase 8 rules evaluation
+
+The first frozen run used 23 synthetic development requests and seven reserved requests. Development task precision was 27/28, task recall 27/27 and ambiguity F1 90.9%. On the reserved split precision was 8/11, recall 8/9, ambiguity F1 100% and missing recall 22/22. All 77 evidence spans matched. The holdout misses the 95% precision and 90% recall targets. Samples and labels were authored by the same coding assistant. Use a fresh independently labelled set before making accuracy claims. Median rule time was below one millisecond on both splits, excluding UI, network and optional services.

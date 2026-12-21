@@ -138,3 +138,61 @@ test("standalone review, edits, copy and undo follow the worked example", async 
   assert.deepEqual(errors, []);
   assert.deepEqual(sent, []);
 });
+
+test("review a matched reply and cancel a cloud preview without sending the request", async (t) => {
+  const server = await preview({
+    preview: { host: "127.0.0.1", port: 0, open: false },
+  });
+  t.after(() => server.close());
+  const b = await chromium.launch({
+    channel: process.env.CHROME_CHANNEL || "chrome",
+  });
+  t.after(() => b.close());
+  const p = await b.newPage({ viewport: { width: 360, height: 720 } });
+  p.setDefaultTimeout(5000);
+  let sent = 0;
+  await p.route("**/api/capabilities", (r) =>
+    r.fulfill({ json: { gemini: true, parser: true } }),
+  );
+  await p.route("**/api/analyse**", (r) => {
+    sent++;
+    return r.fulfill({ status: 504, json: { ok: false } });
+  });
+  const btn = (name) => p.getByRole("button", { name, exact: true });
+  await p.goto(server.resolvedUrls.local[0]);
+  await btn("Website redesign").click();
+  await btn("Analyse request").click();
+  await btn("Questions (4)").click();
+  await p.getByText("Match a client reply").click();
+  const date = "Deadline: June 10 2027";
+  await p.getByLabel("Paste client reply").fill(date);
+  await btn("Review answer").click();
+  const dialog = p.getByRole("dialog");
+  assert.equal(await dialog.getByLabel("Client answer").inputValue(), date);
+  await p.keyboard.press("Escape");
+  await btn("Questions (4)").waitFor();
+  await btn("Review answer").click();
+  await dialog.getByRole("button", { name: "Record answer" }).click();
+  await btn("Questions (3)").waitFor();
+  await btn("Undo").click();
+  await btn("Questions (4)").waitFor();
+  await btn("Source").click();
+  await p.getByText("Check for missed tasks").click();
+  await btn("Preview Google Gemini request").click();
+  assert.match(
+    await p.getByLabel("Outgoing text").inputValue(),
+    /three-page site/,
+  );
+  await p.keyboard.press("Escape");
+  assert.equal(sent, 0);
+  await btn("Preview Google Gemini request").click();
+  await btn("Send once to Google").click();
+  await p.getByText(/cancelled or timed out/).waitFor();
+  assert.equal(sent, 1);
+  await btn("Back to findings").click();
+  await btn("Brief").click();
+  assert.match(
+    await p.getByLabel("Checklist", { exact: true }).inputValue(),
+    /three-page site/,
+  );
+});

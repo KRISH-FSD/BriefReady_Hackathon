@@ -1,3 +1,4 @@
+import { ClientReplies } from "./ClientReplies";
 import { additional } from "./decisions.ts";
 import { Findings, Readiness } from "./Dashboard";
 import "./dashboard.css";
@@ -68,6 +69,7 @@ function CopyText({ text, title }: { text: string; title: string }) {
   );
 }
 function AnswerForm({
+  initial,
   item,
   save,
   cancel,
@@ -75,11 +77,12 @@ function AnswerForm({
   item: Item;
   save: (next: Item) => void;
   cancel?: () => void;
+  initial?: string;
 }) {
-  const [value, set] = useState("");
+  const [value, set] = useState(initial ?? "");
   const [error, showError] = useState(false);
   const input = useRef<HTMLInputElement>(null);
-  const id = "answer" + item.id;
+  const id = (cancel ? "dialogAnswer" : "answer") + item.id;
   return (
     <form
       className="answerForm"
@@ -129,12 +132,14 @@ function AnswerForm({
 }
 
 function AnswerDialog({
+  initial,
   item,
   close,
   save,
 }: {
   item: Item;
   close: () => void;
+  initial: string;
   save: (next: Item) => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -160,7 +165,7 @@ function AnswerDialog({
       <p id="answerPrompt">
         {item.question || "What has the client confirmed?"}
       </p>
-      <AnswerForm item={item} save={save} cancel={close} />
+      <AnswerForm initial={initial} item={item} save={save} cancel={close} />
     </dialog>
   );
 }
@@ -254,6 +259,10 @@ export function Review({
   const [all, expand] = useState(false);
   const [replacement, setReplacement] = useState("");
   const requestDialog = useRef<HTMLDialogElement>(null);
+  const [suggested, setSuggested] = useState("");
+  const milestones = rows
+    .filter((i) => i.category === "Deadline" && (i.quote || i.answer))
+    .sort((a, b) => a.start - b.start);
   const [answerId, ask] = useState<number | null>(null);
   const current = open.find((i) => i.id === answerId);
   const [notice, announce] = useState("");
@@ -410,6 +419,7 @@ export function Review({
       </dialog>
       {current && (
         <AnswerDialog
+          initial={suggested}
           item={current}
           close={() => ask(null)}
           save={saveAnswer}
@@ -516,8 +526,11 @@ export function Review({
             go={(category) => {
               const row =
                 rows.find(
-                  (i) => i.category === category && i.status !== "Confirmed",
-                ) ?? rows.find((i) => i.category === category);
+                  (i) =>
+                    !i.optional &&
+                    i.category === category &&
+                    i.status !== "Confirmed",
+                ) ?? rows.find((i) => !i.optional && i.category === category);
               if (row) jump(row.id);
               else {
                 show("Review");
@@ -537,7 +550,10 @@ export function Review({
                 filter={filter}
                 setFilter={setFilter}
                 showSource={showSource}
-                ask={ask}
+                ask={(id) => {
+                  setSuggested("");
+                  ask(id);
+                }}
                 change={change}
                 remove={(id) =>
                   dispatch({ rows: rows.filter((i) => i.id !== id) })
@@ -652,6 +668,16 @@ export function Review({
                 <CopyText title="questions" text={questions} />
               </div>
               {!open.length && <p>All questions resolved.</p>}
+              {open.length > 0 && (
+                <ClientReplies
+                  key={source}
+                  rows={rows}
+                  review={(id, value) => {
+                    setSuggested(value);
+                    ask(id);
+                  }}
+                />
+              )}
               {open.length > 5 && (
                 <button onClick={() => expand(!all)}>
                   {all
@@ -692,6 +718,20 @@ export function Review({
             </>
           ) : (
             <>
+              {milestones.length > 1 && (
+                <details>
+                  <summary>
+                    Timeline · {milestones.length} dates in message order
+                  </summary>
+                  {milestones.map((i) => (
+                    <p key={i.id}>
+                      <button onClick={() => jump(i.id)}>
+                        {i.label} · {i.answer || i.quote} · {i.status}
+                      </button>
+                    </p>
+                  ))}
+                </details>
+              )}
               {editor("Project brief", generated)}
               <h3>Deliverables</h3>
               {!tasks.length && <p>No confirmed deliverables yet.</p>}

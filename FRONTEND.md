@@ -21,3 +21,5 @@ Dashboard.tsx renders filterable findings and six readiness categories. Open a f
 Answer question opens a modal on the current finding. Keep the Review tab, filter and scroll position on open and cancel. Restore trigger focus on cancel. After saving, focus the next available finding or active filter. Questions remains the bulk editing view. The review sidebar shares document scrolling.
 
 Edit request now reanalyses within the review. Undo restores the previous source. Match answers by stable evidence key, remap unchanged edited lines and keep previous drafts available. Show five priority questions initially, with Show all for the remainder.
+
+Use Match a client reply in Questions for one topic per line. Review each proposal in the existing dialog. Escape cancels and Undo restores the question. Multiple date findings have links in Brief, in request order.

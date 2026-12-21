@@ -33,3 +33,5 @@ Optional Gemini developer API via google-genai 2.33.0 with a server-side key and
 Codex prepared 30 synthetic English evaluation requests, manual expected labels and additional browser scenarios. These are examples for regression testing, without real client messages or independent human annotation.
 
 Codex added cross-sentence review links, shared English guard phrases, optional decision prompts, risk explanations and synthetic negative cases for mixed-language input.
+
+Codex added local reply matching, a milestone view, automated evaluation and a mobile browser journey with simulated Gemini availability and timeout. No live client data or model credentials used.

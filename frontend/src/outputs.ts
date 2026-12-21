@@ -5,7 +5,13 @@ export function outputs(rows: Item[]) {
     (i) => i.task && i.status === "Confirmed" && i.polarity !== "exclude",
   );
   const fact = (i: Item) =>
-    i.answer ? "Client answer — " + i.answer : "“" + i.quote + "”";
+    i.answer
+      ? "Client answer — " +
+        (i.category === "Deadline" && /^\d{4}$/.test(i.answer)
+          ? i.quote + " "
+          : "") +
+        i.answer
+      : "“" + i.quote + "”";
   const lines = facts.map(
     (i) =>
       i.label +

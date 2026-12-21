@@ -38,3 +38,21 @@ test("revisions, dependencies and unresolved language require clarification", ()
   for (const row of rows.filter((i) => i.status !== "Confirmed"))
     assert.ok(riskReason(row));
 });
+
+import { matchReplies } from "../src/replies.ts";
+test("reply suggestions require a unique, specific, unresolved target", () => {
+  const rows = analyse("Build a website.");
+  assert.equal(
+    matchReplies("Deadline: 12 May 2027", rows)[0]?.item.category,
+    "Deadline",
+  );
+  for (const text of [
+    "Deadline: soon",
+    "Deadline: 1 June 2027\nDeadline: 3 June 2027",
+    "Me: Deadline: 10 June 2027",
+    "Deadline: 3 May 2027. Pages: Home",
+  ]) {
+    assert.deepEqual(matchReplies(text, rows), [], text);
+  }
+  assert.equal(rows.find((i) => i.category === "Deadline")?.status, "Missing");
+});
