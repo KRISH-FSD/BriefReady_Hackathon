@@ -43,7 +43,20 @@ export function linkContext(source: string, items: Item[]) {
         subjects[0].quote +
         "”? What exactly should be included?";
     }
-    if (revisionCue.test(s) && previous.length) {
+    // An explicit exclusion followed by a different positive instruction
+    // is compatible. Keep actual contradictory pairs open for review.
+    const alternative =
+      /\binstead$/i.test(s) &&
+      /^(?:please )?(?:add|enable|build|include|use|create|implement)\b/i.test(
+        s,
+      ) &&
+      previous.length > 0 &&
+      previous.every(
+        (i) => i.polarity === "exclude" && i.status === "Confirmed",
+      ) &&
+      current.some((i) => i.task) &&
+      current.every((i) => !i.conflict && i.status === "Confirmed");
+    if (revisionCue.test(s) && previous.length && !alternative) {
       const affected = previous.filter(
         (i) =>
           i.task ||

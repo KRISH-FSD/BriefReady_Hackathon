@@ -7,6 +7,16 @@ const features =
 // Preserve the scope of named artifacts. A prototype of an app, for
 // example, is a single design deliverable.
 const artifacts = [
+  /\b(?:customer|user|client|staff|manager|operations|finance|inventory|performance|project|student|vendor|revenue|business|marketing|team|order|support) dashboards?\b/gi,
+  /\b(?:real estate|restaurant|school|company|corporate|nonprofit|personal|photography|travel|hotel|agency|wedding|educational|membership|charity|medical|fitness|news) (?:website|site)s?\b/gi,
+  /\b(?:volunteer|event|member|online|user|student|participant|vendor|team|guest|attendee) registration(?: forms?)?\b/gi,
+  /\b(?:API|technical|integration|user|developer|product) (?:documentation|guides?|manuals?)\b/gi,
+  /\b(?:results?|search results|confirmation|success|donor|careers?|contact us|events?|news|resources|polic(?:y|ies)|reviews?|features?|membership|donate|help|support|shipping|pricing|legal|blog|testimonials) pages?\b/gi,
+  /\b(?:(?:automatic|automated) )?(?:(?:order|booking|registration|payment|appointment) )?(?:confirmation|welcome|follow[- ]up|reminder|verification|receipt) (?:emails?|messages?|texts?|SMS)\b/gi,
+  /\b(?:phone|telephone|WhatsApp|email|social media|contact|download|tracking|payment|social|click[- ]to[- ]call) (?:links?|buttons?)\b/gi,
+  /\b(?:date(?: range)?|price|status|category|location|brand|size|rating|availability|time|range|advanced) filters?\b/gi,
+  /\b(?:(?:interactive|location|embedded|Google|route|store|campus) maps?|(?:restaurant|food|digital|navigation|dropdown|mobile) menus?|(?:product|service|course|digital) catalog(?:ue)?s?)\b/gi,
+  /\b(?:posters?|flyers?|brochures?|leaflets?|booklets?|menus?|maps?|logos?|illustrations?|icons?|stickers?|postcards?|labels?|presentations?|catalog(?:ue)?s?)\b/gi,
   /\b(?:(?:mobile|web|desktop|native|iOS|Android) )?(?:app|application|site|website|dashboard|portal|platform|store|shop|landing page) (?:prototype|mockups?|wireframes?|redesign|design|audit|migration)\b/gi,
   /\b(?:delivery|food delivery|fitness|shopping|learning|booking|travel|finance|banking|desktop|native|iOS|Android|e-?commerce|dating|rental|ride sharing) app\b/gi,
   /\b(?:product|sales|digital|company|corporate|marketing|travel|event|print|tri[- ]fold) (?:brochure|catalogue?|flyer|poster|video|leaflet|presentation|banner)s?\b/gi,
@@ -39,7 +49,7 @@ export function scopeRole(s: string, start: number, end: number) {
   const before = s.slice(0, start),
     after = s.slice(end);
   if (
-    /\b(?:wanted to ask|like to know|want to know|want to understand|plan to consider|might want|please advise|please quote|need a quote|need an estimate|quote for|estimate for|how much|interested in learning|want to discuss|could we|might we|we were wondering|could consider|may need|possible future|phase (?:two|2)|wish list|wishlist|tentative|interested in learning|would it be possible)\b/i.test(
+    /\b(?:wanted to ask|like to know|want to know|want to understand|plan to consider|might want|please advise|please quote|need a quote|need an estimate|quote for|estimate for|how much|interested in learning|want to discuss|could we|might we|we were wondering|could consider|may need|possible future|phase (?:two|2)|tentative|interested in learning|would it be possible)\b/i.test(
       s,
     )
   )
@@ -49,6 +59,22 @@ export function scopeRole(s: string, start: number, end: number) {
       before,
     ) &&
     !/\b(?:now|please|need|want)\b/i.test(before)
+  )
+    return "context";
+  if (
+    /\b(?:on (?:our|the|my) wish ?list|wish ?list\s*:|wish ?list (?:ideas?|items?)|future wish ?list)\b/i.test(
+      s,
+    )
+  )
+    return "context";
+  if (
+    /^(?:map|menu)$/i.test(s.slice(start, end)) &&
+    (/^\s+(?:out|the|our|of|to|integration|design|items?|content)\b/i.test(
+      after,
+    ) ||
+      /\b(?:send|share|supply|attach|provide|use|using)\s+(?:(?:the|a|our) )?$/i.test(
+        before,
+      ))
   )
     return "context";
   if (contextOnly.test(s) || assignedElsewhere.test(s)) return "context";

@@ -30,3 +30,5 @@ A deliverable owns its text range. A feature found inside that range cannot crea
 Use tasks.ts to select complete, non-overlapping domain phrases and check the role of each mention. Past projects, assigned work, URLs and feature destinations are context. Ambiguous mentions go to review. Run node bench/tasks.mjs --strict to check exact task quotes, missed work and false commitments.
 
 Keep explicit counts with named artifacts and treat a prototype, design or audit as a single deliverable. An excluded social login option alone does not rule out customer accounts.
+
+Preserve counted print assets, qualified dashboard and site names, documentation, filters and notification phrases. Treat wishlist as a possible store feature, with explicit planning language still excluded. An imperative ending in instead can follow a compatible exclusion. Existing conflicts still require review.

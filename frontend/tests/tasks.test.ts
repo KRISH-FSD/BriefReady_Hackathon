@@ -70,3 +70,30 @@ test("estimates and capability checks do not establish agreement", () => {
   assert.deepEqual(tasks("We need a quote for a website and an app."), []);
   assert.deepEqual(tasks("Please advise on whether to add file uploads."), []);
 });
+
+test("complete task names retain counts and source offsets", () => {
+  const source =
+    "🎨 Create four posters, a product catalogue and a digital menu. Add a date range filter.";
+  assert.deepEqual(tasks(source), [
+    "four posters",
+    "product catalogue",
+    "digital menu",
+    "date range filter",
+  ]);
+  for (const i of outputs(analyse(source)).Checklist.items)
+    assert.equal(source.slice(i.start, i.start + i.quote.length), i.quote);
+});
+test("distinguish wishlist functionality from tentative plans", () => {
+  assert.deepEqual(tasks("Build a store with a wishlist and checkout."), [
+    "store",
+    "wishlist",
+    "checkout",
+  ]);
+  assert.deepEqual(tasks("On our wish list: add a blog."), []);
+  assert.deepEqual(tasks("Please map out the process."), []);
+});
+test("distinguish compatible alternatives from contradictory revisions", () => {
+  assert.deepEqual(tasks("No chatbot. Add live chat instead."), ["live chat"]);
+  assert.deepEqual(tasks("Add a blog. Build a shop instead."), []);
+  assert.deepEqual(tasks("No login. Enable login instead."), []);
+});
