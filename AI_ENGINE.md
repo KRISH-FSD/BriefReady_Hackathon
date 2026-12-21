@@ -16,3 +16,5 @@ Use the same synthetic set for every mode. Include the bakery, ambiguous deadlin
 The browser identifies multiple deliverables, common feature phrases and unbounded revisions. Separate explicitly named draft, prototype and launch dates. Flag impossible calendar dates, conflicting dates for one milestone and statements about existing systems for review. Keep negative task answers out of deliverables.
 
 Preserve original UTF-16 spans through speaker-aware clause boundaries. Quoted, forwarded, reviewer and unknown speaker text stays unresolved. Keep decimals, email addresses, URLs and common abbreviations together.
+
+Use trained English spaCy dependencies for supplemental object suggestions when available. Token matching remains available without parser weights. Browser rules distinguish explicit exclusions, missing inputs and behavioural triggers.

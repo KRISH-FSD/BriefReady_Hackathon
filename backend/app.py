@@ -12,10 +12,20 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
-from spacy.matcher import Matcher
+from spacy.matcher import Matcher, DependencyMatcher, PhraseMatcher
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
-nlp = spacy.blank("en")
+try:
+    nlp = spacy.load("en_core_web_sm", disable=["ner"])
+except OSError:
+    nlp = spacy.blank("en")
+dependencies = DependencyMatcher(nlp.vocab)
+dependencies.add("action", [[
+    {"RIGHT_ID": "verb", "RIGHT_ATTRS": {"LEMMA": {"IN": ["build", "add", "create", "implement", "enable", "design", "allow", "include", "need", "support"]}}},
+    {"LEFT_ID": "verb", "REL_OP": ">", "RIGHT_ID": "object", "RIGHT_ATTRS": {"DEP": {"IN": ["dobj", "obj"]}}}
+]])
+hedges = PhraseMatcher(nlp.vocab, attr="LOWER")
+hedges.add("uncertain", [nlp.make_doc(s) for s in ("subject to", "provided that", "we already", "phase two", "our competitor", "used to", "the old", "not sure")])
 matcher = Matcher(nlp.vocab)
 matcher.add("request", [[
     {"LOWER": {"IN": "need needs want include provide add permit support allow enable implement deliver design create require".split()}},
@@ -44,7 +54,16 @@ def phrases(text):
     for clause in re.split(r"(?<=[.!?;])\s+|\n", text):
         if uncertain.search(clause):
             continue
-        doc = nlp.make_doc(clause)
+        doc = nlp(clause)
+        if hedges(doc) or re.search(r"^\s*(?:>|me:)|\b(?:supply|provide) (?:the )?(?:content|logo|photos|copy)\b", clause, re.I):
+            continue
+        if doc.has_annotation("DEP"):
+            if any(t.dep_ == "neg" or t.lower_ in {"unless", "assuming", "except"} for t in doc):
+                continue
+            for _, (_, obj) in dependencies(doc):
+                head = doc[obj]
+                if head.pos_ in {"NOUN", "PROPN"}:
+                    yield doc[head.left_edge.i:obj+1].text
         for rule, start, end in matcher(doc):
             if nlp.vocab.strings[rule] == "required":
                 end -= 1
@@ -101,7 +120,7 @@ async def analyse(request: Request, engine: Literal["patterns", "ollama"] = "pat
             return failure(400, "INVALID")
         text = payload.text
         try:
-            quotes = list(phrases(text))
+            quotes = await asyncio.to_thread(lambda: list(phrases(text)))
             if engine == "ollama":
                 quotes.extend(await asyncio.wait_for(ollama(text), timeout=15))
         except (asyncio.TimeoutError, httpx.TimeoutException):
@@ -119,7 +138,7 @@ async def analyse(request: Request, engine: Literal["patterns", "ollama"] = "pat
                 candidates.append(dict(kind="feature", text=quote, quote=quote, context=context[:500]))
             if len(candidates) == 100:
                 break
-        return dict(ok=True, version=1, runId=payload.runId, candidates=candidates, warnings=[])
+        return dict(ok=True, version=1, runId=payload.runId, candidates=candidates, warnings=[] if nlp.has_pipe("parser") else ["Grammar parser unavailable. Using token rules."])
 
 
 dist = Path(__file__).resolve().parents[1] / "frontend" / "dist"

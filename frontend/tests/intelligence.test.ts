@@ -21,3 +21,24 @@ test("decimals and exceptions preserve literal scope", () => {
     ["reliable"],
   );
 });
+
+test("negation exceptions and conditions keep the right action", () => {
+  for (const text of [
+    "Don't forget to add a contact form.",
+    "No problem, add a gallery.",
+    "Send an email if payment fails.",
+  ])
+    assert.ok(
+      analyse(text).some((i) => i.task && i.status === "Confirmed"),
+      text,
+    );
+  for (const text of [
+    "We don't have the content yet.",
+    "I will provide the logo.",
+    "If budget allows, add live chat.",
+  ])
+    assert.ok(
+      !analyse(text).some((i) => i.task && i.status === "Confirmed"),
+      text,
+    );
+});

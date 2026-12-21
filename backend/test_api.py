@@ -38,3 +38,8 @@ def test_unsupported_and_failure(monkeypatch):
         raise app.httpx.ConnectError("unavailable")
     monkeypatch.setattr(app,"ollama",offline)
     assert client.post(url+"?engine=ollama",json=body).status_code == 503
+
+def test_grammar():
+    assert "appointment scheduling" in list(app.phrases("Implement appointment scheduling."))
+    for text in ["Never add login.", "If possible, include chat.", "I will provide the logo."]:
+        assert not list(app.phrases(text))
