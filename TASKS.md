@@ -25,3 +25,5 @@ For each completed step record the owner, date, commit or evidence link and outs
 User confirmed build window open. Setup 0d55b4f, analysis caccd83, review b026f20 and parser fixes fb1b3e0. Steps 2 through 5 have a working first version. Remaining work includes richer speaker and dependency handling, retaining edits across request replacement and completing release checks. Optional storage and inference deferred.
 
 Dashboard update — delivered linked mobile source navigation, finding filters and category readiness. Browser extraction benchmark and responsive checks recorded in TESTING.md.
+
+Phase 7 adds a standalone build guide, release journeys and split evaluation data. Live key and public hosting checks are separate from the local test run.

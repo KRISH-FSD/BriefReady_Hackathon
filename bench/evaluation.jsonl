@@ -1,0 +1,30 @@
+{"split":"development","request":"Hi, please build a website for our café. We will supply photos.","tasks":["website"],"ambiguous":false,"gaps":"DA"}
+{"split":"development","request":"Create a mobile app with push notifications by Friday.","tasks":["mobile app","push notifications"],"ambiguous":true,"gaps":"IRA"}
+{"split":"development","request":"Maybe add search later. Start with a contact form.","tasks":["contact form"],"ambiguous":true,"gaps":"IRDA"}
+{"split":"development","request":"We already have a store. Add order tracking.","tasks":["order tracking"],"ambiguous":false,"gaps":"IRDA"}
+{"split":"development","request":"No payments. Include a shopping cart.","tasks":["shopping cart"],"ambiguous":false,"gaps":"IRDA"}
+{"split":"development","request":"Build a landing page. Launch by 15 June 2027.","tasks":["landing page"],"ambiguous":false,"gaps":"IRA"}
+{"split":"development","request":"Please design a clean brochure and flyer.","tasks":["brochure","flyer"],"ambiguous":true,"gaps":"IRDA"}
+{"split":"development","request":"Can you add login? If possible add password recovery.","tasks":["login"],"ambiguous":true,"gaps":"IRDA"}
+{"split":"development","request":"I will send the logo. Need a business site.","tasks":["business site"],"ambiguous":false,"gaps":"DA"}
+{"split":"development","request":"Our competitor has a chatbot. We need a dashboard.","tasks":["dashboard"],"ambiguous":false,"gaps":"IRDA"}
+{"split":"development","request":"Create a logo. Maybe a style guide too.","tasks":["logo"],"ambiguous":true,"gaps":"IRDA"}
+{"split":"development","request":"We want online orders and checkout. Budget USD 800.","tasks":["online orders","checkout"],"ambiguous":false,"gaps":"IRDA"}
+{"split":"development","request":"Add CSV export. I will provide content.","tasks":["CSV export"],"ambiguous":false,"gaps":"DA"}
+{"split":"development","request":"No blog please. Add a gallery and a newsletter.","tasks":["gallery","newsletter"],"ambiguous":false,"gaps":"IRDA"}
+{"split":"development","request":"Please deliver a poster ASAP.","tasks":["poster"],"ambiguous":true,"gaps":"IRA"}
+{"split":"development","request":"Add search. Add search. No live chat.","tasks":["search"],"ambiguous":false,"gaps":"IRDA"}
+{"split":"development","request":"Build an API. Deliver by 2027-04-01.","tasks":["API"],"ambiguous":false,"gaps":"IRA"}
+{"split":"development","request":"Client: Add registration.\nFreelancer: Maybe an app?","tasks":["registration"],"ambiguous":true,"gaps":"IRDA"}
+{"split":"development","request":"Could you create a premium brand identity?","tasks":["brand identity"],"ambiguous":true,"gaps":"IRDA"}
+{"split":"development","request":"Please add dark mode and social login.","tasks":["dark mode","social login"],"ambiguous":false,"gaps":"IRDA"}
+{"split":"development","request":"Need a booking site by tomorrow. We will send photos.","tasks":["booking site"],"ambiguous":true,"gaps":"A"}
+{"split":"development","request":"Add a contact form to our website.","tasks":["contact form"],"ambiguous":false,"gaps":"IRDA"}
+{"split":"development","request":"We may want a dashboard. No registration.","tasks":[],"ambiguous":true,"gaps":"IRDA"}
+{"split":"holdout","request":"Launch a portfolio site before Diwali. I can send photos.","tasks":["portfolio site"],"ambiguous":true,"gaps":"A"}
+{"split":"holdout","request":"Please build a portal with file uploads. No search.","tasks":["portal","file uploads"],"ambiguous":false,"gaps":"IRDA"}
+{"split":"holdout","request":"Add a booking calendar. Budget around $500.","tasks":["booking calendar"],"ambiguous":true,"gaps":"IRDA"}
+{"split":"holdout","request":"Our old site had a blog. Now build a newsletter.","tasks":["newsletter"],"ambiguous":false,"gaps":"IRDA"}
+{"split":"holdout","request":"We need monthly reports and Excel exports by 3 May 2027.","tasks":["monthly reports","Excel exports"],"ambiguous":false,"gaps":"IRA"}
+{"split":"holdout","request":"Create a flyer for us. We will supply the text. Make it elegant.","tasks":["flyer"],"ambiguous":true,"gaps":"DA"}
+{"split":"holdout","request":"Add order history, but skip card payments.","tasks":["order history"],"ambiguous":false,"gaps":"IRDA"}

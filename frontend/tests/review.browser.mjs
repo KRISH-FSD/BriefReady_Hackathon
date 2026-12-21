@@ -55,3 +55,86 @@ test("answer from a filtered finding without losing review context", async (t) =
     await page.close();
   }
 });
+
+test("standalone review, edits, copy and undo follow the worked example", async (t) => {
+  const server = await preview({
+    preview: { host: "127.0.0.1", port: 0, open: false },
+  });
+  t.after(() => server.close());
+  const browser = await chromium.launch({
+    channel: process.env.CHROME_CHANNEL || "chrome",
+  });
+  t.after(() => browser.close());
+  const p = await browser.newPage({
+    permissions: ["clipboard-read", "clipboard-write"],
+    viewport: { width: 1280, height: 760 },
+  });
+  p.setDefaultTimeout(5000);
+  const errors = [],
+    sent = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  p.on("request", (r) => {
+    if (r.method() === "POST") sent.push(r.url());
+  });
+  const button = (name) => p.getByRole("button", { name, exact: true });
+  await p.goto(server.resolvedUrls.local[0]);
+  const analyse = button("Analyse request");
+  await analyse.click();
+  await p.getByRole("alert").waitFor();
+  await button("Website redesign").click();
+  await analyse.press("Enter");
+  const score = async (value) =>
+    assert.equal(await p.locator(".ring b").textContent(), value);
+  await score("50%");
+  await button("Brief").click();
+  assert.match(
+    await p.getByLabel("Checklist", { exact: true }).inputValue(),
+    /^☐ [^\n]*three-page site[^\n]*$/i,
+  );
+  const brief = p.getByLabel("Project brief", { exact: true });
+  await brief.fill((await brief.inputValue()) + "\nReview with design team");
+  await button("Questions (4)").click();
+  const answer = async (label, text) => {
+    const article = p
+      .locator("article")
+      .filter({ has: p.getByText(label, { exact: true }) });
+    await article.locator("input").fill(text);
+    await article.locator("input").press("Enter");
+  };
+  await answer("Pages", "Home, Pricing and Contact");
+  await score("50%");
+  await answer("Delivery date", "2027");
+  await score("67%");
+  await button("Undo").click();
+  await score("50%");
+  await button("Redo").click();
+  await button("Brief").click();
+  assert.match(await brief.inputValue(), /Review with design team/);
+  await button("Copy all").click();
+  await p.getByText("Copied", { exact: true }).waitFor();
+  assert.match(
+    await p.evaluate(() => navigator.clipboard.readText()),
+    /Review with design team/,
+  );
+  await p.reload();
+  await p.setViewportSize({ width: 320, height: 640 });
+  const input = p.locator("#request");
+  await input.fill("x".repeat(10001));
+  await analyse.click();
+  await p.getByRole("alert").waitFor();
+  const long =
+    "Build a website. " + "Add login. ".repeat(900) + "🚀 No payments.";
+  await input.fill(long);
+  await analyse.click();
+  await button("Brief").click();
+  const checklist = await p
+    .getByLabel("Checklist", { exact: true })
+    .inputValue();
+  assert.equal(checklist.match(/login/g)?.length, 1);
+  assert.doesNotMatch(checklist, /payments/);
+  assert.ok(
+    await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  );
+  assert.deepEqual(errors, []);
+  assert.deepEqual(sent, []);
+});
