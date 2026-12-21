@@ -41,3 +41,18 @@ Each checklist quote must match one unused expected phrase in its request, ignor
 - On the earlier set F073 still needs review for a chart and its dashboard. A dashboard can be a new deliverable or an existing destination.
 
 These are synthetic English examples authored and labelled by the assistant that implemented the rules. They cover common freelance requests with optional work, quotes, chat speakers and project history. Exact task matching cannot establish correctness of the entire brief, speaker attribution, readiness, unlabelled details, other languages or model suggestions. Use an independently labelled sample of consented, anonymised requests for a real-world estimate. Keep the final validation labels fixed when working on the remaining cases and use a new set for any future generalisation claim.
+
+## Recall follow-up
+
+Use `node bench/tasks.mjs --fresh --validation --recall --errors --strict` from the root. This supersedes the earlier thresholds. Each split must recover at least 95% of labelled tasks, meet or exceed 177/182 precision and return no tasks for empty-scope messages.
+
+The former validation split became regression data. Complete phrase boundaries recovered five shortened tasks, new term families recovered five missing concepts, plural print names recovered two counts and catalog spelling recovered one task. A compatible alternative after an exclusion recovered one additional task. Treating a shopping wish list separately from a tentative wish list recovered the remaining three. With unchanged labels, predictions moved from 177 correct, five extra and 17 missed to 194 correct with no extras or misses.
+
+The extractor was frozen in 1d78ac5 before the 60 new English examples were written and committed in 9532bac. The same harness scored both engines.
+
+| Engine | Correct | Extra | Missed | Recall | Precision | Exact requests |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| c69d1ae | 104 | 20 | 60 | 63.41% | 83.87% | 24/60 |
+| 1d78ac5 | 156 | 0 | 8 | 95.12% | 100% | 52/60 |
+
+All 156 predicted evidence spans matched. All ten messages with no agreed work had empty checklists. Remaining misses were guest checkout, style guide, notifications panel, RSVP form, price list, donation link, RSS feed and progress tracking. Earlier F073 still misses two tasks. This narrowly clears the target on a synthetic set written by the implementing assistant. A single additional miss would drop recall below 95%. Independent human-labelled messages are needed to estimate production performance.

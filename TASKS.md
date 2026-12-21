@@ -31,3 +31,5 @@ Phase 7 adds a standalone build guide, release journeys and split evaluation dat
 21 December 2026 · Codex delivered intelligence phases in 5cfa8fd, 395aba0, 7c9f579, 5dd7bb5, 640328d, 8daf8df, 365627c, cdae847 and 30ca5b9 with a follow-up for overlapping evidence and quote eligibility. See TESTING.md for outcomes. User chose local use and deferred deployment. Outstanding evaluation includes independent labels, unseen task accuracy, live Gemini if enabled and manual accessibility verification.
 
 Codex — 21 December 2026. Task precision audit, browser rules and evaluation in 7dde5f0, 8d8f142, fa91e3e, bf9449e and aa4107d. Final validation produced 177 correct of 182 predicted tasks and 194 expected. See bench/TASK_PRECISION.md for limitations.
+
+Codex — recall audit d3e98f4, rule changes 1d78ac5 and new evaluation 9532bac. Fresh recall 156/164 and precision 156/156. See bench/TASK_PRECISION.md.
