@@ -50,7 +50,7 @@ export function analyse(text: string) {
       const line = part[0];
       let cursor = 0;
       for (const clause of line.split(
-        /(?:,\s*|\s+)(?:but|however|and (?=no\b|we\b|I\b|don't|do not))\s+/i,
+        /(?:,\s*|\s+)(?:but|however|with(?= no\b)|and(?= (?:no\b|we\b|I\b|don't|do not)))\s+/i,
       )) {
         const s = clause.trim();
         if (!s) continue;
@@ -62,7 +62,7 @@ export function analyse(text: string) {
         cursor = line.indexOf(clause, cursor) + clause.length;
         const at = (value: string) => offset + s.indexOf(value);
         if (
-          /\b(maybe|might|later|possibly|if|optional|either|or|could consider)\b/i.test(
+          /\b(maybe|might|later|possibly|if|optional|either|or|could consider|already have|existing|currently have|used to|thinking about)\b/i.test(
             s,
           )
         ) {
@@ -171,6 +171,20 @@ export function analyse(text: string) {
       }
     }
   }
+  for (const item of items) {
+    if (!item.task) continue;
+    const conflict = items.find(
+      (other) =>
+        other.label === "Exclusion" &&
+        other.quote.toLowerCase().includes(item.quote.toLowerCase()),
+    );
+    if (conflict) {
+      for (const point of [item, conflict]) {
+        point.status = "Unclear";
+        point.question = "Should “" + item.quote + "” be included or excluded?";
+      }
+    }
+  }
   const dates = items.filter((i) => i.category === "Deadline");
   if (new Set(dates.map((i) => i.quote)).size > 1)
     for (const d of dates) {
@@ -179,7 +193,22 @@ export function analyse(text: string) {
     }
   if (!items.some((i) => i.task))
     add("Scope", "Deliverable", "", -1, "What should we deliver?", true);
-  if (/\b(?:website|site)\b/i.test(text) && !/\b(home|about)\b/i.test(text))
+  const site = items.find(
+    (i) => i.task && /\b(?:website|site)\b/i.test(i.quote),
+  );
+  if (
+    site &&
+    !items.some((i) => i.label === "Feature") &&
+    !/[- ]page\b/i.test(site.quote)
+  )
+    add(
+      "Details",
+      "Functionality",
+      "",
+      -1,
+      "What should visitors be able to do on the site?",
+    );
+  if (site && !/\b(home|about)\b/i.test(text))
     add("Details", "Pages", "", -1, "Which pages should the site include?");
   if (!items.some((i) => i.category === "Details"))
     add(
