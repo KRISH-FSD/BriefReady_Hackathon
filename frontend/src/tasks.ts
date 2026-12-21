@@ -7,6 +7,7 @@ const features =
 // Preserve the scope of named artifacts. A prototype of an app, for
 // example, is a single design deliverable.
 const artifacts = [
+  /\b(?:ticket|request|call|order|lead|email|message|case) routing\b/gi,
   /\b(?:editable|source|print-ready|design|project|vector|original) files?\b/gi,
   /\b(?:approval|review|onboarding|payment|order|booking|registration|publishing|refund|sign[- ]?off|checkout) workflows?\b/gi,
   /\b(?:receipt|document|photo|video|resume|invoice|attachment|bulk|CSV|product|PDF) uploads?\b/gi,
@@ -89,6 +90,14 @@ export function scopeRole(s: string, start: number, end: number) {
   if (
     /\b(?:our|my|the|their) (?:[\p{L}-]+ ){0,3}(?:agency|team|department|contractor|consultant|vendor|developer|designer|partner|staff|assistant|engineers?|supplier|coordinator|manager)(?:['’]ll| (?:will|can|shall|is going to|are going to|plans? to))\s+(?:be )?(?:build|develop|implement|handle|create|produce|provide|supply|add|design|make|manage|deliver|set up|write|prepare)\w*\b/iu.test(
       s,
+    )
+  )
+    return "context";
+  // A future commitment by a named supplier remains theirs even for
+  // verbs outside the task vocabulary (e.g. update, polish, refresh).
+  if (
+    /\b(?:our|my|the|their) (?:[\p{L}-]+ ){0,3}(?:agency|team|department|contractor|consultant|vendor|developer|designer|partner|staff|assistant|engineers?|supplier|coordinator|manager)(?:['’]ll| (?:will|shall|is going to|are going to|plans? to))\s+/iu.test(
+      before,
     )
   )
     return "context";

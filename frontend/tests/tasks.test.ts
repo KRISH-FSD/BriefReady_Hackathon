@@ -150,3 +150,11 @@ test("qualified suppliers retain their work and new requests keep their scope", 
     [],
   );
 });
+
+test("supplier commitments survive an unfamiliar action verb", () => {
+  assert.deepEqual(
+    tasks("Our creative team will polish the logo. Add case routing."),
+    ["case routing"],
+  );
+  assert.deepEqual(tasks("Our developer will refresh the website."), []);
+});

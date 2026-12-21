@@ -62,3 +62,5 @@ Recall release passed 27 domain tests, 3 Chrome journeys, 6 backend tests, 41 pl
 Recall audit at 320f69c. Six missing phrase families were notifications panels, RSVP forms, price lists, donation links, RSS feeds and progress tracking. R021 treated a polite request containing also as an inquiry. R017 conflated guest checkout with collecting online payments. Strict task checks now require 98% recall and 100% precision on each split. The complex split is reserved for new messages.
 
 First complex run f177d0e recovered 172 of 175 tasks, with one extra from an agency assignment. Three unsupported phrase families and supplier handling were subsequently revised. Treat the first complex split as regression data.
+
+5629248 on e712854 recovered 129/130 tasks with one extra (logo in an agency update) and one miss (ticket routing). This failed the no-extra requirement. The set is now regression data.

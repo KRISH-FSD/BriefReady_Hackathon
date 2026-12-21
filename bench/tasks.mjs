@@ -116,3 +116,9 @@ if (args.includes("--final")) {
   assert.equal(cases.length, 30);
   run("final", cases);
 }
+
+if (args.includes("--audit")) {
+  const cases = load("task-audit");
+  assert.equal(cases.length, 20);
+  run("audit", cases);
+}
