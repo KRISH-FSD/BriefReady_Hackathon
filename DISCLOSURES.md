@@ -63,3 +63,5 @@ Codex fixed the long review layout and added Chrome checks at 320, 390, 760, 761
 Codex authored the 50 complex English messages and expected task phrases after freezing f177d0e, before scoring. The synthetic sample includes speaker changes, budget and deadline context, linked deliverables, exclusions and tentative scope.
 
 Codex added supplier safeguards, format and workflow detection. The 30 final synthetic messages were authored and labelled by Codex after freezing 5629248 and committed before scoring. These examples have no independent annotation.
+
+After 260c72e, Codex prepared 20 further synthetic English messages with expected tasks, including unfamiliar supplier actions. Labels were committed before scoring.
