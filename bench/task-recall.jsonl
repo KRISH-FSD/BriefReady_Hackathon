@@ -1,0 +1,60 @@
+{"id":"R001","request":"Hi, we're reopening the hostel in March. Please build a travel site with a booking form, a location map and a gallery. I can send images.","tasks":["travel site","booking form","location map","gallery"]}
+{"id":"R002","request":"Our previous agency made a brochure. For this exhibition we want four flyers and a product catalogue by Wednesday.","tasks":["four flyers","product catalogue"]}
+{"id":"R003","request":"Client: The payment gateway works. Add a customer dashboard with PDF exports.\nMe: How about a chatbot?\nClient: No chatbot please.","tasks":["customer dashboard","PDF exports"]}
+{"id":"R004","request":"Could you build a website for my driving school with an enquiry form and a phone button? I have the domain already.","tasks":["website","enquiry form","phone button"]}
+{"id":"R005","request":"We are collecting bids for a new portal. Would you have time to discuss features? We haven't committed to anything.","tasks":[]}
+{"id":"R006","request":"Please deliver a REST API and developer documentation. Include an activity log for our support team. No UI this sprint.","tasks":["REST API","developer documentation","activity log"]}
+{"id":"R007","request":"I run a small takeaway. We need a digital menu, a QR code and a simple landing page. Our team will print the flyers.","tasks":["digital menu","QR code","landing page"]}
+{"id":"R008","request":"We want a mobile app for hikers. Include offline access and an interactive map. Maybe a weather widget in phase two.","tasks":["mobile app","offline access","interactive map"]}
+{"id":"R009","request":"Can you add a search bar and category filters to our shop? We use Shopify and already have checkout.","tasks":["search bar","category filters"]}
+{"id":"R010","request":"The board hasn't approved the store. If donations pick up we may want an app instead.","tasks":[]}
+{"id":"R011","request":"Launching a reading club next month. Need a membership page, member registration and welcome emails. Budget USD 700.","tasks":["membership page","member registration","welcome emails"]}
+{"id":"R012","request":"Our old site had a blog. We'd like a corporate website with a careers page and an application form. No blog this time.","tasks":["corporate website","careers page","application form"]}
+{"id":"R013","request":"Please create a logo and two banners for the book fair. I will send the text. Add a QR code as well.","tasks":["logo","two banners","QR code"]}
+{"id":"R014","request":"Our staff portal needs a finance dashboard, a date range filter and monthly reports. Please include Excel exports.","tasks":["finance dashboard","date range filter","monthly reports","Excel exports"]}
+{"id":"R015","request":"I need a flyer for a blood drive and a registration form for donors. No sign-in required.","tasks":["flyer","registration form"]}
+{"id":"R016","request":"Our last designer left us a folder of mockups. Can you show us similar work before we decide?","tasks":[]}
+{"id":"R017","request":"For our bike shop build an online store with a wishlist, stock alerts and guest checkout. No online payments until next quarter.","tasks":["online store","wishlist","stock alerts","guest checkout"]}
+{"id":"R018","request":"Can you design a web app prototype for our investors? Please include a pricing page and a login page. We will handle implementation.","tasks":["web app prototype","pricing page","login page"]}
+{"id":"R019","request":"Client: No SMS alerts. Enable email notifications instead.\nFreelancer: I could add analytics.\nClient: Skip analytics.","tasks":["email notifications"]}
+{"id":"R020","request":"Need a real estate site for rental listings. Add price filters, a contact form and a photo gallery. Our assistant will upload the images.","tasks":["real estate site","price filters","contact form","photo gallery"]}
+{"id":"R021","request":"I'd like a brand identity and three postcards for the launch. Could you also make a style guide?","tasks":["brand identity","three postcards","style guide"]}
+{"id":"R022","request":"Our store is closing. We have a flyer and a poster already. No further work needed.","tasks":[]}
+{"id":"R023","request":"Please add a volunteer registration form to our website. We need automatic confirmation emails and a CSV export for our coordinators.","tasks":["volunteer registration form","automatic confirmation emails","CSV export"]}
+{"id":"R024","request":"Hello, I need a student portal with file uploads and two-factor authentication. Include a notifications panel. Aim for July 2027.","tasks":["student portal","file uploads","two-factor authentication","notifications panel"]}
+{"id":"R025","request":"Website brief follows. Build a restaurant website with a menu and a booking calendar. No delivery or checkout. We can provide photos.","tasks":["restaurant website","menu","booking calendar"]}
+{"id":"R026","request":"For the warehouse, create a desktop app with barcode scanning and inventory management. Allow PDF exports. We handle the database.","tasks":["desktop app","barcode scanning","inventory management","PDF exports"]}
+{"id":"R027","request":"Our team made a new logo last year. I need a product brochure and three posters for our showroom. Leave out the website.","tasks":["product brochure","three posters"]}
+{"id":"R028","request":"Please send a quote for a site and a mobile app. Our budget is still up in the air.","tasks":[]}
+{"id":"R029","request":"We need a support dashboard with a status filter and an audit log. Add weekly reports for the managers.","tasks":["support dashboard","status filter","audit log","weekly reports"]}
+{"id":"R030","request":"Could you create an online shop for our tea brand? Include a shopping cart, product reviews and a payment gateway. Budget ₹90,000.","tasks":["online shop","shopping cart","product reviews","payment gateway"]}
+{"id":"R031","request":"Our phone keeps ringing with appointment requests. Please add appointment scheduling and booking confirmation emails to our clinic site.","tasks":["appointment scheduling","booking confirmation emails"]}
+{"id":"R032","request":"My daughter is getting married. We'd like a wedding website with an image gallery and a map. Can you include an RSVP form?","tasks":["wedding website","image gallery","map","RSVP form"]}
+{"id":"R033","request":"The dashboard looks nice on the competitor's website. We're just exploring whether this makes sense for us.","tasks":[]}
+{"id":"R034","request":"Please add password recovery to the vendor portal. Support Google login and file downloads. Our old login page is staying.","tasks":["password recovery","Google login","file downloads"]}
+{"id":"R035","request":"We need a website redesign, an FAQ page and a help center. The website is already hosted and we have all the copy.","tasks":["website redesign","FAQ page","help center"]}
+{"id":"R036","request":"For the weekend retreat I need a brochure, a schedule and a route map. Please use our colours. Our designer will handle the logo.","tasks":["brochure","schedule","route map"]}
+{"id":"R037","request":"Client: Need a dashboard.\nMe: I'll include live chat.\nClient: No live chat. Please include product filters and order history.","tasks":["dashboard","product filters","order history"]}
+{"id":"R038","request":"Can you build a portfolio site with a contact page and social links? I might ask for a shop later.","tasks":["portfolio site","contact page","social links"]}
+{"id":"R039","request":"We need a staff dashboard, daily reports and a location filter. Please support CSV exports. The API is already in production.","tasks":["staff dashboard","daily reports","location filter","CSV exports"]}
+{"id":"R040","request":"A mobile app is on our wish list for next year. We're only checking your availability.","tasks":[]}
+{"id":"R041","request":"Please make a digital catalog and a price list for our distributors. No redesign of the website.","tasks":["digital catalog","price list"]}
+{"id":"R042","request":"We're a theatre group. Create an event page with a booking form and payment links. Add a calendar and an email reminder too.","tasks":["event page","booking form","payment links","calendar","email reminder"]}
+{"id":"R043","request":"I need an invoice generator with PDF exports and a dashboard for accounts. Our staff will provide the invoice template.","tasks":["invoice generator","PDF exports","dashboard"]}
+{"id":"R044","request":"Our previous site used manual registration. We want a new portal with event registration and a confirmation page. Include a QR scanner.","tasks":["portal","event registration","confirmation page","QR scanner"]}
+{"id":"R045","request":"Just sharing this link for reference https://art.example.org/store/blog. Nothing approved yet. Could you send a portfolio?","tasks":[]}
+{"id":"R046","request":"Please build a web app with social login, role-based access and dark mode. We need an export to Excel too.","tasks":["web app","social login","role-based access","dark mode","export to Excel"]}
+{"id":"R047","request":"For the charity auction, I need an event poster and six flyers. Add a QR code and a donation link.","tasks":["event poster","six flyers","QR code","donation link"]}
+{"id":"R048","request":"Our food truck needs a landing page with a digital menu and a WhatsApp button. No online orders for now.","tasks":["landing page","digital menu","WhatsApp button"]}
+{"id":"R049","request":"We'd like an analytics dashboard with a date filter and weekly reports. The dev team will handle the API. Add PDF exports.","tasks":["analytics dashboard","date filter","weekly reports","PDF exports"]}
+{"id":"R050","request":"Can you help us decide between a blog and a newsletter? No specific work agreed today.","tasks":[]}
+{"id":"R051","request":"Please create a prototype in Figma. Include a home page, a search results page and a checkout page. Our developer will build the app.","tasks":["prototype","home page","search results page","checkout page"]}
+{"id":"R052","request":"Current process is all paper. We want a web app with an intake form, file uploads and an activity log. Please deliver by October.","tasks":["web app","intake form","file uploads","activity log"]}
+{"id":"R053","request":"We want a landing page for our webinar with a signup form and automated reminder emails. No credit card collection.","tasks":["landing page","signup form","automated reminder emails"]}
+{"id":"R054","request":"I need a logo, business cards and a letterhead. We have a website already. Maybe a site refresh later.","tasks":["logo","business cards","letterhead"]}
+{"id":"R055","request":"We're preparing a tender. Would it be possible to share examples of an online store with checkout? No work to start yet.","tasks":[]}
+{"id":"R056","request":"Build a news website with a newsletter signup form and search. We also need an RSS feed.","tasks":["news website","newsletter signup form","search","RSS feed"]}
+{"id":"R057","request":"I want an online store with order tracking, customer accounts and a wish list. No Facebook login. Our team handles delivery.","tasks":["online store","order tracking","customer accounts","wish list"]}
+{"id":"R058","request":"Could you design a company brochure and two leaflets for the roadshow? Please include a contact form on our existing site as well.","tasks":["company brochure","two leaflets","contact form"]}
+{"id":"R059","request":"The old site has login and payments. For this launch, create a single landing page with a feedback form and a gallery. Nothing else.","tasks":["landing page","feedback form","gallery"]}
+{"id":"R060","request":"Hi Vik, confirming the scope after our call. Build a learning app with offline mode and push notifications. Include a student dashboard and progress tracking. Don't add payments. I will supply the content and images. Budget ₹120,000.","tasks":["learning app","offline mode","push notifications","student dashboard","progress tracking"]}

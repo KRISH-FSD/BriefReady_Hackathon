@@ -51,3 +51,5 @@ Codex prepared a Git-based comparison runner and documented the original and upg
 Codex analysed the 17 missed task phrases and raised the benchmark thresholds before changing the extractor.
 
 Codex extended compound phrase matching, compatibility checks and test cases using the prior validation errors as development data.
+
+Codex authored and labelled the 60 synthetic English requests in task-recall.jsonl after freezing 1d78ac5 and before evaluating either version. No independent human annotation or real client data.
