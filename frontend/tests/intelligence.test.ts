@@ -1,0 +1,23 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { analyse } from "../src/analysis.ts";
+test("quoted and non-client lines never become tasks", () => {
+  const text =
+    "Client: Add search.\nMe: add login\n[10:32] Alex: Build a shop\nClient: Features: booking\n> Add a chatbot.";
+  assert.deepEqual(
+    analyse(text)
+      .filter((i) => i.task && !i.question)
+      .map((i) => i.quote),
+    ["search", "booking"],
+  );
+});
+test("decimals and exceptions preserve literal scope", () => {
+  const rows = analyse(
+    "Budget is $2.5k. A simple interest tool for clean energy and fast food. Make it reliable.",
+  );
+  assert.ok(rows.some((i) => i.quote === "Budget is $2.5k"));
+  assert.deepEqual(
+    rows.filter((i) => i.label === "Design or quality").map((i) => i.quote),
+    ["reliable"],
+  );
+});
