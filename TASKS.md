@@ -1,0 +1,22 @@
+# BriefReady development tracker
+
+Start with [AGENTS.md](AGENTS.md) and [Architecture Two](BriefReady-Implementation-Architecture.md). This tracker records progress. Check a box only with evidence.
+
+## Before the build
+
+- [x] Document architecture, agent responsibilities and implementation guides.
+- [ ] Team lead — record organiser dates, applicable rounds, submission format and team roles. The supplied statement gives no dates.
+- [ ] Research — ask freelancers about their last ambiguous request, what they missed and how they clarified it. Record consented, anonymised findings and limitations.
+- [ ] Review [design](DESIGN_SYSTEM.md) and the three proposed improvements against the event instructions.
+
+## During the official window
+
+1. [ ] User — scaffold React + TypeScript in frontend/ with Vite. Record the template in [disclosures](DISCLOSURES.md).
+2. [ ] Agent — inspect scripts and lockfile, verify baseline and implement Architecture Two sections 6–8 with synthetic fixtures.
+3. [ ] Agent — connect [analysis](AI_ENGINE.md) to the [frontend](FRONTEND.md). Demonstrate paste → review → edit → copy without a server.
+4. [ ] Agent — deliver linked evidence, readiness with reasons and interactive clarification. Verify the section 3 score sequence.
+5. [ ] Team — evaluate optional local saving and [backend](BACKEND.md) against measured gaps. Record decisions in [the log](DECISIONS.md).
+6. [ ] Agent — run [release tests](TESTING.md) and document limitations. Team — collect feedback, fix failures and retest.
+7. [ ] Team — prepare working demo, repository access, actual contributions, disclosures and stage-specific materials per section 14.
+
+For each completed step record the owner, date, commit or evidence link and outstanding issues below.

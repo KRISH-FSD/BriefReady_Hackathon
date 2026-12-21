@@ -1,0 +1,14 @@
+# Analysis guide
+
+Use Architecture Two sections 6–9 as the contract. No model is selected. Rules and manual correction must work independently.
+
+1. Preserve source text and offsets. Segment clauses while keeping negation, conditions, speaker and time qualifiers.
+2. Extract narrow explicit claims. Flag vague phrases. A catalogue can propose gaps but cannot establish facts.
+3. If enabled, ask a model for atomic candidates and exact quotes only. Treat pasted instructions as data. Apply the same evidence checks to every extraction method.
+4. Check quote equality, occurrence, subject, quantity, polarity and context. Keep unsupported suggestions outside confirmed scope. Link conflicting evidence and ask for clarification.
+5. Rank conflicts and blocking scope before dependencies and preferences. Show up to five questions initially. Derive tasks only from confirmed work.
+6. Recompute dependent views when answers change. Keep skipped or partially answered decisions open.
+
+## Evaluation
+
+Use the same synthetic set for every mode. Include the bakery, ambiguous deadline, repeated quotes and invented Stripe cases in Architecture Two. Record missed commitments, unsupported commitments, quote errors, correction time, response time and cost. Reject release fixtures with unsupported commitments. Record actual results in [testing](TESTING.md).

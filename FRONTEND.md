@@ -1,0 +1,17 @@
+# Frontend implementation guide
+
+The user owns the initial Vite React TypeScript scaffold. Follow Architecture Two sections 4–8 and [design defaults](DESIGN_SYSTEM.md). Inspect the actual project before adding packages.
+
+| Module under frontend/src | Work and acceptance condition |
+|---|---|
+| domain | Validate source spans, finding status and relationships. Reject unsupported claims. |
+| analysis | Call the [analysis pipeline](AI_ENGINE.md). Return candidates and reviewed changes through the coordinator. |
+| session | Own the project in a reducer. Dispatch corrections, answers, undo and reset. Reject stale run IDs and revisions. |
+| outputs | Derive brief, tasks, ranked questions, readiness and copy preview from one revision. |
+| features/input | Preserve exact input. Explain empty or over-limit submissions without truncation. |
+| features/review | Navigate findings and source in both directions. Offer manual correction for missed clauses. |
+| features/questions | Edit, order and copy questions. Separate client answers from personal proposals. |
+| features/brief and readiness | Preserve unrelated edits, expose stale wording and show why the score changed. |
+| adapters | Isolate clipboard, optional storage and optional model I/O. Handle failures without losing work. |
+
+Build the section 3 example end to end first. Use real domain outputs in the UI. Keep filters, focus and uncommitted text local. Clear temporary state on reset. Check the copied text against the preview. See [release tests](TESTING.md).
