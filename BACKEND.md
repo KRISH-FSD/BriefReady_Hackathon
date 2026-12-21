@@ -25,3 +25,5 @@ Run from the project root in Windows PowerShell with Python 3.10 and Node 24.
     ./backend/start.ps1
 
 Open http://127.0.0.1:8010 and expand Check for missed tasks after analysis. The Vite preview port serves only static assets. For AI install llama3.2:3b in Ollama and use ./backend/start.ps1 -WithModel for CPU preloading. Restart with this flag if the model unloads and checks time out. Browser rules run by default. Check phrases sends only the original request to the loopback API. Include local AI adds Ollama for short requests. Errors leave the browser review intact.
+
+Optional Gemini — set GEMINI_ENABLED=true and GEMINI_API_KEY in the server process environment before starting. GEMINI_MODEL defaults to gemini-3.5-flash-lite. Only the previewed source is sent with explicit per-request consent, an eight-second timeout and no automatic retries. Never put keys in frontend variables. Use anonymised data. Unpaid services can use submissions to improve products.

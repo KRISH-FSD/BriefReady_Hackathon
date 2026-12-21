@@ -27,3 +27,5 @@ Codex diagnosed the answer navigation jump and implemented the in-place dialog, 
 Claude supplied the intelligence plan and its 41 synthetic test vectors. Codex implemented the evaluation harness and staged changes to analysis and review.
 
 Added spaCy en_core_web_sm 3.8.0 English parser (Explosion, MIT) for local grammar suggestions.
+
+Optional Gemini developer API via google-genai 2.33.0 with a server-side key and explicit one-request consent. Mocked provider tests use synthetic data.

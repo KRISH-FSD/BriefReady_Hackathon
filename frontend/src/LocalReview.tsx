@@ -1,6 +1,6 @@
-import { useEffect, useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
+import { suggest, type Engine } from "./provider";
 import type { Item } from "./analysis";
-
 export function LocalReview({
   source,
   rows,
@@ -10,63 +10,58 @@ export function LocalReview({
   rows: Item[];
   accept: (item: Item) => void;
 }) {
-  const [quotes, setQuotes] = useState<string[]>([]);
+  const [quotes, setQuotes] = useState<
+    { quote: string; method: "spacy" | "model" }[]
+  >([]);
   const [message, status] = useState("");
   const [busy, setBusy] = useState(false);
   const controller = useRef<AbortController | null>(null);
-  useEffect(() => () => controller.current?.abort(), []);
+  const [cloud, enable] = useState(false);
+  const consent = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (!["127.0.0.1", "localhost"].includes(location.hostname)) return;
+    fetch("/api/capabilities")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((v) => enable(v?.gemini === true))
+      .catch(() => enable(false));
+  }, []);
+  useEffect(() => {
+    setQuotes([]);
+    status("");
+    return () => controller.current?.abort();
+  }, [rows]);
   if (!["127.0.0.1", "localhost"].includes(location.hostname)) return null;
-  async function run(model: boolean) {
+  async function run(engine: Engine) {
     const client = new AbortController();
     controller.current = client;
-    const runId = crypto.randomUUID();
+
     setBusy(true);
-    status(model ? "Checking with the local model…" : "Checking phrases…");
+    status(
+      engine === "gemini"
+        ? "Checking with Google Gemini…"
+        : engine === "ollama"
+          ? "Checking with the local model…"
+          : "Checking phrases…",
+    );
     setQuotes([]);
     const timer = setTimeout(() => client.abort(), 16000);
     try {
-      const res = await fetch(
-        "/api/analyse?engine=" + (model ? "ollama" : "patterns"),
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            version: 1,
-            runId,
-            sourceId: "request",
-            text: source,
-          }),
-          signal: client.signal,
-          redirect: "error",
-        },
+      const { accepted, warning } = await suggest(
+        engine,
+        source,
+        client.signal,
+        rows,
       );
-      if (res.status === 504) throw new DOMException("Timeout", "AbortError");
-      if (!res.ok) throw Error();
-      const data = await res.json();
-      if (
-        data.runId !== runId ||
-        !data.ok ||
-        data.version !== 1 ||
-        !Array.isArray(data.candidates)
-      )
-        throw Error();
-      const valid: string[] = data.candidates
-        .map((c: { quote: string }) => c.quote)
-        .filter(
-          (q: unknown) =>
-            typeof q === "string" &&
-            q.trim() &&
-            source.includes(q) &&
-            source.indexOf(q) === source.lastIndexOf(q) &&
-            !rows.some((i) => i.quote === q),
-        );
-      setQuotes(valid);
+      if (client.signal.aborted) return;
+      setQuotes(accepted);
       status(
-        valid.length
-          ? "Verify each phrase in context before adding it as a task."
-          : "No additional phrases identified.",
+        warning +
+          (accepted.length
+            ? "Verify each phrase in context before adding it as a task."
+            : "No additional phrases identified."),
       );
     } catch (e) {
+      if (controller.current !== client) return;
       status(
         e instanceof DOMException && e.name === "AbortError"
           ? "Check cancelled or timed out. Your review is available."
@@ -74,7 +69,7 @@ export function LocalReview({
       );
     } finally {
       clearTimeout(timer);
-      setBusy(false);
+      if (controller.current === client) setBusy(false);
     }
   }
   return (
@@ -85,16 +80,46 @@ export function LocalReview({
         a phrase check or include Llama 3.2 on this device.
       </p>
       <div className="line">
-        <button className="outline" disabled={busy} onClick={() => run(false)}>
+        <button
+          className="outline"
+          disabled={busy}
+          onClick={() => run("patterns")}
+        >
           Check phrases
         </button>
         <button
           disabled={busy || source.length > 1200}
-          onClick={() => run(true)}
+          onClick={() => run("ollama")}
         >
           Include local AI
         </button>
       </div>
+      {cloud && (
+        <>
+          <button disabled={busy} onClick={() => consent.current?.showModal()}>
+            Preview Google Gemini request
+          </button>
+          <dialog ref={consent} aria-label="Google Gemini preview">
+            <h3>Send to Google Gemini?</h3>
+            <p>
+              Only the text below will be shared with Google. Unpaid services
+              may use it for product improvement and human review. Use samples
+              or anonymised text only.
+            </p>
+            <textarea readOnly value={source} aria-label="Outgoing text" />
+            <button onClick={() => consent.current?.close()}>Cancel</button>
+            <button
+              className="primary"
+              onClick={() => {
+                consent.current?.close();
+                run("gemini");
+              }}
+            >
+              Send once to Google
+            </button>
+          </dialog>
+        </>
+      )}
       {source.length > 1200 && (
         <small>Local AI supports short messages up to 1,200 characters.</small>
       )}
@@ -103,9 +128,12 @@ export function LocalReview({
       )}
       <p role="status">{message}</p>
       {quotes
-        .filter((q) => !rows.some((i) => i.quote === q))
-        .map((q) => (
+        .filter(({ quote }) => !rows.some((i) => i.quote === quote))
+        .map(({ quote: q, method }) => (
           <article key={q}>
+            <small>
+              {method === "model" ? "AI suggestion" : "NLP suggestion"}
+            </small>
             <p>“{q}”</p>
             <button
               onClick={() =>
@@ -114,6 +142,8 @@ export function LocalReview({
                   label: "Verified task",
                   category: "Scope",
                   quote: q,
+                  method,
+                  polarity: "include",
                   start: source.indexOf(q),
                   status: "Confirmed",
                   task: true,
@@ -123,7 +153,9 @@ export function LocalReview({
             >
               Confirm as task
             </button>
-            <button onClick={() => setQuotes(quotes.filter((v) => v !== q))}>
+            <button
+              onClick={() => setQuotes(quotes.filter((v) => v.quote !== q))}
+            >
               Dismiss
             </button>
           </article>

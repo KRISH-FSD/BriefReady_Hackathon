@@ -407,3 +407,5 @@ Each round is independently scored out of 100. Keep the same three improvement n
 For future revisions, update affected contracts, examples and tests together. Keep official rules distinct from project decisions.
 
 Intelligence update — retain reducer and numeric view IDs. Stable extraction keys, speaker, polarity, method, reason, conflict type and UTF-16 evidence spans accompany findings. INT-T01–T41 live in bench/cases.jsonl, separate from release checks. Preserve the 10,000-unit limit and standalone mode.
+
+Provider contract extension — GET /api/capabilities exposes availability only. POST /api/analyse?engine=gemini requires X-BriefReady-Consent matching runId and enabled server config. Candidates identify method spacy or model. Browser rules are the default.
