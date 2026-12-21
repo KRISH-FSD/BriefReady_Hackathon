@@ -110,3 +110,9 @@ if (args.includes("--complex")) {
   assert.equal(cases.length, 50);
   run("complex", cases);
 }
+
+if (args.includes("--final")) {
+  const cases = load("task-final");
+  assert.equal(cases.length, 30);
+  run("final", cases);
+}

@@ -134,3 +134,19 @@ test("match complete feature names and exact evidence", () => {
   for (const i of outputs(analyse(source)).Checklist.items)
     assert.equal(source.slice(i.start, i.start + i.quote.length), i.quote);
 });
+
+test("qualified suppliers retain their work and new requests keep their scope", () => {
+  assert.deepEqual(
+    tasks(
+      "Our local print agency will design the brochure. Please add document uploads and an approval workflow.",
+    ),
+    ["document uploads", "approval workflow"],
+  );
+  assert.deepEqual(tasks("Build a dashboard for our marketing team."), [
+    "dashboard",
+  ]);
+  assert.deepEqual(
+    tasks("My in-house design team will produce the source files."),
+    [],
+  );
+});

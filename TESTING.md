@@ -60,3 +60,5 @@ Recall audit of c69d1ae. Baseline 177/194 tasks recovered and 177/182 prediction
 Recall release passed 27 domain tests, 3 Chrome journeys, 6 backend tests, 41 plan cases, lint, type checking and build. Run node bench/tasks.mjs --fresh --validation --recall --strict for all 310 messages. See bench/TASK_PRECISION.md for methodology and remaining misses.
 
 Recall audit at 320f69c. Six missing phrase families were notifications panels, RSVP forms, price lists, donation links, RSS feeds and progress tracking. R021 treated a polite request containing also as an inquiry. R017 conflated guest checkout with collecting online payments. Strict task checks now require 98% recall and 100% precision on each split. The complex split is reserved for new messages.
+
+First complex run f177d0e recovered 172 of 175 tasks, with one extra from an agency assignment. Three unsupported phrase families and supplier handling were subsequently revised. Treat the first complex split as regression data.
