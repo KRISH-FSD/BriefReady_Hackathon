@@ -41,3 +41,5 @@ Codex addressed an overlapping feature from the development split and added chec
 Codex wrote the synthetic task precision requests and explicit task labels. No private conversations or paid model calls were used. These labels have no independent human review.
 
 Codex implemented task phrase selection and context checks with synthetic regression examples and a local Node benchmark.
+
+The separate 80-request evaluation was written after freezing 8d8f142. Codex authored both the synthetic conversations and their labels before running either engine on them. The cases include projects beyond the current vocabulary. They cannot establish accuracy on unseen customer traffic.
