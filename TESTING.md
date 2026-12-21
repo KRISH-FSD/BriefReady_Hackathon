@@ -32,3 +32,5 @@ Five frontend tests, ESLint, build and three pytest checks passed. Chrome 1280 a
 Browser accuracy update — eight domain tests, lint and production build passed. On the twelve development fixtures in bench/requests.json, node bench/baseline.mjs reported six misses before and zero after, with zero extras. These cases guided rule tuning and are not an independent evaluation.
 
 Dashboard pass — Playwright Chrome at widths 1487, 640 and 360 verified filters, keyboard expansion, client answers, readiness and undo, bidirectional quote focus and checklist copying. Dark mode and a 9,500-character token fit the viewport. Native browser zoom and screen readers remain unverified.
+
+Answer regression — from frontend run npm run build then node --test tests/review.browser.mjs with Chrome installed. Chrome passed Mobile app → Missing → Materials at 1120 and 360 pixels. Manual automation additionally covered 768 and 1280, last-answer focus, Questions and Brief in dark mode at 320, 640 and 1024. Physical mobile keyboards, screen readers and native zoom remain unverified.

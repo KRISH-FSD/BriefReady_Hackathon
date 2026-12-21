@@ -2,7 +2,7 @@ import { Findings, Readiness } from "./Dashboard";
 import "./dashboard.css";
 import { Pencil, FileText } from "lucide-react";
 import { LocalReview } from "./LocalReview";
-import { useState, useReducer, useRef } from "react";
+import { useState, useReducer, useRef, useLayoutEffect } from "react";
 import { analyse, answer, resolved, type Item } from "./analysis";
 import { Undo2, Redo2, Copy, ArrowUp, ArrowDown } from "lucide-react";
 type Draft = { rows: Item[]; edits: Record<string, string>; notes: string };
@@ -56,33 +56,101 @@ function CopyText({ text, title }: { text: string; title: string }) {
     </>
   );
 }
-function Question({ item, update }: { item: Item; update: (a: Item) => void }) {
+function AnswerForm({
+  item,
+  save,
+  cancel,
+}: {
+  item: Item;
+  save: (next: Item) => void;
+  cancel?: () => void;
+}) {
   const [value, set] = useState("");
+  const [error, showError] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const id = "answer" + item.id;
   return (
-    <>
-      <textarea
-        aria-label="Question"
-        value={item.question}
-        onChange={(e) => update({ ...item, question: e.target.value })}
-      />
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          const next = answer(item, value);
-          if (next === item) alert("Enter a settled client answer.");
-          else update(next);
-        }}
-      >
+    <form
+      className="answerForm"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const next = answer(item, value);
+        if (next === item) {
+          showError(true);
+          input.current?.focus({ preventScroll: true });
+          return;
+        }
+        save(next);
+      }}
+    >
+      <div>
+        <label htmlFor={id}>Client answer</label>
         <input
-          placeholder="Client-confirmed answer"
-          id={"answer" + item.id}
-          aria-label="Client answer"
+          ref={input}
+          id={id}
+          aria-invalid={error}
+          aria-describedby={error ? id + "-error" : undefined}
+          placeholder="Enter the client’s confirmed answer"
           value={value}
-          onChange={(e) => set(e.target.value)}
+          onChange={(e) => {
+            set(e.target.value);
+            showError(false);
+          }}
         />
-        <button className="outline">Record answer</button>
-      </form>
-    </>
+        {error && (
+          <small id={id + "-error"} role="alert">
+            Enter a confirmed answer or leave this question open.
+          </small>
+        )}
+      </div>
+      <div className="answerButtons">
+        {cancel && (
+          <button type="button" onClick={cancel}>
+            Cancel
+          </button>
+        )}
+        <button className={cancel ? "primary" : "outline"}>
+          Record answer
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function AnswerDialog({
+  item,
+  close,
+  save,
+}: {
+  item: Item;
+  close: () => void;
+  save: (next: Item) => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => {
+    const dialog = ref.current!;
+    dialog.showModal();
+    dialog.querySelector("input")?.focus({ preventScroll: true });
+    return () => dialog.close();
+  }, []);
+  return (
+    <dialog
+      className="answerDialog"
+      ref={ref}
+      aria-labelledby="answerTitle"
+      aria-describedby="answerPrompt"
+      onCancel={(e) => {
+        e.preventDefault();
+        close();
+      }}
+    >
+      <h2 id="answerTitle">{item.label}</h2>
+      {item.quote && <blockquote>“{item.quote}”</blockquote>}
+      <p id="answerPrompt">
+        {item.question || "What has the client confirmed?"}
+      </p>
+      <AnswerForm item={item} save={save} cancel={close} />
+    </dialog>
   );
 }
 function Source({
@@ -156,6 +224,34 @@ export function Review({ source, back }: { source: string; back: () => void }) {
   const open = rows.filter((i) => i.status !== "Confirmed"),
     tasks = rows.filter((i) => i.task && i.status === "Confirmed");
   const closed = resolved(rows);
+  const [answerId, ask] = useState<number | null>(null);
+  const current = open.find((i) => i.id === answerId);
+  const [notice, announce] = useState("");
+  function saveAnswer(next: Item) {
+    const inReview = tab === "Review";
+    const visible = inReview
+      ? rows.filter((i) => filter === "All" || i.status === filter)
+      : open;
+    const idx = visible.findIndex((i) => i.id === next.id);
+    const target =
+      inReview && filter === "All"
+        ? next
+        : (visible[idx + 1] ?? visible[idx - 1]);
+    ask(null);
+    change(next);
+    announce(next.label + " answer recorded");
+    requestAnimationFrame(() => {
+      const element = target
+        ? document.getElementById((inReview ? "row" : "answer") + target.id)
+        : document.querySelector<HTMLElement>(
+            inReview
+              ? ".filters button[aria-pressed=true]"
+              : "nav button[aria-pressed=true]",
+          );
+      element?.focus({ preventScroll: true });
+      element?.scrollIntoView({ block: "nearest" });
+    });
+  }
   function change(item: Item) {
     dispatch({ rows: rows.map((i) => (i.id === item.id ? item : i)) });
   }
@@ -172,8 +268,8 @@ export function Review({ source, back }: { source: string; back: () => void }) {
       const target = document.getElementById(id);
       if (target?.parentElement instanceof HTMLDetailsElement)
         target.parentElement.open = true;
-      target?.focus();
-      target?.scrollIntoView({ block: "center" });
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: "nearest" });
     });
   }
   function jump(id: number) {
@@ -190,8 +286,8 @@ export function Review({ source, back }: { source: string; back: () => void }) {
       const target = ref.current?.querySelector<HTMLButtonElement>(
         '[data-source="' + id + '"]',
       );
-      target?.focus();
-      target?.scrollIntoView({ block: "center" });
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: "nearest" });
     });
   }
   const fact = (i: Item) =>
@@ -249,6 +345,21 @@ export function Review({ source, back }: { source: string; back: () => void }) {
   }
   return (
     <main className="workspace">
+      {current && (
+        <AnswerDialog
+          item={current}
+          close={() => ask(null)}
+          save={saveAnswer}
+        />
+      )}
+      <div
+        role="status"
+        className="answerNotice"
+        key={notice}
+        onAnimationEnd={() => announce("")}
+      >
+        {notice}
+      </div>
       <div className="line">
         <h2>Project review</h2>
         <button
@@ -259,7 +370,7 @@ export function Review({ source, back }: { source: string; back: () => void }) {
             requestAnimationFrame(() =>
               ref.current
                 ?.querySelector("section.readiness")
-                ?.scrollIntoView({ block: "center" }),
+                ?.scrollIntoView({ block: "nearest" }),
             );
           }}
         >
@@ -358,10 +469,7 @@ export function Review({ source, back }: { source: string; back: () => void }) {
                 filter={filter}
                 setFilter={setFilter}
                 showSource={showSource}
-                ask={(id) => {
-                  show("Questions");
-                  locate("answer" + id);
-                }}
+                ask={ask}
                 change={change}
                 remove={(id) =>
                   dispatch({ rows: rows.filter((i) => i.id !== id) })
@@ -446,7 +554,12 @@ export function Review({ source, back }: { source: string; back: () => void }) {
                     </button>
                   </div>
                   {i.quote && <p>“{i.quote}”</p>}
-                  <Question item={i} update={change} />
+                  <textarea
+                    aria-label={"Question for " + i.label}
+                    value={i.question}
+                    onChange={(e) => change({ ...i, question: e.target.value })}
+                  />
+                  <AnswerForm item={i} save={saveAnswer} />
                 </article>
               ))}
 

@@ -21,3 +21,5 @@ Codex implemented local analysis and integration tests with Python, FastAPI, Pyd
 Codex expanded English extraction rules and regression tests using the synthetic requests and additional scope and date cases.
 
 Codex implemented the review dashboard and exercised Chrome through Playwright. ImageGen provided a design concept. Live counts and statuses derive from project data.
+
+Codex diagnosed the answer navigation jump and implemented the in-place dialog, focus handling and Playwright regression check.

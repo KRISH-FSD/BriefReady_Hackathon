@@ -151,7 +151,9 @@ export function Findings({
                 </button>
               )}
               {i.status !== "Confirmed" && (
-                <button onClick={() => ask(i.id)}>Answer question</button>
+                <button aria-haspopup="dialog" onClick={() => ask(i.id)}>
+                  Answer question
+                </button>
               )}
               {i.status === "Confirmed" && (
                 <button

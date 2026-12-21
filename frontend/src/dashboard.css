@@ -382,3 +382,98 @@
     white-space: normal;
   }
 }
+
+html {
+  scrollbar-gutter: stable;
+}
+html:has(.answerDialog[open]) {
+  overflow: hidden;
+}
+.workspace aside {
+  max-height: none;
+  overflow: visible;
+  position: static;
+}
+.answerDialog {
+  width: min(470px, 92vw);
+  max-width: 92vw;
+  max-height: 90dvh;
+  overflow-wrap: anywhere;
+  border-radius: 20px;
+  padding: 26px;
+}
+.answerDialog blockquote {
+  border-left: 3px solid var(--accent);
+  background: var(--wash);
+  margin: 12px 0;
+  padding: 10px;
+}
+.answerDialog p {
+  font-size: 16px;
+  margin: 12px 0 20px;
+}
+.answerForm label {
+  font-size: 14px;
+  font-weight: 650;
+}
+.answerForm > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.answerForm input,
+.results .answerForm input {
+  min-width: 0;
+  margin: 7px 0 0;
+}
+.answerForm small {
+  display: block;
+  color: var(--muted);
+  margin-top: 6px;
+}
+.answerButtons {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+.results .answerButtons {
+  margin-top: 24px;
+}
+.answerNotice:not(:empty) {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--paper);
+  padding: 12px 16px;
+  z-index: 4;
+  border-radius: 12px;
+  max-width: 92%;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  animation: notice 2.5s forwards;
+}
+@keyframes notice {
+  0%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (max-width: 950px) {
+  .results .answerButtons {
+    margin-top: 10px;
+  }
+}
+@media (max-width: 480px) {
+  .answerDialog {
+    padding: 18px;
+  }
+  .answerDialog .primary {
+    padding: 12px;
+  }
+}

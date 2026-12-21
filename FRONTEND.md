@@ -17,3 +17,5 @@ The user owns the initial Vite React TypeScript scaffold. Follow Architecture Tw
 Build the section 3 example end to end first. Use real domain outputs in the UI. Keep filters, focus and uncommitted text local. Clear temporary state on reset. Check the copied text against the preview. See [release tests](TESTING.md).
 
 Dashboard.tsx renders filterable findings and six readiness categories. Open a finding to focus the original evidence or jump to its client answer. Below 761px, Source and the readiness shortcut expose the original request and category navigation.
+
+Answer question opens a modal on the current finding. Keep the Review tab, filter and scroll position on open and cancel. Restore trigger focus on cancel. After saving, focus the next available finding or active filter. Questions remains the bulk editing view. The review sidebar shares document scrolling.
