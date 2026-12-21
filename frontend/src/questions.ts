@@ -80,7 +80,9 @@ export function questionOptions(item: Item, rows: Item[]): string[] {
           "?",
       );
     return option(
-      "When do you need " + name + " delivered? Please include the year.",
+      "What delivery date, including the year, should we plan for " +
+        name +
+        "?",
       "What final delivery date should we plan for " +
         name +
         ", and is it fixed?",

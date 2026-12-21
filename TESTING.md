@@ -70,3 +70,7 @@ Release checks passed 32 domain tests, 4 Chrome journeys, 6 backend tests, 41 pl
 H005 trace at ce81d62. The clause and request role were correct. The candidate matcher returned only activity feed, whereas replacing assignment with document preserved both requested features. The fault was a missing object family before uploads. F073 also missed a qualified chart phrase and treated a requested dashboard view as an existing destination. Require exact precision and recall on each suite with --strict.
 
 All nine sets matched in the typed-transfer release. The full check also passed 34 frontend tests, 4 browser journeys, 6 backend tests, 41 intelligence cases, type checking, lint and build.
+
+Run node bench/questions.mjs for 20 synthetic contextual checks. Each checks one topic, both wording options, required and excluded terms, and where labelled an already answered decision. Counts reflect template assertions only. The initial 18 passes exposed missing design-format clarification after unrelated context and one two-sentence date prompt. Cloud selection uses mocks.
+
+After the two fixes, all 20 question checks, 39 frontend tests, five Chrome tests, seven backend tests and 450 checklist requests passed alongside lint and build. Five additional mobile flows on the running service checked project wording, apply and undo with zero POST requests.

@@ -46,3 +46,23 @@ test("regeneration follows changed scope and keeps human wording", () => {
   assert.match(materials.question, /dashboard/);
   assert.match(questionOptions(materials, rows)[1], /data sources/);
 });
+
+import { targetsFor } from "../src/refine.ts";
+test("skip, reviewer changes and private answers stay out of the target set", () => {
+  const rows = analyse("Build a dashboard. Deliver by Monday.");
+  const deadline = rows.find((i) => i.category === "Deadline")!;
+  const approval = rows.find((i) => i.category === "Acceptance")!;
+  deadline.question = "Review this personally";
+  approval.skip = true;
+  const choices = targetsFor(rows);
+  assert.ok(choices.length);
+  assert.ok(!choices.some((t) => [deadline.id, approval.id].includes(t.id)));
+  assert.ok(!JSON.stringify(choices).includes("Review this personally"));
+});
+test("an unrelated proposal does not settle deliverable formats", () => {
+  const rows = analyse("Create a logo.\nMe: What about a website?");
+  const detail = rows.find((i) => i.label === "Requirements")!;
+  assert.ok(
+    questionOptions(detail, rows).some((q) => q.includes("file formats")),
+  );
+});

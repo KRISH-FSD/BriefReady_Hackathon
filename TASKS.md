@@ -37,3 +37,5 @@ Codex — recall audit d3e98f4, rule changes 1d78ac5 and new evaluation 9532bac.
 22 December 2026 · Codex fixed responsive review layout in 048b3b4 and improved recall through 260c72e. Final set f304a9f recovered 83/84 with no extra predictions. See bench/TASK_PRECISION.md.
 
 22 December 2026 · Codex traced missing upload and chart candidates, updated rules in 4f16203 and compared against ce81d62 using frozen 5db4319. See bench/TASK_PRECISION.md.
+
+22 December 2026 · Codex added grounded browser questions (73a929c), optional spaCy and Gemini selection (a8deef3) and preview, selection and undo (428ac48). Gemini is disabled on this machine. No live Gemini quality measurement.

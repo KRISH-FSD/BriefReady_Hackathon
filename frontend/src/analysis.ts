@@ -418,7 +418,13 @@ export function analyse(text: string) {
     );
   if (site && !/\b(home|about)\b/i.test(text))
     add("Details", "Pages", "", -1, "Which pages should the site include?");
-  if (!items.some((i) => i.category === "Details"))
+  if (
+    !items.some(
+      (i) =>
+        i.category === "Details" &&
+        !["Speaker", "Context or possible work"].includes(i.label),
+    )
+  )
     add(
       "Details",
       "Requirements",

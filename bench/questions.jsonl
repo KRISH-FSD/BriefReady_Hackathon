@@ -1,0 +1,20 @@
+{"id":1,"text":"Client: Build a modern three-page site by Friday. We will provide photos. No online payments.\nMe: Should we offer an app?","topic":"Pages","include":"three-page site","exclude":"payments|app","answered":"Materials"}
+{"id":2,"text":"We want a dashboard with weekly reports. Maybe an Excel export later. The accounts team will review it after the pilot.","topic":"Materials","include":"data sources","exclude":"Excel export"}
+{"id":3,"text":"Client: Design a logo and business cards for our café. We may add a shop someday.\nMe: Also a website?","topic":"Requirements","include":"file formats","exclude":"shop|website"}
+{"id":4,"text":"A mobile app for couriers is needed. Include user login and offline mode. No payments in the pilot.","topic":"Approval","include":"user actions","exclude":"payments"}
+{"id":5,"text":"Please create an online store with guest checkout and product filters. Our supplier will manage the logo. Budget €2300.","topic":"Approval","include":"customer","exclude":"logo"}
+{"id":6,"text":"Build a portal. Maybe a blog after launch. If funds allow, add live chat. Don't include payments.","topic":"Conditional work","include":"funds allow","exclude":"payments"}
+{"id":7,"text":"Need a landing page. Launch by Monday. We will supply the text. A future chatbot is optional.","topic":"Launch date","include":"Monday","exclude":"chatbot","answered":"Responsibilities"}
+{"id":8,"text":"I want an elegant portfolio website with a gallery. Our photographer is travelling until next week. No online shop.","topic":"Design or quality","include":"elegant","exclude":"shop"}
+{"id":9,"text":"Build a web app. Please make it fast. No public registration. Our team will write the API.","topic":"Design or quality","include":"measure","exclude":"API|registration"}
+{"id":10,"text":"Create a brochure and an event poster. Maybe a website later. I have to check with the printer about sizes.","topic":"Materials","include":"brand references","exclude":"website"}
+{"id":11,"text":"Client: Add a contact form to our site. No live chat.\nFreelancer: I could add a chatbot and a dashboard.","topic":"Delivery date","include":"contact form","exclude":"dashboard|chatbot|live chat"}
+{"id":12,"text":"Build a website. Launch by 2 May 2027. Launch by 10 June 2027. I need a final decision from the venue.","topic":"Launch date","include":"2 May 2027.*10 June 2027","exclude":"venue"}
+{"id":13,"text":"We need a booking calendar. Maybe a waiting list for weekends. No online payments. Our receptionist will check availability.","topic":"Possible scope","include":"waiting list","exclude":"payments"}
+{"id":14,"text":"Please add file uploads to our app. Need it before the spring intake. We do not want a new login system.","topic":"Materials","include":"sample files","exclude":"login"}
+{"id":15,"text":"Client: Need a business site and a blog. Budget about INR 45000.\nMe: Should we include hosting?","topic":"Budget","include":"45000","exclude":"hosting"}
+{"id":16,"text":"Build a portal with email notifications. We have a legacy website. We need it ASAP. No social login.","topic":"Delivery date","include":"ASAP","exclude":"login|legacy"}
+{"id":17,"text":"Our current store already has checkout. Please create a dashboard for the warehouse team. Include CSV exports. We will send the logo.","topic":"Approval","include":"expected data","exclude":"checkout","answered":"Materials"}
+{"id":18,"text":"Design a flyer. Maybe an event page next month. Our print agency will handle the website. Please use a clean style.","topic":"Design or quality","include":"clean","exclude":"website|event page"}
+{"id":19,"text":"We need a website with a booking system. No online payments. Our last developer built a mobile app for someone else.","topic":"Responsibilities","include":"website","exclude":"mobile app|payments"}
+{"id":20,"text":"Client: Build a staff portal and include assignment uploads. If the dean approves, add progress tracking.\nMe: We could include video downloads too.","topic":"Conditional work","include":"dean approves","exclude":"video downloads"}

@@ -77,3 +77,5 @@ Codex added contextual clarification wording and tests with synthetic requests.
 Codex implemented the spaCy and Gemini question selection endpoint. Tests use mocked Gemini results, malformed choices and timeout simulation.
 
 Codex added browser comparison, explicit Gemini preview and reviewer selection. The new browser test intercepts cloud requests and uses synthetic responses.
+
+Codex authored the question scenario labels and corrected two failures in the browser generation. These tests do not measure human preference or live Gemini performance.
