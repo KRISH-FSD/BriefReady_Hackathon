@@ -23,3 +23,5 @@ Answer question opens a modal on the current finding. Keep the Review tab, filte
 Edit request now reanalyses within the review. Undo restores the previous source. Match answers by stable evidence key, remap unchanged edited lines and keep previous drafts available. Show five priority questions initially, with Show all for the remainder.
 
 Use Match a client reply in Questions for one topic per line. Review each proposal in the existing dialog. Escape cancels and Undo restores the question. Multiple date findings have links in Brief, in request order.
+
+The source and readiness column sticks 14px below the viewport edge above 760px. Long content scrolls within the column. Narrow screens use Source and Back to findings with normal page scrolling.

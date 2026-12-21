@@ -196,3 +196,70 @@ test("review a matched reply and cancel a cloud preview without sending the requ
     /three-page site/,
   );
 });
+
+test("long findings keep source accessible and reflow across the breakpoint", async (t) => {
+  const server = await preview({
+    preview: { host: "127.0.0.1", port: 0, open: false },
+  });
+  t.after(() => server.close());
+  const browser = await chromium.launch({
+    channel: process.env.CHROME_CHANNEL || "chrome",
+  });
+  t.after(() => browser.close());
+  const p = await browser.newPage({ viewport: { width: 1440, height: 750 } });
+  p.setDefaultTimeout(5000);
+  const btn = (name) => p.getByRole("button", { name, exact: true });
+  await p.goto(server.resolvedUrls.local[0]);
+  await p
+    .locator("#request")
+    .fill(
+      "Build a website. Maybe " +
+        "x".repeat(380) +
+        ". " +
+        "If time permits, add a blog. ".repeat(30),
+    );
+  await btn("Analyse request").click();
+  const check = async (width) => {
+    const overflow = await p.evaluate(() =>
+      [
+        document.documentElement,
+        ...document.querySelectorAll(
+          "aside,.panel,.source, .finding summary,nav,.actions",
+        ),
+      ]
+        .filter((el) => el.clientWidth && el.scrollWidth > el.clientWidth + 1)
+        .map((el) => [el.className, el.clientWidth, el.scrollWidth]),
+    );
+    assert.deepEqual(overflow, [], String(width));
+  };
+  for (const width of [1806, 1120, 820, 761, 760, 390, 320]) {
+    await p.setViewportSize({ width, height: width > 900 ? 780 : 600 });
+    await p.locator(".finding").last().scrollIntoViewIfNeeded();
+    await check(width);
+    if (width > 760) {
+      const box = await p.locator("aside").boundingBox();
+      assert.ok(
+        box.y >= 0 && box.y + box.height <= 780,
+        width + " sticky sidebar",
+      );
+      await p.locator(".category").last().focus();
+      assert.ok(
+        await p
+          .locator(".category")
+          .last()
+          .evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight),
+      );
+    } else {
+      await btn("Source").click();
+      await check(width);
+      await btn("Back to findings").click();
+    }
+    const row = p
+      .locator(".finding")
+      .filter({ hasText: "Possible scope" })
+      .first();
+    await row.locator("summary").click();
+    await check(width);
+    await row.locator("summary").click();
+  }
+});

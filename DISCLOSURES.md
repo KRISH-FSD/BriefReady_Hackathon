@@ -57,3 +57,5 @@ Codex authored and labelled the 60 synthetic English requests in task-recall.jso
 Codex traced eight missing tasks through the browser rules and strengthened the benchmark thresholds.
 
 Codex expanded phrase recognition and tested polite requests, payment exclusions and conditional work.
+
+Codex fixed the long review layout and added Chrome checks at 320, 390, 760, 761, 820, 1120 and 1806 CSS pixels.
