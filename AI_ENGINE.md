@@ -36,3 +36,5 @@ Preserve counted print assets, qualified dashboard and site names, documentation
 Recognise named panels, forms, lists, links, feeds and tracking features under the existing evidence checks. Polite request verbs can follow also or kindly. Excluding one payment channel alone does not exclude checkout or imply an alternative payment method. Broad payment exclusions and explicit checkout exclusions still trigger review.
 
 Check ownership even with multi-word roles such as our design agency. Explicit delivery requests can include file formats, workflows and typed uploads.
+
+Typed upload and download candidates preserve the content noun and run through the same role and uncertainty checks as other tasks. A requested chart on a dashboard can require a dashboard view. References to our dashboard, the dashboard or an existing dashboard are destinations only. Never infer additional dashboard capabilities.

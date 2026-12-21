@@ -67,3 +67,5 @@ Codex added supplier safeguards, format and workflow detection. The 30 final syn
 After 260c72e, Codex prepared 20 further synthetic English messages with expected tasks, including unfamiliar supplier actions. Labels were committed before scoring.
 
 Codex traced H005 with a one-word substitution and added an exact task benchmark gate.
+
+Codex extended transfer and chart matching and tested negative, conditional and supplier contexts.

@@ -10,7 +10,9 @@ const artifacts = [
   /\b(?:ticket|request|call|order|lead|email|message|case) routing\b/gi,
   /\b(?:editable|source|print-ready|design|project|vector|original) files?\b/gi,
   /\b(?:approval|review|onboarding|payment|order|booking|registration|publishing|refund|sign[- ]?off|checkout) workflows?\b/gi,
-  /\b(?:receipt|document|photo|video|resume|invoice|attachment|bulk|CSV|product|PDF) uploads?\b/gi,
+  // Match the whole object, including the type of content being transferred.
+  /\b(?:(?:course|student|project|team|class|group|weekly|graded|written|final|online) )?(?:assignment|homework|coursework|essay|thesis|submission|worksheet|lesson|lecture|project|portfolio|certificate|transcript|answer sheet|course material|report|presentation|audio|recording|spreadsheet|evidence|signature|scan|receipt|document|photo|video|resume|invoice|attachment|bulk|CSV|product|PDF|file|image) (?:uploads?|downloads?)\b/gi,
+  /\b(?:bar |line |pie |trend )?(?:chart|graph)s? of (?:(?:open|closed|pending|new|resolved|active|unpaid|monthly|daily|weekly|total|completed|overdue|outstanding) )?(?:tickets|orders|sales|revenue|costs|expenses|bookings|payments|invoices|enrolments|assignments|submissions|attendance|registrations|requests|users|signups)\b/gi,
   /\b(?:notifications?|settings|control|management|moderation|reporting|analytics|billing|activity|filters?) panels?\b/gi,
   /\b(?:RSVP|attendance|contact request|consent|medical history|enrollment|enrolment|cancellation|waitlist|return|refund|request for quote|membership|event signup|volunteer signup) forms?\b/gi,
   /\b(?:price|pricing|rate|stock|guest|attendee|vendor|waiting|mailing|inventory|product|service) lists?\b/gi,
@@ -101,9 +103,16 @@ export function scopeRole(s: string, start: number, end: number) {
     )
   )
     return "context";
+  // Only the indefinite dashboard view is requested alongside the chart.
+  const chartView =
+    /^dashboard$/i.test(s.slice(start, end)) &&
+    /\b(?:need|want|build|create|design|require)\s+(?:a |an )?(?:(?:bar|line|pie|trend) )?(?:chart|graph)s? of (?:\w+ ){1,2}(?:on|in) a (?:new )?$/i.test(
+      before,
+    );
   if (contextOnly.test(s) || assignedElsewhere.test(s)) return "context";
   if (
-    (destination.test(before) &&
+    (!chartView &&
+      destination.test(before) &&
       !/\b(?:looking for|need to|want to) (?:a |an )?$/i.test(before)) ||
     (/\b(?:for|on|into|via|from|using|in|to) $/i.test(before) &&
       !/\blooking for $/i.test(before)) ||

@@ -158,3 +158,42 @@ test("supplier commitments survive an unfamiliar action verb", () => {
   );
   assert.deepEqual(tasks("Our developer will refresh the website."), []);
 });
+
+test("typed transfers preserve the object, offset and ownership", () => {
+  const message =
+    "📚 Client requests follow. Please add homework uploads, assignment downloads and audio uploads.";
+  assert.deepEqual(tasks(message), [
+    "homework uploads",
+    "assignment downloads",
+    "audio uploads",
+  ]);
+  for (const row of outputs(analyse(message)).Checklist.items)
+    assert.equal(
+      message.slice(row.start, row.start + row.quote.length),
+      row.quote,
+    );
+  for (const text of [
+    "Maybe assignment uploads later.",
+    "No assignment uploads.",
+    "Our developer will implement assignment uploads.",
+    "Me: Add assignment uploads.",
+    "Assignment uploads are slow.",
+    "If approved, enable assignment uploads.",
+  ])
+    assert.deepEqual(tasks(text), [], text);
+});
+test("dashboard delivery differs from placement on the existing dashboard", () => {
+  assert.deepEqual(tasks("Create a chart of pending orders on a dashboard."), [
+    "chart of pending orders",
+    "dashboard",
+  ]);
+  for (const target of [
+    "our dashboard",
+    "the dashboard",
+    "an existing dashboard",
+  ])
+    assert.deepEqual(
+      tasks("Create a chart of pending orders on " + target + "."),
+      ["chart of pending orders"],
+    );
+});
