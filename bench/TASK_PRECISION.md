@@ -56,3 +56,11 @@ The extractor was frozen in 1d78ac5 before the 60 new English examples were writ
 | 1d78ac5 | 156 | 0 | 8 | 95.12% | 100% | 52/60 |
 
 All 156 predicted evidence spans matched. All ten messages with no agreed work had empty checklists. Remaining misses were guest checkout, style guide, notifications panel, RSVP form, price list, donation link, RSS feed and progress tracking. Earlier F073 still misses two tasks. This narrowly clears the target on a synthetic set written by the implementing assistant. A single additional miss would drop recall below 95%. Independent human-labelled messages are needed to estimate production performance.
+
+## Complex request audit
+
+Run `node bench/tasks.mjs --fresh --validation --recall --complex --final --audit --errors --strict`. Strict mode requires at least 98% recall and exactly 100% precision in each split. Earlier thresholds are historical.
+
+The former eight misses were six phrase families, a polite request and a payment-channel conflict. All 164 previous targets now match. On 50 complex messages, f177d0e recovered 172/175 with one extra. On 30 further messages, 5629248 recovered 129/130 with one extra. Both runs missed the precision threshold. Those two splits are now regression data after improving supplier attribution, handoff formats and routing.
+
+After freeze 260c72e, the 20 messages committed in f304a9f yielded 83 correct predictions of 84 expected, zero extras, 19 exact requests and three correct empty checklists. Recall was 98.81% and precision 100%. Assignment uploads was missed in H005. Older F073 still misses two tasks. All eight suites pass. These English examples were written and labelled by the implementing assistant. This small final sample does not establish production accuracy.
