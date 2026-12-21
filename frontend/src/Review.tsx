@@ -221,7 +221,7 @@ export function Review({ source, back }: { source: string; back: () => void }) {
   const ref = useRef<HTMLElement>(null);
   const [filter, setFilter] = useState("All"),
     [reading, setReading] = useState(false);
-  const open = rows.filter((i) => i.status !== "Confirmed"),
+  const open = rows.filter((i) => !i.optional && i.status !== "Confirmed"),
     tasks = rows.filter((i) => i.task && i.status === "Confirmed");
   const closed = resolved(rows);
   const [answerId, ask] = useState<number | null>(null);
@@ -292,14 +292,16 @@ export function Review({ source, back }: { source: string; back: () => void }) {
   }
   const fact = (i: Item) =>
     i.answer ? "Client answer — " + i.answer : "“" + i.quote + "”";
-  const lines = rows.map(
-    (i) =>
-      i.label +
-      " — " +
-      (i.status === "Confirmed"
-        ? fact(i)
-        : "To be confirmed" + (i.quote ? " (“" + i.quote + "”)" : "")),
-  );
+  const lines = rows
+    .filter((i) => !i.optional)
+    .map(
+      (i) =>
+        i.label +
+        " — " +
+        (i.status === "Confirmed"
+          ? fact(i)
+          : "To be confirmed" + (i.quote ? " (“" + i.quote + "”)" : "")),
+    );
   const generated = lines.join("\n");
   const checklist = tasks
     .map((i) => (i.done ? "☑ " : "☐ ") + fact(i))
@@ -464,7 +466,7 @@ export function Review({ source, back }: { source: string; back: () => void }) {
           {tab === "Review" ? (
             <>
               <Findings
-                rows={rows}
+                rows={rows.filter((i) => !i.optional)}
                 focus={focus}
                 filter={filter}
                 setFilter={setFilter}
@@ -531,6 +533,23 @@ export function Review({ source, back }: { source: string; back: () => void }) {
                   <button className="outline">Add finding</button>
                 </form>
               </Findings>
+              {rows.some((i) => i.optional) && (
+                <details>
+                  <summary>Optional decisions</summary>
+                  {rows
+                    .filter((i) => i.optional)
+                    .map((i) => (
+                      <article key={i.id}>
+                        <p>{i.question}</p>
+                        <button
+                          onClick={() => change({ ...i, optional: false })}
+                        >
+                          Add question
+                        </button>
+                      </article>
+                    ))}
+                </details>
+              )}
             </>
           ) : tab === "Questions" ? (
             <>

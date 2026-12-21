@@ -1,3 +1,4 @@
+import { additional, checkConflicts, consolidate } from "./decisions.ts";
 import { clauses, vagueTerms, type Speaker } from "./clauses.ts";
 export type Status = "Confirmed" | "Unclear" | "Missing";
 export type Item = {
@@ -346,7 +347,7 @@ export function analyse(text: string) {
       );
     }
     for (const feature of s.matchAll(
-      /\b(?:gallery|mobile responsive|live chat|SMS alerts|(?:online |card )?payments?(?: integration| gateway)?|(?:csv|pdf|excel|data) exports?|password (?:reset|recovery)|offline (?:access|mode)|(?:weekly|daily|monthly) reports?|appointment scheduling|two-factor authentication|email notifications?|file uploads?|social login|product filters?|multi-factor authentication|inventory management|order history|contact form|user login|login|registration|shopping cart|checkout|push notifications|pickup (?:time )?slots?|search|order tracking|dark mode|social media kit|style guide|bookings?|reservations?|online orders?|SEO)\b/gi,
+      /\b(?:my orders|customer accounts?|saas|automation|ui\/ux|prototype|gallery|mobile responsive|live chat|SMS alerts|(?:online |card )?payments?(?: integration| gateway)?|(?:csv|pdf|excel|data) exports?|password (?:reset|recovery)|offline (?:access|mode)|(?:weekly|daily|monthly) reports?|appointment scheduling|two-factor authentication|email notifications?|file uploads?|social login|product filters?|multi-factor authentication|inventory management|order history|contact form|user login|login|registration|shopping cart|checkout|push notifications|pickup (?:time )?slots?|search|order tracking|dark mode|social media kit|style guide|bookings?|reservations?|online orders?|SEO)\b/gi,
     )) {
       add("Scope", "Feature", feature[0], offset + feature.index, "", true);
     }
@@ -368,38 +369,7 @@ export function analyse(text: string) {
     )
       add("Acceptance", "Approval", s, offset);
   }
-  for (const item of items) {
-    if (!item.task) continue;
-    const conflict = items.find(
-      (other) =>
-        other.label === "Exclusion" &&
-        other.quote.toLowerCase().includes(
-          item.quote
-            .toLowerCase()
-            .replace(/^(online |user |card )/, "")
-            .replace(/payments$/, "payment"),
-        ),
-    );
-    if (conflict) {
-      for (const point of [item, conflict]) {
-        point.status = "Unclear";
-        point.question = "Should “" + item.quote + "” be included or excluded?";
-      }
-    }
-  }
-  const dates = items.filter((i) => i.category === "Deadline");
-  for (const date of dates) {
-    if (
-      dates.some(
-        (other) =>
-          other.label === date.label &&
-          other.quote.toLowerCase() !== date.quote.toLowerCase(),
-      )
-    ) {
-      date.question = "Which date applies to this milestone?";
-      date.status = "Unclear";
-    }
-  }
+  checkConflicts(items);
   if (!items.some((i) => i.task))
     add("Scope", "Deliverable", "", -1, "What should we deliver?", true);
   const site = items.find(
@@ -440,17 +410,33 @@ export function analyse(text: string) {
     if (!items.some((i) => i.category === category))
       add(category, label, "", -1, question);
   }
-  return items.sort(
-    (a, b) =>
-      Number(a.label === "Design or quality") -
-      Number(b.label === "Design or quality"),
-  );
+  for (const [, , label, question] of additional(items)) {
+    add("Details", label, "", -1, question);
+    items[items.length - 1].optional = true;
+  }
+  if (
+    ((site && !/[- ]page\b/i.test(site.quote)) ||
+      /break the bank|affordable|cheap/i.test(text)) &&
+    !items.some((i) => i.label === "Budget" && i.status === "Confirmed")
+  ) {
+    add(
+      "Details",
+      "Budget",
+      "",
+      -1,
+      "Is there a target budget or spending limit?",
+    );
+    items[items.length - 1].optional = true;
+  }
+  return consolidate(items);
 }
 export function resolved(items: Item[]) {
   return categories.filter(
     (c) =>
       items.some((i) => i.category === c) &&
-      items.every((i) => i.category !== c || i.status === "Confirmed") &&
+      items.every(
+        (i) => i.optional || i.category !== c || i.status === "Confirmed",
+      ) &&
       (c !== "Scope" || items.some((i) => i.task && i.status === "Confirmed")),
   );
 }

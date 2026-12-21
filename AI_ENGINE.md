@@ -18,3 +18,5 @@ The browser identifies multiple deliverables, common feature phrases and unbound
 Preserve original UTF-16 spans through speaker-aware clause boundaries. Quoted, forwarded, reviewer and unknown speaker text stays unresolved. Keep decimals, email addresses, URLs and common abbreviations together.
 
 Use trained English spaCy dependencies for supplemental object suggestions when available. Token matching remains available without parser weights. Browser rules distinguish explicit exclusions, missing inputs and behavioural triggers.
+
+Scope contradictions and incompatible counts precede open decisions. Group identical tasks and retain every occurrence. Optional project-specific questions enter the review only when selected.

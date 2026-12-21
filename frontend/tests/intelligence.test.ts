@@ -42,3 +42,10 @@ test("negation exceptions and conditions keep the right action", () => {
       text,
     );
 });
+
+test("repeated tasks consolidate without losing sources", () => {
+  const t = "Add login. ".repeat(880);
+  const work = analyse(t).filter((i) => i.task);
+  assert.equal(work.length, 1);
+  assert.equal(work[0].evidence?.length, 880);
+});
