@@ -1,0 +1,80 @@
+{"id":"V001","request":"Hi, we take all our tennis court bookings by phone at the moment. We need a website with a booking calendar and online payments. I can send the court photos this evening.","tasks":["website","booking calendar","online payments"]}
+{"id":"V002","request":"Client: Please add password reset to our staff portal.\nMe: What about social login?\nClient: Definitely no social login. Enable two-factor authentication instead.","tasks":["password reset","two-factor authentication"]}
+{"id":"V003","request":"Our shop is moving to a new street. Would you design a poster, a flyer and a map for the launch?","tasks":["poster","flyer","map"]}
+{"id":"V004","request":"A previous agency built our app and website. We're looking at their maintenance contract and might switch companies.","tasks":[]}
+{"id":"V005","request":"Budget is £900. Build a web app for the dispatch crew with a dashboard, daily reports and PDF exports. No mobile app yet.","tasks":["web app","dashboard","daily reports","PDF exports"]}
+{"id":"V006","request":"Can you please add a feedback form to the booking page? The checkout works fine. We don't want to touch the payment gateway.","tasks":["feedback form"]}
+{"id":"V007","request":"Our preschool needs a logo and a style guide for the new campus. I will provide a mood board. Maybe a brochure when admissions open.","tasks":["logo","style guide"]}
+{"id":"V008","request":"I'm looking for a booking system with SMS alerts and email reminders. Customers shouldn't have to pay online.","tasks":["booking system","SMS alerts","email reminders"]}
+{"id":"V009","request":"Do you do graphic design? We already have a logo and business cards. I'm comparing rates.","tasks":[]}
+{"id":"V010","request":"Please build a portfolio website. Include an image gallery, a blog and a contact form. My old site had a shop but we don't sell online anymore.","tasks":["portfolio website","image gallery","blog","contact form"]}
+{"id":"V011","request":"We want a patient portal with file uploads. Please include an audit log for the admin team. No public registration.","tasks":["patient portal","file uploads","audit log"]}
+{"id":"V012","request":"We need a brand identity and packaging design for the spice range. We'll handle the product photography.","tasks":["brand identity","packaging design"]}
+{"id":"V013","request":"Would you make a landing page for our workshop? Please add a registration form and automatic confirmation emails. By next Friday if possible.","tasks":["landing page","registration form","automatic confirmation emails"]}
+{"id":"V014","request":"The website is fine as is. A competitor uses live chat and a chatbot, could you tell us what those usually cost?","tasks":[]}
+{"id":"V015","request":"Need a customer dashboard with CSV exports and order history. We handle refunds by phone, no returns workflow for now.","tasks":["customer dashboard","CSV exports","order history"]}
+{"id":"V016","request":"Build a mobile app with user login, offline mode and push notifications. iOS first. Android can wait.","tasks":["mobile app","user login","offline mode","push notifications"]}
+{"id":"V017","request":"Please create a two-page website for the plumbing business. Add a quote request form and a phone link. No blog.","tasks":["two-page website","quote request form","phone link"]}
+{"id":"V018","request":"We only have a tiny budget for this. Can you design a menu and two posters for our café? Here's the reference https://art.example.org/shop.","tasks":["menu","two posters"]}
+{"id":"V019","request":"The account page is already live. We need to add a search box and product filters to our shop.","tasks":["search box","product filters"]}
+{"id":"V020","request":"We are considering a loyalty app. Not ready to commit to anything until the investors approve.","tasks":[]}
+{"id":"V021","request":"Hey there! We're rebranding our dance company. Please design a logo, three banners and a digital flyer for us.","tasks":["logo","three banners","digital flyer"]}
+{"id":"V022","request":"For the school play, create a website with a gallery and an event page. We'll supply the text and logo.","tasks":["website","gallery","event page"]}
+{"id":"V023","request":"We need a desktop app for the stockroom and a REST API to sync it. Include barcode scanning and stock alerts. Our current inventory system is on its way out.","tasks":["desktop app","REST API","barcode scanning","stock alerts"]}
+{"id":"V024","request":"Client: No need for a store. We need a single landing page with a donation form.\nMe: I'd suggest a newsletter as well.\nClient: Maybe next year.","tasks":["landing page","donation form"]}
+{"id":"V025","request":"The agency will provide all the branding. Build an online store with product reviews, guest checkout and order tracking. We'll arrange hosting.","tasks":["online store","product reviews","guest checkout","order tracking"]}
+{"id":"V026","request":"I can only pay ₹15,000. I need a simple brochure and business cards for a dental clinic. My brother will do the logo.","tasks":["brochure","business cards"]}
+{"id":"V027","request":"Please add a calendar to our dashboard. Include an Excel export for payroll. Keep the old reports unchanged.","tasks":["calendar","Excel export"]}
+{"id":"V028","request":"Can you send a rough estimate for a booking app? We don't know if there's funding for this yet.","tasks":[]}
+{"id":"V029","request":"Please deliver a prototype for the new portal. Need a login page and a profile page in Figma. No backend work at this stage.","tasks":["prototype","login page","profile page"]}
+{"id":"V030","request":"The sales team needs weekly reports and an export to CSV. Please add a date filter to the dashboard too.","tasks":["weekly reports","export to CSV","date filter"]}
+{"id":"V031","request":"Our team will build the web app. Could you create a GraphQL API and API documentation?","tasks":["GraphQL API","API documentation"]}
+{"id":"V032","request":"We have a blog on WordPress. I want a newsletter signup form and a search bar on it. Deadline 4 May 2027.","tasks":["newsletter signup form","search bar"]}
+{"id":"V033","request":"Build a real estate website. Add a photo gallery and a contact form. Maybe map integration if there's money left.","tasks":["real estate website","photo gallery","contact form"]}
+{"id":"V034","request":"Our developer built the portal last year and we already have a chatbot. Would you take a look before we decide?","tasks":[]}
+{"id":"V035","request":"For my textile brand, I need a website redesign and a product catalog. Budget is $3,000 including revisions.","tasks":["website redesign","product catalog"]}
+{"id":"V036","request":"Looking for a flyer for the neighbourhood food drive. Include a QR code so people can volunteer. Printing is on us.","tasks":["flyer","QR code"]}
+{"id":"V037","request":"Please implement a shopping cart, coupon codes and checkout. No customer accounts. Cash on delivery only.","tasks":["shopping cart","coupon codes","checkout"]}
+{"id":"V038","request":"Sorry for the long message. Our last platform used an expensive plugin for registration. This time we need a web app with a registration page and an admin panel. Please include daily reports. No third-party payments. We can share the data on Friday.","tasks":["web app","registration page","admin panel","daily reports"]}
+{"id":"V039","request":"I'm attaching a draft to show the colours. Please create an email template and a matching invitation design by 12 March 2027.","tasks":["email template","invitation design"]}
+{"id":"V040","request":"Should we change our site to a store or keep the existing brochure layout? No design work approved yet.","tasks":[]}
+{"id":"V041","request":"Add a booking form for the studio. We need a payment link on the confirmation page. The copy is ready.","tasks":["booking form","payment link"]}
+{"id":"V042","request":"Our current app has a registration screen. Please support Apple login and Google login. We also need password recovery.","tasks":["Apple login","Google login","password recovery"]}
+{"id":"V043","request":"Could you build a mobile app for dog walkers? Must include appointment scheduling and order tracking. No need for a separate site.","tasks":["mobile app","appointment scheduling","order tracking"]}
+{"id":"V044","request":"For the trade show I'd like an event poster, a sales brochure and business cards. Our old brand identity is being replaced internally.","tasks":["event poster","sales brochure","business cards"]}
+{"id":"V045","request":"We run a charity shop. For now please create a landing page with volunteer registration and a photo gallery. Dates are flexible.","tasks":["landing page","volunteer registration","photo gallery"]}
+{"id":"V046","request":"Is it possible to integrate payments with a website? We might use the feature one day.","tasks":[]}
+{"id":"V047","request":"Our internal team handles the website. We want a support portal with live chat and file uploads. The knowledge base can wait until phase 2.","tasks":["support portal","live chat","file uploads"]}
+{"id":"V048","request":"Hi! Our farm needs an online shop. Include a product page and a checkout page, plus pickup slots for Saturday. Please avoid social login.","tasks":["online shop","product page","checkout page","pickup slots"]}
+{"id":"V049","request":"We'd like a mobile app prototype for investor meetings. It should have a login page and a dashboard. The actual app is for next year.","tasks":["mobile app prototype","login page","dashboard"]}
+{"id":"V050","request":"Do you have a portfolio we can see? I have a logo and an old flyer I can share.","tasks":[]}
+{"id":"V051","request":"Please build a website for our new yoga retreat. Include an image gallery, a booking calendar and a contact form. Our team will manage the blog.","tasks":["website","image gallery","booking calendar","contact form"]}
+{"id":"V052","request":"The last designer made the newsletter. Please create a logo and a newsletter template for the winter launch.","tasks":["logo","newsletter template"]}
+{"id":"V053","request":"Hi team, I need a staff portal for my restaurant. Features: user login, weekly reports and CSV exports. Limit is ₹65,000.","tasks":["staff portal","user login","weekly reports","CSV exports"]}
+{"id":"V054","request":"Me: Let's add a dashboard and a mobile app.\nClient: We only want a web app and a feedback form right now. We haven't approved anything else.","tasks":["web app","feedback form"]}
+{"id":"V055","request":"The old store had a separate login page. Add guest checkout to our new site. Please enable card payments and email notifications.","tasks":["guest checkout","card payments","email notifications"]}
+{"id":"V056","request":"I need a digital brochure for partners. Could you make a product video as well? No social media kit for now.","tasks":["digital brochure","product video"]}
+{"id":"V057","request":"Can you share your rates for a flyer or a brochure? We are discussing options this Friday.","tasks":[]}
+{"id":"V058","request":"Please launch a four-page site for our accounting practice. Add a file upload for tax records and a contact form. We have the domain already.","tasks":["four-page site","file upload","contact form"]}
+{"id":"V059","request":"We want an invoice generator, monthly reports and PDF exports for our billing department. No change to our customer portal.","tasks":["invoice generator","monthly reports","PDF exports"]}
+{"id":"V060","request":"Client: Build a portfolio site.\nFreelancer: What about booking?\nClient: No booking. Include a gallery, an About Us page and a contact form.","tasks":["portfolio site","gallery","About Us page","contact form"]}
+{"id":"V061","request":"We're a small agency and we use a spreadsheet for everything. We'd like a sales dashboard and a monthly report. Please support Excel exports.","tasks":["sales dashboard","monthly report","Excel exports"]}
+{"id":"V062","request":"Please create a social media kit and a style guide for our foundation. The logo is done. I'll send it tomorrow.","tasks":["social media kit","style guide"]}
+{"id":"V063","request":"Not ready to order. We saw a website with an amazing gallery. Would that be expensive?","tasks":[]}
+{"id":"V064","request":"Our current system sends an email when an order goes out. Add SMS alerts, customer accounts and order history. Keep checkout as is.","tasks":["SMS alerts","customer accounts","order history"]}
+{"id":"V065","request":"We need a poster and three flyers for the city marathon. Please include a QR code. The race website is live already.","tasks":["poster","three flyers","QR code"]}
+{"id":"V066","request":"Would you add a customer feedback form to our website? Don't include any analytics. Need an email notification when someone submits it.","tasks":["customer feedback form","email notification"]}
+{"id":"V067","request":"We are opening a second outlet. Design a logo and a menu design for the launch. Don't worry about printing.","tasks":["logo","menu design"]}
+{"id":"V068","request":"Here's a link for reference https://www.example.org/shop/checkout. Please build a store with a shopping cart and product filters. Leave the payment gateway for phase two.","tasks":["store","shopping cart","product filters"]}
+{"id":"V069","request":"Our old portal allowed file uploads. We want a client portal with user login and file downloads for signed documents. Could you add an audit log too?","tasks":["client portal","user login","file downloads","audit log"]}
+{"id":"V070","request":"Have you done any restaurant work? We've already paid for the website. A booking system is only a possibility right now.","tasks":[]}
+{"id":"V071","request":"Please create a simple site for the chess club. We need a schedule, registration and a gallery. Can have a blog later.","tasks":["site","schedule","registration","gallery"]}
+{"id":"V072","request":"Need an admin dashboard with inventory management and CSV exports. Our warehouse staff will enter the data. We do not want a new app.","tasks":["admin dashboard","inventory management","CSV exports"]}
+{"id":"V073","request":"Build a site for my consulting business. I'd like a services page and a contact page, and I want a blog for my articles.","tasks":["site","services page","contact page","blog"]}
+{"id":"V074","request":"We need an online store for gift hampers. Include guest checkout and payment integration. Our current shop only takes phone orders.","tasks":["online store","guest checkout","payment integration"]}
+{"id":"V075","request":"The board mentioned a newsletter and a new logo. Nothing is approved. Could you show samples of similar work?","tasks":[]}
+{"id":"V076","request":"I need an event page and an application form for a coding challenge. Allow file uploads and add a calendar. No payments involved.","tasks":["event page","application form","file uploads","calendar"]}
+{"id":"V077","request":"Hey Maya, can you build a web app with Google login and role-based access? Our developer will manage the database and API.","tasks":["web app","Google login","role-based access"]}
+{"id":"V078","request":"Please add search and dark mode to our app. We have an existing prototype. The client may ask for social login later.","tasks":["search","dark mode"]}
+{"id":"V079","request":"I want an online store, product filters and a wish list. Our designer will supply the logo and images. Budget USD 2,200.","tasks":["online store","product filters","wish list"]}
+{"id":"V080","request":"Hi there. For the association elections we need a secure portal with registration, two-factor authentication and a results page. Please add an export to Excel. I will send the list of members. Must be ready by 16 July 2027.","tasks":["portal","registration","two-factor authentication","results page","export to Excel"]}
