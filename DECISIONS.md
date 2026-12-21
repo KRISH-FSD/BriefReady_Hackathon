@@ -12,3 +12,5 @@ Working defaults from Architecture Two. These are planning decisions, not implem
 Append significant changes with date, owner, alternatives, rationale, affected documents and evidence. Reference superseded IDs. Update the relevant architecture contract and tests in the same change. Routine styling and refactors need no decision entry.
 
 D05 — Adopted Python FastAPI as the optional local service in place of the proposed TypeScript endpoint to use spaCy token matching. Added a same-origin engine selector on POST /api/analyse. The default patterns option uses blank English tokenisation and Matcher. The ollama option includes local Llama 3.2 3B with structured output. Neither can add tasks without explicit review.
+
+D06 — Stage the intelligence upgrade behind existing browser contracts. Keep the 10,000-unit limit, six readiness categories and optional budget. Use the 41 Claude plan cases as a separate suite.

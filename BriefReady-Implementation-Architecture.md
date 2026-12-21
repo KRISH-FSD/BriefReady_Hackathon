@@ -405,3 +405,5 @@ Each round is independently scored out of 100. Keep the same three improvement n
 | 2.0 | 21 December 2026 | Reviewed the official statement and Architecture One. Specified provenance, scoring, frontend ownership, optional adapters, release tests and judging evidence. |
 
 For future revisions, update affected contracts, examples and tests together. Keep official rules distinct from project decisions.
+
+Intelligence update — retain reducer and numeric view IDs. Stable extraction keys, speaker, polarity, method, reason, conflict type and UTF-16 evidence spans accompany findings. INT-T01–T41 live in bench/cases.jsonl, separate from release checks. Preserve the 10,000-unit limit and standalone mode.

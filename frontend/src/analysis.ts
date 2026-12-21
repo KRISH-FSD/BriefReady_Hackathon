@@ -1,6 +1,15 @@
 export type Status = "Confirmed" | "Unclear" | "Missing";
 export type Item = {
   id: number;
+  key?: string;
+  polarity?: "include" | "exclude";
+  reason?: string;
+  speaker?: "client" | "reviewer" | "unknown";
+  method?: "rules" | "spacy" | "model" | "reviewer";
+  rule?: string;
+  conflict?: string;
+  evidence?: { sourceId: string; start: number; end: number; quote: string }[];
+  optional?: boolean;
   category: string;
   label: string;
   quote: string;
@@ -22,6 +31,7 @@ export const categories = [
 ];
 export function analyse(text: string) {
   const items: Item[] = [];
+  const occurrences = new Map<string, number>();
   function add(
     category: string,
     label: string,
@@ -30,7 +40,21 @@ export function analyse(text: string) {
     question = "",
     task = false,
   ) {
+    const identity = JSON.stringify([category, label, quote.toLowerCase()]);
+    const order = occurrences.get(identity) ?? 0;
+    occurrences.set(identity, order + 1);
+    if (quote && text.slice(start, start + quote.length) !== quote)
+      throw Error("Invalid evidence");
     items.push({
+      key: identity + ":" + order,
+      polarity: label === "Exclusion" ? "exclude" : "include",
+      reason: question || undefined,
+      speaker: "client",
+      method: "rules",
+      rule: label,
+      evidence: quote
+        ? [{ sourceId: "request", quote, start, end: start + quote.length }]
+        : [],
       id: items.length,
       category,
       label,

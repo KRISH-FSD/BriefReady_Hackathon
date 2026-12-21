@@ -23,3 +23,5 @@ Codex expanded English extraction rules and regression tests using the synthetic
 Codex implemented the review dashboard and exercised Chrome through Playwright. ImageGen provided a design concept. Live counts and statuses derive from project data.
 
 Codex diagnosed the answer navigation jump and implemented the in-place dialog, focus handling and Playwright regression check.
+
+Claude supplied the intelligence plan and its 41 synthetic test vectors. Codex implemented the evaluation harness and staged changes to analysis and review.
