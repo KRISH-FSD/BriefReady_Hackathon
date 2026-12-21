@@ -21,4 +21,4 @@ Open http://127.0.0.1:8010. The local review uses FastAPI, spaCy and its English
 
 See [TESTING.md](TESTING.md) for checks and [DISCLOSURES.md](DISCLOSURES.md) for assistance and attribution. Synthetic examples and plan checks measure selected behaviours. Review speaker, conditions, dates, quantities and quotes before sharing. A phrase match can misread intent, particularly with mixed languages, sarcasm and indirect requests. The tool sends no client messages.
 
-[Reproduce the task precision benchmark](bench/TASK_PRECISION.md) with Node 24. From the root run `node bench/tasks.mjs --fresh --validation --recall --complex --final --audit --errors --strict`.
+[Reproduce the task precision benchmark](bench/TASK_PRECISION.md) with Node 24. From the root run `node bench/tasks.mjs --fresh --validation --recall --complex --final --audit --transfer --errors --strict`.

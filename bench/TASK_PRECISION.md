@@ -64,3 +64,13 @@ Run `node bench/tasks.mjs --fresh --validation --recall --complex --final --audi
 The former eight misses were six phrase families, a polite request and a payment-channel conflict. All 164 previous targets now match. On 50 complex messages, f177d0e recovered 172/175 with one extra. On 30 further messages, 5629248 recovered 129/130 with one extra. Both runs missed the precision threshold. Those two splits are now regression data after improving supplier attribution, handoff formats and routing.
 
 After freeze 260c72e, the 20 messages committed in f304a9f yielded 83 correct predictions of 84 expected, zero extras, 19 exact requests and three correct empty checklists. Recall was 98.81% and precision 100%. Assignment uploads was missed in H005. Older F073 still misses two tasks. All eight suites pass. These English examples were written and labelled by the implementing assistant. This small final sample does not establish production accuracy.
+
+## Typed transfers and dashboard placement
+
+Run `node bench/tasks.mjs --fresh --validation --recall --complex --final --audit --transfer --errors --strict`. The strict check now requires exact task recall and precision per split. The previous sections show historical results and thresholds.
+
+H005 missed assignment uploads because only certain content nouns could start an upload candidate. Replacing assignment with document in an otherwise identical clause produced both requested features. Speaker and intent checks accepted the original phrase when tested separately. The new matcher keeps content type and transfer direction in the exact quote. F073 also required a qualified chart phrase and an indefinite dashboard view. Existing destinations do not create dashboard tasks.
+
+After freezing the extractor in 4f16203, the 40 synthetic examples in 5db4319 were committed before evaluation. Using the same runner with the frontend from ce81d62 produced 128 correct predictions, three extras and 25 misses (83.66% recall and 97.71% precision). The first run on 4f16203 produced 153 correct predictions with zero extras or misses. All six no-work messages had empty checklists. Across all nine sets 1,195 expected tasks matched on 450 messages.
+
+The implementing assistant wrote the English labels. This targeted test measures exact checklist phrases and source offsets. Different wording, ambiguous references and new project types can still cause errors. Independent customer evaluation is outstanding.
