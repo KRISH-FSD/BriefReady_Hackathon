@@ -1,0 +1,60 @@
+{"id":"D001","request":"Our last website had a gallery and a blog. We need a landing page for the workshop next month.","tasks":["landing page"]}
+{"id":"D002","request":"Can you please add a booking calendar to our current website? We can provide the logo.","tasks":["booking calendar"]}
+{"id":"D003","request":"Our app shows order history today. Please add order tracking and email notifications.","tasks":["order tracking","email notifications"]}
+{"id":"D004","request":"We sell ceramics at a small shop in Pune. I need a website with a contact form.","tasks":["website","contact form"]}
+{"id":"D005","request":"My assistant will design the logo. You should build a mobile app with push notifications.","tasks":["mobile app","push notifications"]}
+{"id":"D006","request":"The checkout hangs on mobile. No new features for now.","tasks":[]}
+{"id":"D007","request":"A competitor runs an online store with live chat. We'd like a brochure for the fair.","tasks":["brochure"]}
+{"id":"D008","request":"The store is offline for maintenance. Could you make a flyer and poster instead?","tasks":["flyer","poster"]}
+{"id":"D009","request":"Last year you built a portal for us. Please add two-factor authentication and password reset.","tasks":["two-factor authentication","password reset"]}
+{"id":"D010","request":"We handle registration over the phone. Build a booking site with appointment scheduling.","tasks":["booking site","appointment scheduling"]}
+{"id":"D011","request":"Our dashboard needs CSV exports and daily reports. No PDF exports.","tasks":["CSV exports","daily reports"]}
+{"id":"D012","request":"Redesign our existing website. Keep the logo as it is.","tasks":["website"]}
+{"id":"D013","request":"We've got a logo and a brochure already. Please design a new business card.","tasks":["business card"]}
+{"id":"D014","request":"Just FYI, the agency built a chatbot. Could you create a simple support portal?","tasks":["support portal"]}
+{"id":"D015","request":"We are a video production company. Build a portfolio website with a gallery.","tasks":["portfolio website","gallery"]}
+{"id":"D016","request":"Here is a reference https://shop.example.org/blog/login. Add a contact form.","tasks":["contact form"]}
+{"id":"D017","request":"Would you add a newsletter signup form on the home page? Maybe a blog next year.","tasks":["newsletter signup form"]}
+{"id":"D018","request":"Build an online store with product filters, a shopping cart and checkout. I'll supply images.","tasks":["online store","product filters","shopping cart","checkout"]}
+{"id":"D019","request":"No need for a dashboard. We only need a weekly report and a PDF export.","tasks":["weekly report","PDF export"]}
+{"id":"D020","request":"Do you have experience with payment integration and mobile apps?","tasks":[]}
+{"id":"D021","request":"Our old booking page went down. Add a contact form to our site ASAP.","tasks":["contact form"]}
+{"id":"D022","request":"Please create a login page and an admin dashboard for our team.","tasks":["login page","admin dashboard"]}
+{"id":"D023","request":"We want a landing page and a pricing page. Exclude the blog.","tasks":["landing page","pricing page"]}
+{"id":"D024","request":"We like the website you designed for Sam. Can you design a logo for our new shop?","tasks":["logo"]}
+{"id":"D025","request":"Client: Need a web app with login.\nMe: I'd add a chatbot.\nClient: No chatbot. Include dark mode.","tasks":["web app","login","dark mode"]}
+{"id":"D026","request":"Budget is ₹42,000. Please create a three-page site with search and a gallery.","tasks":["three-page site","search","gallery"]}
+{"id":"D027","request":"For the first release we need a customer portal, file uploads and password recovery.","tasks":["customer portal","file uploads","password recovery"]}
+{"id":"D028","request":"Our plan is tentative. We could add a chatbot or a blog if the funding comes through.","tasks":[]}
+{"id":"D029","request":"I'd like a mobile app with social login. It should support offline mode.","tasks":["mobile app","social login","offline mode"]}
+{"id":"D030","request":"Please build a site, a blog would be nice later.","tasks":["site"]}
+{"id":"D031","request":"Our competitors have a sleek dashboard. Add a search bar and export to CSV.","tasks":["search bar","export to CSV"]}
+{"id":"D032","request":"The old version supported live chat, but now we want a help center.","tasks":["help center"]}
+{"id":"D033","request":"My designer has the logo. Can you build a product page with a photo gallery?","tasks":["product page","photo gallery"]}
+{"id":"D034","request":"We need a custom dashboard for the shop. Show monthly reports and allow Excel exports.","tasks":["custom dashboard","monthly reports","Excel exports"]}
+{"id":"D035","request":"Our website already has a newsletter. Add an About Us page.","tasks":["About Us page"]}
+{"id":"D036","request":"No login or checkout. Just a landing page and a contact form.","tasks":["landing page","contact form"]}
+{"id":"D037","request":"Our previous developer suggested adding payments. We haven't decided.","tasks":[]}
+{"id":"D038","request":"Please design an email template for the newsletter. We will write all copy.","tasks":["email template"]}
+{"id":"D039","request":"I run a print shop. Need a logo and a style guide for our brand.","tasks":["logo","style guide"]}
+{"id":"D040","request":"I built a web app last summer and I need a REST API for it.","tasks":["REST API"]}
+{"id":"D041","request":"Build a website for my bakery, with online orders and pickup slots. Skip payments.","tasks":["website","online orders","pickup slots"]}
+{"id":"D042","request":"We're planning to explore a dashboard someday. This week please create a flyer.","tasks":["flyer"]}
+{"id":"D043","request":"Please add login to the existing app and maybe add notifications later.","tasks":["login"]}
+{"id":"D044","request":"Previously we used a brochure. This time we want a poster and a video.","tasks":["poster","video"]}
+{"id":"D045","request":"Login is broken and search is slow. How much would it cost to review the code?","tasks":[]}
+{"id":"D046","request":"My team will build the API. Please deliver a prototype for the mobile app.","tasks":["prototype"]}
+{"id":"D047","request":"Features:\n- login\n- password reset\n- SMS alerts\nNo payments for v1.","tasks":["login","password reset","SMS alerts"]}
+{"id":"D048","request":"We need a booking system with a calendar and email reminders.","tasks":["booking system","calendar","email reminders"]}
+{"id":"D049","request":"The new website must include live chat and a customer feedback form.","tasks":["website","live chat","customer feedback form"]}
+{"id":"D050","request":"Please add a payment gateway to our shop. We use Razorpay.","tasks":["payment gateway"]}
+{"id":"D051","request":"Launch a two-page website by 15 June 2027. We'll send the logo on Friday.","tasks":["two-page website"]}
+{"id":"D052","request":"Add a search box to the dashboard. Add search box again on mobile.","tasks":["search box"]}
+{"id":"D053","request":"We have an existing logo, but need a new brochure and an event poster.","tasks":["brochure","event poster"]}
+{"id":"D054","request":"Send an SMS when registration closes. No email notifications.","tasks":["Send an SMS when registration closes"]}
+{"id":"D055","request":"The client mentioned a blog in a call. Need to ask them before proceeding.","tasks":[]}
+{"id":"D056","request":"We need a mobile app for our store and a web dashboard for our staff.","tasks":["mobile app","web dashboard"]}
+{"id":"D057","request":"Please make an invoice generator and add PDF exports to it.","tasks":["invoice generator","PDF exports"]}
+{"id":"D058","request":"Should we offer login via Google? Just researching.","tasks":[]}
+{"id":"D059","request":"Please set up online payments and order tracking. Budget $600.","tasks":["online payments","order tracking"]}
+{"id":"D060","request":"Need a registration form for the event. No user accounts.","tasks":["registration form"]}

@@ -37,3 +37,5 @@ Codex added cross-sentence review links, shared English guard phrases, optional 
 Codex added local reply matching, a milestone view, automated evaluation and a mobile browser journey with simulated Gemini availability and timeout. No live client data or model credentials used.
 
 Codex addressed an overlapping feature from the development split and added checks for manual evidence eligibility.
+
+Codex wrote the synthetic task precision requests and explicit task labels. No private conversations or paid model calls were used. These labels have no independent human review.
