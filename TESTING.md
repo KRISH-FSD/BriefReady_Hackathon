@@ -52,3 +52,5 @@ Baseline 07ccb09 on the 60 development requests produced 61 correct, 45 extra an
 Initial run on the 80 frozen cases in fa91e3e. Original 07ccb09 yielded 104 correct, 56 extra, 61 missed. Engine 8d8f142 yielded 150 correct, 8 extra, 15 missed. This was 94.94% precision and 90.91% recall. Compound names, prototype boundaries and destination nouns informed a subsequent change, so this split is now regression data.
 
 Once the next 80 validation examples are committed, run node bench/tasks.mjs --fresh --validation --errors --strict for all four sets. Use the validation split only after freezing the engine. These fixtures measure checklist items, independently of optional provider suggestions.
+
+See [browser task precision](bench/TASK_PRECISION.md) for comparisons, split history, remaining errors and reproduction commands. Final checks passed 24 domain tests, 3 Chrome journeys, 6 backend tests, 41 intelligence cases, 12 baseline cases, ESLint, TypeScript and the production build. Vite reported third-party module directive warnings and pytest reported the existing dependency warning.

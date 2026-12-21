@@ -45,3 +45,5 @@ Codex implemented task phrase selection and context checks with synthetic regres
 The separate 80-request evaluation was written after freezing 8d8f142. Codex authored both the synthetic conversations and their labels before running either engine on them. The cases include projects beyond the current vocabulary. They cannot establish accuracy on unseen customer traffic.
 
 Codex wrote 80 further synthetic validation messages and their labels after freezing bf9449e. These were committed before scoring. They test task extraction on freelancer scenarios in English. Results do not cover live customer traffic, independent annotation, multilingual quality or AI suggestions.
+
+Codex prepared a Git-based comparison runner and documented the original and upgraded results using the same scoring criteria.
