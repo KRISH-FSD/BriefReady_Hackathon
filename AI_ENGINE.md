@@ -20,3 +20,5 @@ Preserve original UTF-16 spans through speaker-aware clause boundaries. Quoted, 
 Use trained English spaCy dependencies for supplemental object suggestions when available. Token matching remains available without parser weights. Browser rules distinguish explicit exclusions, missing inputs and behavioural triggers.
 
 Scope contradictions and incompatible counts precede open decisions. Group identical tasks and retain every occurrence. Optional project-specific questions enter the review only when selected.
+
+Reject unresolved answers and incomplete deadlines. Keep client answer evidence separate from original spans. Require a currency for budget replies.

@@ -1,0 +1,91 @@
+import { analyse, type Item } from "./analysis.ts";
+export function outputs(rows: Item[]) {
+  const facts = rows.filter((i) => !i.optional);
+  const tasks = facts.filter(
+    (i) => i.task && i.status === "Confirmed" && i.polarity !== "exclude",
+  );
+  const fact = (i: Item) =>
+    i.answer ? "Client answer — " + i.answer : "“" + i.quote + "”";
+  const lines = facts.map(
+    (i) =>
+      i.label +
+      " — " +
+      (i.status === "Confirmed"
+        ? fact(i)
+        : "To be confirmed" + (i.quote ? " (“" + i.quote + "”)" : "")),
+  );
+  const checklist = tasks.map((i) => (i.done ? "☑ " : "☐ ") + fact(i));
+  return {
+    "Project brief": { items: facts, lines },
+    Checklist: { items: tasks, lines: checklist },
+  };
+}
+export function reconcile(previous: Item[], source: string) {
+  const old = new Map(previous.filter((i) => i.key).map((i) => [i.key, i]));
+  const rows = analyse(source);
+  for (const row of rows) {
+    const before = old.get(row.key);
+    if (
+      !before ||
+      row.conflict ||
+      before.speaker !== row.speaker ||
+      before.conflict
+    )
+      continue;
+    if (before.answer && row.status !== "Confirmed") {
+      Object.assign(row, {
+        answer: before.answer,
+        answerEvidence: before.answerEvidence,
+        status: before.status,
+        optional: false,
+        task: before.task,
+        polarity: before.polarity,
+        label: before.label,
+      });
+    }
+    if (before.status === row.status) {
+      row.question = before.question;
+      row.skip = before.skip;
+      row.done = before.done;
+    }
+  }
+  return rows;
+}
+// Remap edits only where the same finding still has the same factual content.
+// Keep the previous draft separately whenever the generated base changes.
+export function carryEdits(
+  edits: Record<string, string>,
+  before: Item[],
+  after: Item[],
+) {
+  const old = outputs(before),
+    next = outputs(after);
+  const result = { ...edits };
+  for (const title of ["Project brief", "Checklist"] as const) {
+    const prev = old[title],
+      now = next[title];
+    const base = prev.lines.join("\n"),
+      key = title + base,
+      newBase = now.lines.join("\n");
+    const saved = edits[key];
+    if (saved === undefined || saved === base || base === newBase) continue;
+    const changed = saved.split("\n");
+    const lineByKey = new Map(
+      prev.items.map((r, k) => [r.key ?? "manual" + r.id, k]),
+    );
+    if (changed.length === prev.lines.length) {
+      const updated = now.items
+        .map((r, k) => {
+          const index = lineByKey.get(r.key ?? "manual" + r.id);
+          return index !== undefined && prev.lines[index] === now.lines[k]
+            ? changed[index]
+            : now.lines[k];
+        })
+        .join("\n");
+      if (updated !== newBase) result[title + newBase] = updated;
+    } else if (saved.startsWith(base + "\n")) {
+      result[title + newBase] = newBase + saved.slice(base.length);
+    }
+  }
+  return result;
+}

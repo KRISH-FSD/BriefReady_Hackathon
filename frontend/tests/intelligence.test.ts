@@ -49,3 +49,30 @@ test("repeated tasks consolidate without losing sources", () => {
   assert.equal(work.length, 1);
   assert.equal(work[0].evidence?.length, 880);
 });
+
+import { answer } from "../src/analysis.ts";
+import { outputs, carryEdits, reconcile } from "../src/outputs.ts";
+test("deadline answers and unrelated draft edits survive reanalysis", () => {
+  const text = "Build a modern site by June 10.";
+  const before = analyse(text);
+  const deadline = before.find((i) => i.category === "Deadline")!;
+  assert.equal(answer(deadline, "soon").status, "Unclear");
+  const after = before.map((i) =>
+    i === deadline ? answer(i, "June 10, 2027") : i,
+  );
+  const base = outputs(before)["Project brief"].lines.join("\n");
+  const edits = carryEdits(
+    { ["Project brief" + base]: base.replace("Deliverable", "Website scope") },
+    before,
+    after,
+  );
+  const current =
+    edits["Project brief" + outputs(after)["Project brief"].lines.join("\n")];
+  assert.match(current, /Website scope/);
+  assert.match(current, /June 10, 2027/);
+  assert.ok(
+    reconcile(after, text + " Add search.").some(
+      (i) => i.answerEvidence?.quote === "June 10, 2027",
+    ),
+  );
+});

@@ -19,6 +19,12 @@ export type Item = {
   status: Status;
   question: string;
   answer?: string;
+  answerEvidence?: {
+    sourceId: string;
+    quote: string;
+    start: number;
+    end: number;
+  };
   task?: boolean;
   done?: boolean;
   skip?: boolean;
@@ -448,6 +454,31 @@ export function answer(item: Item, value: string): Item {
     )
   )
     return item;
+  const quote = value.trim();
+  if (
+    /\b(?:soon|maybe|later|tbd|probably|asap|not sure|still deciding|depends|if possible|not decided)\b/i.test(
+      quote,
+    )
+  )
+    return item;
+  if (item.category === "Deadline") {
+    const candidate =
+      /^\d{4}$/.test(quote) && item.quote ? item.quote + " " + quote : quote;
+    const dates = analyse(candidate).filter((i) => i.category === "Deadline");
+    if (dates.length !== 1 || dates[0].status !== "Confirmed") return item;
+  }
+  if (
+    item.label === "Budget" &&
+    (!/\d/.test(quote) ||
+      !/(?:₹|\$|€|£|\b(?:USD|EUR|INR|Rs|GBP)\b)/i.test(quote))
+  )
+    return item;
+  const answerEvidence = {
+    sourceId: "answer-" + item.id,
+    quote,
+    start: 0,
+    end: quote.length,
+  };
   if (
     item.task &&
     /^(no\b|exclude\b|do not\b|don[’\x27]t\b)/i.test(value.trim())
@@ -456,8 +487,10 @@ export function answer(item: Item, value: string): Item {
       ...item,
       status: "Confirmed",
       label: "Exclusion",
+      polarity: "exclude",
+      answerEvidence,
       task: false,
       answer: value.trim(),
     };
-  return { ...item, status: "Confirmed", answer: value.trim() };
+  return { ...item, status: "Confirmed", answerEvidence, answer: quote };
 }

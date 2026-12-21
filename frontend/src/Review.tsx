@@ -5,7 +5,13 @@ import { LocalReview } from "./LocalReview";
 import { useState, useReducer, useRef, useLayoutEffect } from "react";
 import { analyse, answer, resolved, type Item } from "./analysis";
 import { Undo2, Redo2, Copy, ArrowUp, ArrowDown } from "lucide-react";
-type Draft = { rows: Item[]; edits: Record<string, string>; notes: string };
+import { outputs, carryEdits, reconcile } from "./outputs.ts";
+type Draft = {
+  source: string;
+  rows: Item[];
+  edits: Record<string, string>;
+  notes: string;
+};
 type History = { past: Draft[]; now: Draft; future: Draft[] };
 function reduce(h: History, a: Partial<Draft> | "undo" | "redo"): History {
   if (a === "undo")
@@ -25,7 +31,11 @@ function reduce(h: History, a: Partial<Draft> | "undo" | "redo"): History {
         }
       : h;
   return {
-    now: { ...h.now, ...a },
+    now: {
+      ...h.now,
+      ...a,
+      ...(a.rows ? { edits: carryEdits(h.now.edits, h.now.rows, a.rows) } : {}),
+    },
     past: [...h.past, h.now].slice(-20),
     future: [],
   };
@@ -99,7 +109,7 @@ function AnswerForm({
         />
         {error && (
           <small id={id + "-error"} role="alert">
-            Enter a confirmed answer or leave this question open.
+            Please give a specific answer. Dates need a day, month and year.
           </small>
         )}
       </div>
@@ -167,7 +177,12 @@ function Source({
   const selected = rows.find((i) => i.id === focus);
   const spans = rows
     .filter((i) => i.quote)
-    .sort((a, b) => Number(b === selected) - Number(a === selected));
+    .flatMap((i) =>
+      i.evidence?.length ? i.evidence.map((e) => ({ ...i, ...e })) : [i],
+    )
+    .sort(
+      (a, b) => Number(b.id === selected?.id) - Number(a.id === selected?.id),
+    );
   const points = [
     ...new Set([
       0,
@@ -189,10 +204,12 @@ function Source({
             key={p}
             data-source={matches[0].id}
             aria-label={word + " — " + matches[0].status}
-            className={matches.includes(selected!) ? "lit" : matches[0].status}
+            className={
+              matches.some((m) => m.id === focus) ? "lit" : matches[0].status
+            }
             onClick={() =>
               select(
-                (matches[0] === selected && matches.length > 1
+                (matches[0].id === focus && matches.length > 1
                   ? matches[1]
                   : matches[0]
                 ).id,
@@ -206,13 +223,19 @@ function Source({
     </p>
   );
 }
-export function Review({ source, back }: { source: string; back: () => void }) {
-  const [h, dispatch] = useReducer(reduce, source, (s) => ({
-    now: { rows: analyse(s), edits: {}, notes: "" },
+export function Review({
+  source: initial,
+  back,
+}: {
+  source: string;
+  back: () => void;
+}) {
+  const [h, dispatch] = useReducer(reduce, initial, (s) => ({
+    now: { source: s, rows: analyse(s), edits: {}, notes: "" },
     past: [],
     future: [],
   }));
-  const { rows, edits, notes } = h.now;
+  const { source, rows, edits, notes } = h.now;
   const [tab, show] = useState("Review"),
     [focus, select] = useState(-1),
     [quote, setQuote] = useState(""),
@@ -224,13 +247,18 @@ export function Review({ source, back }: { source: string; back: () => void }) {
   const open = rows.filter((i) => !i.optional && i.status !== "Confirmed"),
     tasks = rows.filter((i) => i.task && i.status === "Confirmed");
   const closed = resolved(rows);
+  const [all, expand] = useState(false);
+  const [replacement, setReplacement] = useState("");
+  const requestDialog = useRef<HTMLDialogElement>(null);
   const [answerId, ask] = useState<number | null>(null);
   const current = open.find((i) => i.id === answerId);
   const [notice, announce] = useState("");
   function saveAnswer(next: Item) {
     const inReview = tab === "Review";
     const visible = inReview
-      ? rows.filter((i) => filter === "All" || i.status === filter)
+      ? rows.filter(
+          (i) => !i.optional && (filter === "All" || i.status === filter),
+        )
       : open;
     const idx = visible.findIndex((i) => i.id === next.id);
     const target =
@@ -292,23 +320,15 @@ export function Review({ source, back }: { source: string; back: () => void }) {
   }
   const fact = (i: Item) =>
     i.answer ? "Client answer — " + i.answer : "“" + i.quote + "”";
-  const lines = rows
-    .filter((i) => !i.optional)
-    .map(
-      (i) =>
-        i.label +
-        " — " +
-        (i.status === "Confirmed"
-          ? fact(i)
-          : "To be confirmed" + (i.quote ? " (“" + i.quote + "”)" : "")),
-    );
-  const generated = lines.join("\n");
-  const checklist = tasks
-    .map((i) => (i.done ? "☑ " : "☐ ") + fact(i))
-    .join("\n");
-  const questions = open
-    .filter((i) => !i.skip && i.question.trim())
-    .map((i) => i.question)
+  const rendered = outputs(rows);
+  const generated = rendered["Project brief"].lines.join("\n");
+  const checklist = rendered.Checklist.lines.join("\n");
+  const questions = [
+    ...new Set(
+      open.filter((i) => !i.skip && i.question.trim()).map((i) => i.question),
+    ),
+  ]
+    .slice(0, all ? undefined : 5)
     .join("\n");
   function editor(title: string, base: string) {
     const key = title + base;
@@ -347,6 +367,43 @@ export function Review({ source, back }: { source: string; back: () => void }) {
   }
   return (
     <main className="workspace">
+      <dialog
+        className="answerDialog"
+        ref={requestDialog}
+        aria-label="Edit request"
+      >
+        <h2>Edit request</h2>
+        <p>
+          Recheck this project. Review changes to scope before copying. You can
+          undo this update.
+        </p>
+        <textarea
+          aria-label="Revised request"
+          rows={7}
+          value={replacement}
+          onChange={(e) => setReplacement(e.target.value)}
+        />
+        <p>{replacement.length} / 10,000</p>
+        <button
+          disabled={!replacement.trim() || replacement.length > 10000}
+          className="primary"
+          onClick={() => {
+            requestDialog.current?.close();
+            dispatch({
+              source: replacement,
+              rows: reconcile(rows, replacement),
+            });
+            show("Review");
+            setFilter("All");
+            select(-1);
+            setReading(false);
+          }}
+        >
+          Reanalyse
+        </button>
+        <button onClick={() => requestDialog.current?.close()}>Cancel</button>
+        <button onClick={back}>Start over</button>
+      </dialog>
       {current && (
         <AnswerDialog
           item={current}
@@ -378,7 +435,12 @@ export function Review({ source, back }: { source: string; back: () => void }) {
         >
           {Math.round((100 * closed.length) / 6)}% ready
         </button>
-        <button onClick={back}>
+        <button
+          onClick={() => {
+            setReplacement(source);
+            requestDialog.current?.showModal();
+          }}
+        >
           <Pencil />
           Edit request
         </button>
@@ -558,7 +620,14 @@ export function Review({ source, back }: { source: string; back: () => void }) {
                 <CopyText title="questions" text={questions} />
               </div>
               {!open.length && <p>All questions resolved.</p>}
-              {open.map((i) => (
+              {open.length > 5 && (
+                <button onClick={() => expand(!all)}>
+                  {all
+                    ? "Show top five"
+                    : "Show all " + open.length + " questions"}
+                </button>
+              )}
+              {(all ? open : open.slice(0, 5)).map((i) => (
                 <article key={i.id}>
                   <div className="line">
                     <b>{i.label}</b>
