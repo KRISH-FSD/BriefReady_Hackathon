@@ -12,3 +12,5 @@ Use Architecture Two sections 6–9 as the contract. No model is selected. Rules
 ## Evaluation
 
 Use the same synthetic set for every mode. Include the bakery, ambiguous deadline, repeated quotes and invented Stripe cases in Architecture Two. Record missed commitments, unsupported commitments, quote errors, correction time, response time and cost. Reject release fixtures with unsupported commitments. Record actual results in [testing](TESTING.md).
+
+The browser identifies multiple deliverables, common feature phrases and unbounded revisions. Separate explicitly named draft, prototype and launch dates. Flag impossible calendar dates, conflicting dates for one milestone and statements about existing systems for review. Keep negative task answers out of deliverables.

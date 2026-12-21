@@ -28,3 +28,5 @@ Playwright with Chrome at 1536 x 1024 and 360 x 800 passed the website sample, f
 Baseline 96c00b3 used node bench/baseline.mjs on twelve synthetic examples. Exact task quotes missed six of eight expected examples and produced one extra task. After 98730c8 browser rules missed six with zero extras. The optional phrase check surfaced all six as candidates. These are development fixtures, not an independent measure of accuracy. No comparative model ranking or user correction times measured.
 
 Five frontend tests, ESLint, build and three pytest checks passed. Chrome 1280 and 360 wide confirmed that CSV exports only entered the checklist after confirmation and disappeared on undo. Live Ollama returned the rescheduling request and excluded refunds after CPU preload. Default cold starts exceeded 15 seconds.
+
+Browser accuracy update — eight domain tests, lint and production build passed. On the twelve development fixtures in bench/requests.json, node bench/baseline.mjs reported six misses before and zero after, with zero extras. These cases guided rule tuning and are not an independent evaluation.

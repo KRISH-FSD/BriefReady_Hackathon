@@ -64,3 +64,40 @@ test("separate exclusions and unresolved conflicts", () => {
     0,
   );
 });
+
+test("features and coordinated deliverables preserve exact quotes", () => {
+  const source =
+    "Create a logo and brochure. Support CSV exports and password reset.";
+  const rows = analyse(source).filter((i) => i.task);
+  assert.deepEqual(
+    rows.map((i) => i.quote),
+    ["logo", "brochure", "CSV exports", "password reset"],
+  );
+  for (const row of rows)
+    assert.equal(
+      source.slice(row.start, row.start + row.quote.length),
+      row.quote,
+    );
+});
+test("milestones stay separate and invalid dates need review", () => {
+  const dates = analyse(
+    "Draft by June 10, 2027. Launch by July 12, 2027.",
+  ).filter((i) => i.category === "Deadline");
+  assert.deepEqual(
+    dates.map((i) => i.status),
+    ["Confirmed", "Confirmed"],
+  );
+  assert.equal(
+    analyse("Launch by February 30, 2027.").find(
+      (i) => i.category === "Deadline",
+    )?.status,
+    "Unclear",
+  );
+});
+test("background, unbounded scope and negative answers", () => {
+  const items = analyse("We already use a chatbot. Unlimited revisions.");
+  assert.ok(!items.some((i) => i.task && i.status === "Confirmed"));
+  assert.ok(items.some((i) => i.label === "Scope limits"));
+  const login = analyse("Add login. No login.").find((i) => i.task)!;
+  assert.equal(answer(login, "No login for launch").task, false);
+});

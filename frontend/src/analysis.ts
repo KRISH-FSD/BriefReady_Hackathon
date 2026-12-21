@@ -70,7 +70,33 @@ export function analyse(text: string) {
           );
           continue;
         }
-        const at = (value: string) => offset + s.indexOf(value);
+        if (
+          /\b(?:unlimited revisions?|as many (?:changes|revisions) as|whenever needed|anything else|ongoing changes|just like)\b/i.test(
+            s,
+          )
+        ) {
+          add(
+            "Details",
+            "Scope limits",
+            s,
+            offset,
+            "What limits or acceptance criteria should apply to this work?",
+          );
+        }
+        if (
+          /\b(?:we have|we use|we run|we own|we currently|our current|already|previously|used to|for reference|for example|we might|we may|would consider|nice to have)\b/i.test(
+            s,
+          )
+        ) {
+          add(
+            "Details",
+            "Context or possible work",
+            s,
+            offset,
+            "Which parts of this are new work for this project?",
+          );
+          continue;
+        }
         if (
           /\b(maybe|might|later|possibly|if|optional|either|or|could consider|already have|existing|currently have|used to|thinking about)\b/i.test(
             s,
@@ -89,9 +115,13 @@ export function analyse(text: string) {
           /\b(no|not|without|never|exclude|avoid|except)\b|n['’]t\b/i.test(s)
         ) {
           const mixed =
+            /\b(?:not required until|not decided|not yet sure|no idea|no preference)\b/i.test(
+              s,
+            ) ||
             /\b(without|except|not only|no later|not sure|no more)\b/i.test(
               s,
-            ) || /^(?!no\b).+\bwith no\b/i.test(s);
+            ) ||
+            /^(?!no\b).+\bwith no\b/i.test(s);
           add(
             "Scope",
             mixed ? "Scope boundary" : "Exclusion",
@@ -101,20 +131,30 @@ export function analyse(text: string) {
           );
           continue;
         }
-        const work = s.match(
-          /\b(?:(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)[ -]page\s+)?(?:e-?commerce |portfolio |business |mobile |web |landing |booking |brand |online |marketing )?(?:website|site|app(?:lication)?|store|logo|dashboard|portal|platform|page|identity|brochure|flyer|blog|shop|chatbot|video|poster|API|newsletter|web app)\b(?: redesign)?/i,
+        const work = s.matchAll(
+          /\b(?:(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)[ -]page\s+)?(?:e-?commerce |portfolio |business |mobile |web |landing |booking |brand |online |marketing )?(?:website|site|app(?:lication)?|store|logo|dashboard|portal|platform|page|identity|brochure|flyer|blog|shop|chatbot|video|poster|API|newsletter|web app)\b(?: redesign)?/gi,
         );
-        if (work)
+        for (const hit of work) {
+          const prefix = s.slice(0, hit.index);
+          if (
+            /\b(?:our|the|your|my) $/i.test(prefix) &&
+            /\b(?:on|from|for|in|to) (?:our|the|your|my) $/i.test(prefix)
+          )
+            continue;
+          const redesign =
+            /redesign/i.test(hit[0]) ||
+            /redesign (?:our |the |my |a )?$/i.test(prefix);
           add(
             "Scope",
-            /redesign/i.test(s) ? "Redesign" : "Deliverable",
-            /redesign/i.test(s) ? s : work[0],
-            /redesign/i.test(s) ? offset : at(work[0]),
+            redesign ? "Redesign" : "Deliverable",
+            hit[0],
+            offset + hit.index,
             "",
             true,
           );
+        }
         for (const feature of s.matchAll(
-          /\b(?:online payments?|payment (?:integration|gateway)|contact form|user login|login|registration|shopping cart|checkout|push notifications|pickup (?:time )?slots?|search|order tracking|dark mode|social media kit|style guide|bookings?|reservations?|online orders?|SEO)\b/gi,
+          /\b(?:(?:online |card )?payments?(?: integration| gateway)?|(?:csv|pdf|excel|data) exports?|password (?:reset|recovery)|offline (?:access|mode)|(?:weekly|daily|monthly) reports?|appointment scheduling|two-factor authentication|email notifications?|file uploads?|social login|product filters?|multi-factor authentication|inventory management|order history|contact form|user login|login|registration|shopping cart|checkout|push notifications|pickup (?:time )?slots?|search|order tracking|dark mode|social media kit|style guide|bookings?|reservations?|online orders?|SEO)\b/gi,
         )) {
           add("Scope", "Feature", feature[0], offset + feature.index, "", true);
         }
@@ -135,12 +175,35 @@ export function analyse(text: string) {
           /\b(?:asap|soon|quickly|urgent(?:ly)?|tomorrow|next (?:week|month|\w+day)|(?:by |before |within |in )?\d+ (?:days?|weeks?|months?)|\d{4}-\d\d-\d\d|\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?|(?:by )?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d{1,2}(?:st|nd|rd|th)?(?:,? \d{4})?)\b/gi,
         )) {
           const d = date[0];
+          const milestone = [
+            ...s
+              .slice(0, date.index)
+              .matchAll(
+                /\b(launch|draft|prototype|design|beta|final delivery|release)\b/gi,
+              ),
+          ]
+            .at(-1)?.[0]
+            ?.toLowerCase();
+          const explicit = /^\d{4}-\d\d-\d\d$|[a-z] \d{1,2},? \d{4}$/i.test(d);
+          const parsed = new Date(
+            d.replace(/^by /i, "") +
+              (/^\d{4}-/.test(d) ? "T00:00Z" : " 00:00 UTC"),
+          );
+          const day = Number(
+            d
+              .match(/^\d{4}-\d\d-(\d\d)|(\d{1,2}),? \d{4}$/)
+              ?.slice(1)
+              .find(Boolean),
+          );
+          const valid = explicit && parsed.getUTCDate() === day;
           add(
             "Deadline",
-            "Delivery date",
+            milestone
+              ? milestone[0].toUpperCase() + milestone.slice(1) + " date"
+              : "Delivery date",
             d,
             offset + date.index,
-            /\d{4}-\d\d-\d\d|[a-z] \d{1,2},? \d{4}/i.test(d)
+            valid
               ? ""
               : "What exact delivery date, including the year, do you have in mind?",
           );
@@ -186,7 +249,12 @@ export function analyse(text: string) {
     const conflict = items.find(
       (other) =>
         other.label === "Exclusion" &&
-        other.quote.toLowerCase().includes(item.quote.toLowerCase()),
+        other.quote.toLowerCase().includes(
+          item.quote
+            .toLowerCase()
+            .replace(/^(online |user |card )/, "")
+            .replace(/payments$/, "payment"),
+        ),
     );
     if (conflict) {
       for (const point of [item, conflict]) {
@@ -196,11 +264,18 @@ export function analyse(text: string) {
     }
   }
   const dates = items.filter((i) => i.category === "Deadline");
-  if (new Set(dates.map((i) => i.quote)).size > 1)
-    for (const d of dates) {
-      d.question = "Which date applies to each milestone?";
-      d.status = "Unclear";
+  for (const date of dates) {
+    if (
+      dates.some(
+        (other) =>
+          other.label === date.label &&
+          other.quote.toLowerCase() !== date.quote.toLowerCase(),
+      )
+    ) {
+      date.question = "Which date applies to this milestone?";
+      date.status = "Unclear";
     }
+  }
   if (!items.some((i) => i.task))
     add("Scope", "Deliverable", "", -1, "What should we deliver?", true);
   const site = items.find(
@@ -263,5 +338,16 @@ export function answer(item: Item, value: string): Item {
     )
   )
     return item;
+  if (
+    item.task &&
+    /^(no\b|exclude\b|do not\b|don[’\x27]t\b)/i.test(value.trim())
+  )
+    return {
+      ...item,
+      status: "Confirmed",
+      label: "Exclusion",
+      task: false,
+      answer: value.trim(),
+    };
   return { ...item, status: "Confirmed", answer: value.trim() };
 }
