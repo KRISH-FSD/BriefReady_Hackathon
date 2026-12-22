@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Layers,
@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import "@fontsource-variable/inter";
 import "./style.css";
+import { capabilities } from "./provider";
 import { Review } from "./Review";
 const examples = [
   {
@@ -38,6 +39,21 @@ function App() {
     [input, set] = useState(""),
     [source, start] = useState(""),
     [error, warn] = useState("");
+  const [ai, setAI] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [parser, setParser] = useState<boolean | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    capabilities(controller.signal)
+      .then((available) => {
+        if (available && !controller.signal.aborted) {
+          setReady(available.gemini);
+          if (available.parser) setParser(true);
+        }
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
   const help = useRef<HTMLDialogElement>(null);
   function replace(value: string) {
     if (!input || input === value || confirm("Replace your current request?")) {
@@ -78,9 +94,13 @@ function App() {
       {source ? (
         <Review
           source={source}
+          autoNlp={parser === true}
+          ai={ai && ready}
           back={() => {
-            if (confirm("Return to the request and discard this review?"))
+            if (confirm("Return to the request and discard this review?")) {
+              setAI(false);
               start("");
+            }
           }}
         />
       ) : (
@@ -111,6 +131,25 @@ function App() {
                 Paste
               </button>
             </div>
+            <div className="modeBar">
+              <button
+                type="button"
+                aria-label="AI mode"
+                aria-pressed={ai}
+                aria-describedby="modeHint"
+                disabled={!ready}
+                onClick={() => setAI(!ai)}
+              >
+                <Sparkles /> AI mode <span>{ai ? "On" : "Off"}</span>
+              </button>
+              <small id="modeHint">
+                {!ready
+                  ? "Gemini unavailable · Local analysis available"
+                  : ai
+                    ? "Check tasks, ambiguities and questions. Preview before sending to Google."
+                    : "Use Gemini for an optional second review."}
+              </small>
+            </div>
             <textarea
               id="request"
               placeholder="Paste a client email, chat, or project description here…"
@@ -120,6 +159,16 @@ function App() {
                 warn("");
               }}
             />
+            {parser !== null && (
+              <label className="parserOption">
+                <input
+                  type="checkbox"
+                  checked={parser}
+                  onChange={(e) => setParser(e.target.checked)}
+                />
+                Check for missed tasks with spaCy on this device
+              </label>
+            )}
             <div className="line">
               <small>{input.length.toLocaleString("en-US")} / 10,000</small>
               <button
@@ -147,7 +196,9 @@ function App() {
           </div>
           <footer>
             <ShieldCheck />
-            Processed on your device.
+            {ai
+              ? "Google only receives data you approve."
+              : "Processed on your device."}
           </footer>
         </main>
       )}

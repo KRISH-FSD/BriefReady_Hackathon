@@ -88,6 +88,45 @@ export function questionOptions(item: Item, rows: Item[]): string[] {
         ", and is it fixed?",
     );
   }
+  const cap = rows
+    .find((i) => i.label === "Page count" && i.status === "Confirmed")
+    ?.quote.match(/\b(?:up\s*to|at most|no more than)\s+(\d+) pages?\b/i)?.[1];
+  if (item.label === "Pages" && cap)
+    return option(
+      "Which pages should we include within the " + cap + "-page limit?",
+      "How would you divide the available " +
+        cap +
+        " pages between the sections of your site?",
+    );
+  if (item.label === "Product count")
+    return option(
+      "How many products should be listed at launch?",
+      "How many products and categories should the first version display?",
+    );
+  if (item.label === "Product assets")
+    return option(
+      "Who will supply the product images and any descriptions or prices you want displayed?",
+      "Which product details and images can you provide, and who will prepare the rest?",
+    );
+  if (item.label === "Product journey") {
+    const excluded = rows.some(
+      (i) =>
+        i.polarity === "exclude" &&
+        i.status === "Confirmed" &&
+        /payment/i.test(i.quote),
+    );
+    return option(
+      "Should visitors only browse products, or also send enquiries or place orders" +
+        (excluded ? " without online payment" : "") +
+        "?",
+      "What should a visitor be able to do after viewing a product?",
+    );
+  }
+  if (item.label === "Catalogue updates")
+    return option(
+      "Who should update product listings after launch?",
+      "How do you want product images and details to be kept up to date?",
+    );
   switch (item.label) {
     case "Pages":
       return option(

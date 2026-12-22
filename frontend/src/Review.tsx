@@ -1,3 +1,4 @@
+import { AiReview } from "./AiReview";
 import { QuestionReview } from "./QuestionReview";
 import { eligibleQuote } from "./context.ts";
 import { ClientReplies } from "./ClientReplies";
@@ -233,9 +234,13 @@ function Source({
 }
 export function Review({
   source: initial,
+  autoNlp,
+  ai,
   back,
 }: {
   source: string;
+  autoNlp: boolean;
+  ai: boolean;
   back: () => void;
 }) {
   const [h, dispatch] = useReducer(reduce, initial, (s) => ({
@@ -259,6 +264,9 @@ export function Review({
     ([, , label]) => !rows.some((i) => i.label === label),
   );
   const [all, expand] = useState(false);
+  const [preview, setPreview] = useState(ai);
+  const [run, rerun] = useState(0);
+  const [nlpStatus, report] = useState("");
   const [replacement, setReplacement] = useState("");
   const requestDialog = useRef<HTMLDialogElement>(null);
   const [suggested, setSuggested] = useState("");
@@ -404,6 +412,8 @@ export function Review({
           className="primary"
           onClick={() => {
             requestDialog.current?.close();
+            setPreview(ai);
+            rerun((n) => n + 1);
             dispatch({
               source: replacement,
               rows: reconcile(rows, replacement),
@@ -475,6 +485,16 @@ export function Review({
           <Redo2 />
         </button>
       </div>
+      {ai && (
+        <AiReview
+          key={JSON.stringify([run, source, rows])}
+          preview={preview}
+          close={() => setPreview(false)}
+          source={source}
+          rows={rows}
+          save={(updated) => dispatch({ rows: updated })}
+        />
+      )}
       <nav>
         <button
           className="mobileSource"
@@ -511,6 +531,10 @@ export function Review({
             </h3>
             <Source source={source} rows={rows} focus={focus} select={jump} />
             <LocalReview
+              cloud={ai}
+              key={run}
+              autoNlp={autoNlp}
+              report={report}
               source={source}
               rows={rows}
               accept={(item) =>
@@ -546,6 +570,7 @@ export function Review({
         <section className="panel results">
           {tab === "Review" ? (
             <>
+              {nlpStatus && <small role="status">{nlpStatus}</small>}
               <Findings
                 rows={rows.filter((i) => !i.optional)}
                 focus={focus}
@@ -684,6 +709,7 @@ export function Review({
                 <CopyText title="questions" text={questions} />
               </div>
               <QuestionReview
+                cloud={ai}
                 source={source}
                 rows={rows}
                 apply={(updated) => dispatch({ rows: updated })}

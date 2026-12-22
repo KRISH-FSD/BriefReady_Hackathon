@@ -161,7 +161,9 @@ test("review a matched reply and cancel a cloud preview without sending the requ
   const btn = (name) => p.getByRole("button", { name, exact: true });
   await p.goto(server.resolvedUrls.local[0]);
   await btn("Website redesign").click();
+  await btn("AI mode").click();
   await btn("Analyse request").click();
+  await btn("Continue locally").click();
   await btn("Questions (4)").click();
   await p.getByText("Match a client reply").click();
   const date = "Deadline: June 10 2027";
@@ -306,7 +308,9 @@ test("question refinement needs consent, selection and one undo", async (t) => {
   });
   await p.goto(server.resolvedUrls.local[0]);
   await btn("Website redesign").click();
+  await btn("AI mode").click();
   await btn("Analyse request").click();
+  await btn("Continue locally").click();
   await btn("Questions (4)").click();
   const pages = p.getByLabel("Question for Pages");
   const before = await pages.inputValue();
@@ -336,4 +340,270 @@ test("question refinement needs consent, selection and one undo", async (t) => {
   assert.ok(
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   );
+});
+
+test("dynamic Gemini wording and new topic require opt-in and cannot create tasks", async (t) => {
+  const server = await preview({
+    preview: { host: "127.0.0.1", port: 0, open: false },
+  });
+  t.after(() => server.close());
+  const browser = await chromium.launch({
+    channel: process.env.CHROME_CHANNEL || "chrome",
+  });
+  t.after(() => browser.close());
+  const p = await browser.newPage({ viewport: { width: 390, height: 760 } });
+  p.setDefaultTimeout(5000);
+  const btn = (name) => p.getByRole("button", { name, exact: true });
+  const calls = [];
+  await p.route("**/api/capabilities", (r) =>
+    r.fulfill({ json: { gemini: true } }),
+  );
+  await p.route("**/api/analyse**", (r) => {
+    const request = r.request(),
+      body = request.postDataJSON();
+    calls.push({
+      url: request.url(),
+      consent: request.headers()["x-briefready-consent"],
+      body,
+    });
+    const target = body.targets.find((i) => i.topic === "Pages");
+    return r.fulfill({
+      json: {
+        ok: true,
+        runId: body.runId,
+        version: 1,
+        drafts: [
+          {
+            id: target.id,
+            topic: "Pages",
+            question:
+              "Which sections should share a page to stay within the 10-page cap?",
+            evidence: "upto 10 pages",
+          },
+          {
+            id: -1,
+            topic: "Product grouping",
+            question: "How should products be grouped for visitors to explore?",
+            evidence: "website",
+          },
+          {
+            id: body.targets[0].id,
+            topic: body.targets[0].topic,
+            question: "Should we add Stripe?",
+            evidence: "website",
+          },
+        ],
+      },
+    });
+  });
+  await p.goto(server.resolvedUrls.local[0]);
+  await p
+    .locator("#request")
+    .fill(
+      "i need a ecommerse website with upto 10 pages and no payment integration needed just website is enough with images of products.",
+    );
+  await btn("AI mode").click();
+  await btn("Analyse request").click();
+  await btn("Continue locally").click();
+  const questions = p.getByRole("button", { name: /^Questions \(/ });
+  await questions.click();
+  const pages = p.getByLabel("Question for Pages");
+  const before = await pages.inputValue();
+  assert.match(before, /10-page limit/);
+  assert.equal(calls.length, 0);
+  await btn("Preview Gemini review").click();
+  await btn("Send once to Google").click();
+  const picks = p.locator(".questionReview input");
+  await picks.first().waitFor();
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].body.dynamic, true);
+  assert.equal(calls[0].consent, calls[0].body.runId);
+  assert.equal(await picks.count(), 2);
+  assert.equal(await pages.inputValue(), before);
+  await picks.first().check();
+  await picks.last().check();
+  await btn("Apply selected wording").click();
+  assert.match(await pages.inputValue(), /share a page/);
+  await btn("Show all 8 questions").click();
+  await p.getByLabel("Question for Product grouping").waitFor();
+  await btn("Brief").click();
+  assert.equal(
+    await p.getByLabel("Checklist", { exact: true }).inputValue(),
+    "☐ “website”",
+  );
+  await btn("Undo").click();
+  await questions.click();
+  assert.equal(await pages.inputValue(), before);
+  assert.equal(await p.getByLabel("Question for Product grouping").count(), 0);
+});
+
+test("initial spaCy is local, optional, evidence checked and recoverable", async (t) => {
+  const server = await preview({
+    preview: { host: "127.0.0.1", port: 0, open: false },
+  });
+  t.after(() => server.close());
+  const browser = await chromium.launch({
+    channel: process.env.CHROME_CHANNEL || "chrome",
+  });
+  t.after(() => browser.close());
+  const p = await browser.newPage();
+  p.setDefaultTimeout(4500);
+  await p.route("**/api/capabilities", (r) =>
+    r.fulfill({ json: { parser: true, initialNlp: true, gemini: false } }),
+  );
+  const posts = [];
+  await p.route("**/api/analyse**", (r) => {
+    const req = r.request();
+    posts.push(req.url());
+    const { runId } = req.postDataJSON();
+    if (posts.length > 1)
+      return r.fulfill({ status: 504, json: { ok: false } });
+    return r.fulfill({
+      json: {
+        version: 1,
+        runId,
+        ok: true,
+        warnings: [],
+        candidates: [
+          "custom invoicing",
+          "payments",
+          "chatbot",
+          "imaginary feature",
+        ].map((quote) => ({
+          quote,
+          text: quote,
+          method: "spacy",
+          kind: "feature",
+        })),
+      },
+    });
+  });
+  const btn = (name) => p.getByRole("button", { name, exact: true });
+  for (const mode of ["success", "offline", "disabled"]) {
+    await p.goto(server.resolvedUrls.local[0]);
+    const box = p.getByLabel(/Check for missed tasks with spaCy/);
+    await box.waitFor();
+    if (mode === "disabled") await box.uncheck();
+    await p
+      .locator("#request")
+      .fill(
+        "Build a clinic website. Implement custom invoicing. No payments. Maybe a chatbot later.",
+      );
+    await btn("Analyse request").click();
+    if (mode === "success") {
+      await p.getByText(/Rules \+ spaCy/).waitFor();
+      assert.equal(await btn("Confirm as task").count(), 1);
+      await btn("Brief").click();
+      const checklist = p.getByLabel("Checklist", { exact: true });
+      assert.doesNotMatch(await checklist.inputValue(), /invoicing/);
+      await btn("Confirm as task").click();
+      assert.match(await checklist.inputValue(), /custom invoicing/);
+      await btn("Undo").click();
+      assert.doesNotMatch(await checklist.inputValue(), /invoicing/);
+    } else {
+      if (mode === "offline")
+        await p.getByText(/Local spaCy check unavailable/).waitFor();
+      await btn("Brief").click();
+      assert.match(
+        await p.getByLabel("Checklist", { exact: true }).inputValue(),
+        /website/,
+      );
+    }
+  }
+  assert.equal(posts.length, 2);
+  assert.ok(posts.every((url) => url.endsWith("?engine=patterns")));
+});
+
+test("AI mode gates a single combined review and applies only reviewed evidence", async (t) => {
+  const server = await preview({
+    preview: { host: "127.0.0.1", port: 0, open: false },
+  });
+  t.after(() => server.close());
+  const browser = await chromium.launch({
+    channel: process.env.CHROME_CHANNEL || "chrome",
+  });
+  t.after(() => browser.close());
+  const p = await browser.newPage({ viewport: { width: 360, height: 710 } });
+  p.setDefaultTimeout(4000);
+  const btn = (name) => p.getByRole("button", { name, exact: true });
+  const source =
+    "Build a website. Implement seat allocation. Make it classy and understated. No payments.\nMe: Add coupons.";
+  const posts = [];
+  await p.route("**/api/capabilities", (r) =>
+    r.fulfill({ json: { gemini: true, parser: false } }),
+  );
+  await p.route("**/api/analyse**", (r) => {
+    const req = r.request(),
+      payload = req.postDataJSON();
+    posts.push([
+      req.url(),
+      req.headers()["x-briefready-consent"] === payload.runId,
+      payload.text,
+    ]);
+    return r.fulfill({
+      json: {
+        version: 1,
+        ok: true,
+        runId: payload.runId,
+        tasks: ["seat allocation", "payments", "coupons", "invented"],
+        ambiguities: ["classy", "understated", "made up"],
+        drafts: [
+          {
+            id: -1,
+            topic: "Audience",
+            question: "Who will visit the website?",
+            evidence: "website",
+          },
+        ],
+      },
+    });
+  });
+  for (const on of [false, true]) {
+    await p.goto(server.resolvedUrls.local[0]);
+    const toggle = btn("AI mode");
+    assert.equal(await toggle.getAttribute("aria-pressed"), "false");
+    await p.locator("#request").fill(source);
+    if (on) await toggle.click();
+    await btn("Analyse request").click();
+    if (!on) {
+      await btn("Source").click();
+      assert.equal(await btn("Preview Google Gemini request").count(), 0);
+      await p.getByRole("button", { name: /^Questions / }).click();
+      assert.equal(await btn("Preview Gemini review").count(), 0);
+      continue;
+    }
+    const dialog = p.getByRole("dialog", { name: "AI review preview" });
+    await dialog.waitFor();
+    assert.equal(
+      JSON.parse(await p.getByLabel("AI review data").inputValue()).text,
+      source,
+    );
+    assert.deepEqual(posts, []);
+    await dialog.getByText("Send once to Google").click();
+    const panel = p.locator(".aiReview");
+    await panel.getByText(/Confirm as task/).waitFor();
+    assert.deepEqual(posts, [
+      [new URL("/api/analyse?engine=review", p.url()).href, true, source],
+    ]);
+    assert.equal(await panel.locator("input").count(), 3);
+    assert.match(await panel.innerText(), /understated/);
+    assert.doesNotMatch(await panel.innerText(), /classy/);
+    assert.equal(await btn("Apply selected suggestions").isDisabled(), true);
+    for (const box of await panel.locator("input").all()) await box.check();
+    await btn("Apply selected suggestions").click();
+    await btn("Brief").click();
+    const checklist = p.getByLabel("Checklist", { exact: true });
+    assert.match(await checklist.inputValue(), /seat allocation/);
+    assert.doesNotMatch(
+      await checklist.inputValue(),
+      /classy|coupons|payments|invented/,
+    );
+    await btn("Undo").click();
+    assert.doesNotMatch(await checklist.inputValue(), /seat allocation/);
+    assert.ok(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+  }
 });

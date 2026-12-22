@@ -39,3 +39,11 @@ Codex — recall audit d3e98f4, rule changes 1d78ac5 and new evaluation 9532bac.
 22 December 2026 · Codex traced missing upload and chart candidates, updated rules in 4f16203 and compared against ce81d62 using frozen 5db4319. See bench/TASK_PRECISION.md.
 
 22 December 2026 · Codex added grounded browser questions (73a929c), optional spaCy and Gemini selection (a8deef3) and preview, selection and undo (428ac48). Gemini is disabled on this machine. No live Gemini quality measurement.
+
+22 December 2026 - Catalogue questions and optional dynamic Gemini drafts implemented locally. Live provider evaluation remains pending configuration.
+
+22 December 2026 - Codex integrated local spaCy with initial analysis and reanalysis. Standalone rules and optional Gemini remain separate.
+
+22 December 2026 - AI mode, compound task improvements and reproducible hybrid comparisons implemented locally. Live Gemini evaluation remains pending credentials.
+
+Dataset phase 1 captures the previously uncommitted local intelligence and opt-in Gemini baseline. Local-only corpus audit via python bench/corpora.py. No retraining or redistribution.

@@ -7,6 +7,27 @@ const features =
 // Preserve the scope of named artifacts. A prototype of an app, for
 // example, is a single design deliverable.
 const artifacts = [
+  /\b(?:pickup|delivery|availability|staff|school|class|shift|training|leave|holiday) calendars?\b/gi,
+  /\b(?:equipment|table|room|seat|vehicle|hotel|class|desk|ticket) (?:reservations?|availability|bookings?)\b/gi,
+  /\b(?:warehouse|progress|training|course|attendance|operations|compliance|staff|fleet|logistics|membership|billing|service|patient|employee) dashboards?\b/gi,
+  /\b(?:course|training|conference|event|community|consulting|construction|healthcare|classifieds|listing|directory|university) (?:website|site)s?\b/gi,
+  // Keep the object, its audience and any limiting modifier in the evidence.
+  /\b(?:training|volunteer|supplier|partner|employee|teacher|parent|alumni|donor|merchant|agent|dealer|resident|tenant|learning|recruitment|self-service) portals?\b/gi,
+  /\b(?:driver|biometric|staff|employee|student|member|vendor|customer|patient|manager|teacher|passwordless|OTP|SSO|phone|fingerprint) login\b/gi,
+  /\b(?:full|partial|automatic|instant|manual|proportional) refunds?\b/gi,
+  /\b(?:low|out[- ]of|high|critical|reorder) stock alerts?\b/gi,
+  /\b(?:product|event|course|site|catalogue?|keyword|advanced|full-text|location|property|job|customer) search(?: bar| box| filters?)?\b/gi,
+  /\b(?:video|audio|interactive|online|recorded) (?:lessons?|tutorials?|classes?|courses?)\b/gi,
+  /\b(?:course |training |digital )?(?:completion|participation|attendance) certificates?\b/gi,
+  /\b(?:homepage|home page|countdown timers?|(?:price|pricing|comparison|data|product) tables?|(?:secure|private|instant|in-app) messaging|print-ready artwork)\b/gi,
+  /\b(?:brand|branding|visual identity|style) (?:guides?|guidelines?|manuals?)\b/gi,
+  /\b(?:poster|flyer|banner|logo|brochure|design|cover|label|ad) (?:versions?|variants?|concepts?|variations?)\b/gi,
+  /\b(?:invoice|payment|order|transaction|record) (?:matching|reconciliation|validation|processing)\b/gi,
+  /\b(?:automated|automatic|digital|email) receipts?\b/gi,
+  /\b(?:delivery|shipment|subscription|attendance|event) (?:confirmation|reminder) (?:emails?|messages?|texts?|SMS)\b/gi,
+  /\b(?:route|parcel|package|vehicle|asset|fleet) tracking\b/gi,
+  /\b(?:clinic|hospital|university|club|gym|church) (?:website|site)s?\b/gi,
+  /\b(?:supplier|vendor|department|region|product type|availability) filters?\b/gi,
   /\b(?:ticket|request|call|order|lead|email|message|case) routing\b/gi,
   /\b(?:editable|source|print-ready|design|project|vector|original) files?\b/gi,
   /\b(?:approval|review|onboarding|payment|order|booking|registration|publishing|refund|sign[- ]?off|checkout) workflows?\b/gi,
@@ -111,6 +132,18 @@ export function scopeRole(s: string, start: number, end: number) {
     );
   if (contextOnly.test(s) || assignedElsewhere.test(s)) return "context";
   if (
+    /^(?:(?:allow|enable) (?:\w+ ){1,4}to |(?:\w+ ){1,4}(?:must|should|need to) be able to )$/i.test(
+      before,
+    ) &&
+    /^(?:download|request|submit) /i.test(s.slice(start, end))
+  )
+    return "requested";
+  if (
+    /^(?:please )?send $/i.test(before) &&
+    /(?:emails?|messages?|SMS)$/i.test(s.slice(start, end))
+  )
+    return "requested";
+  if (
     (!chartView &&
       destination.test(before) &&
       !/\b(?:looking for|need to|want to) (?:a |an )?$/i.test(before)) ||
@@ -164,6 +197,17 @@ export function taskMentions(s: string) {
   for (const pattern of artifacts) {
     for (const match of s.matchAll(pattern))
       hits.push({ quote: match[0], start: match.index, label: "Deliverable" });
+  }
+  // Explicit role capabilities can coordinate multiple actions in one sentence.
+  if (
+    /^(?:allow|let|enable)\s+(?:\w+ ){1,4}(?:to )?|^(?:\w+ ){1,4}(?:must|should|need to) be able to /i.test(
+      s,
+    )
+  ) {
+    for (const m of s.matchAll(
+      /\b(?:download (?:their |the )?(?:payslips?|certificates?|transcripts?|invoices?|receipts?|reports?|statements?|documents?)|request (?:annual |paid |sick )?leave|submit (?:assignments?|expenses?|claims?|applications?))\b/gi,
+    ))
+      hits.push({ quote: m[0], start: m.index, label: "Feature" });
   }
   for (const h of hits) {
     const count = s.slice(0, h.start).match(quantity);

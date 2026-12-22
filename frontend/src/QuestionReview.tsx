@@ -1,26 +1,19 @@
+import { applyQuestions } from "./drafts.ts";
 import { useRef, useState, useEffect } from "react";
 import type { Item } from "./analysis";
 import { refine, targetsFor, type Proposal, type Target } from "./refine";
 
 export function QuestionReview({
+  cloud,
   source,
   rows,
   apply,
 }: {
+  cloud: boolean;
   source: string;
   rows: Item[];
   apply: (rows: Item[]) => void;
 }) {
-  const [cloud, enable] = useState(false);
-  useEffect(() => {
-    if (!["localhost", "127.0.0.1"].includes(location.hostname)) return;
-    const controller = new AbortController();
-    fetch("/api/capabilities", { signal: controller.signal, redirect: "error" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => enable(d?.gemini === true))
-      .catch(() => {});
-    return () => controller.abort();
-  }, []);
   const targets = targetsFor(rows);
   if (!targets.length) return null;
   return (
@@ -29,27 +22,20 @@ export function QuestionReview({
       source={source}
       targets={targets}
       cloud={cloud}
-      save={(chosen) => {
-        const byId = new Map(chosen.map((p) => [p.target.id, p]));
-        apply(
-          rows.map((i) => {
-            const p = byId.get(i.id);
-            return p && p.target.options[0] === i.question
-              ? { ...i, question: p.wording }
-              : i;
-          }),
-        );
-      }}
+      rows={rows}
+      save={(chosen) => apply(applyQuestions(rows, chosen))}
     />
   );
 }
 
 function ReviewOptions({
+  rows,
   targets,
   source,
   cloud,
   save,
 }: {
+  rows: Item[];
   targets: Target[];
   source: string;
   cloud: boolean;
@@ -63,6 +49,7 @@ function ReviewOptions({
   const [selected, select] = useState<number[]>([]);
   useEffect(() => () => active.current?.abort(), []);
   async function run() {
+    if (!cloud) return;
     dialog.current?.close();
     const client = new AbortController();
     active.current = client;
@@ -72,13 +59,13 @@ function ReviewOptions({
     set([]);
     select([]);
     try {
-      const suggestions = await refine(source, targets, client.signal);
+      const suggestions = await refine(source, targets, client.signal, rows);
       if (client.signal.aborted) throw Error();
       set(suggestions);
       say(
         suggestions.length
-          ? "Gemini suggestions · Choose the changes to apply."
-          : "Gemini suggested no changes.",
+          ? "Check each Gemini draft against the source before applying it."
+          : "No new wording passed the review checks.",
       );
     } catch {
       say(
@@ -123,33 +110,44 @@ function ReviewOptions({
           <button onClick={() => active.current?.abort()}>Cancel review</button>
         )}
       </div>
-      <dialog
-        ref={dialog}
-        className="answerDialog"
-        aria-label="Review questions with Gemini"
-      >
-        <h3>Review questions with Google Gemini?</h3>
-        <p>
-          Google receives the request and wording choices below, plus
-          grammatical tags and token positions from spaCy. Unpaid services may
-          use data for training and human review. Use anonymised text only.
-        </p>
-        <textarea
-          aria-label="Gemini question data"
-          readOnly
-          rows={9}
-          value={JSON.stringify({ text: source, targets }, null, 2)}
-        />
-        <button onClick={() => dialog.current?.close()}>Cancel</button>
-        <button className="primary" onClick={run}>
-          Send once to Google
-        </button>
-      </dialog>
+      {cloud && (
+        <dialog
+          ref={dialog}
+          className="answerDialog"
+          aria-label="Review questions with Gemini"
+        >
+          <h3>Improve questions with Google Gemini?</h3>
+          <p>
+            Gemini can write new questions or propose a missing topic. Check
+            each draft against the request before applying it.
+          </p>
+          <p>
+            Google receives the request and wording choices below, plus
+            grammatical tags and token positions from spaCy. Unpaid services may
+            use data for training and human review. Use anonymised text only.
+          </p>
+          <textarea
+            aria-label="Gemini question data"
+            readOnly
+            rows={9}
+            value={JSON.stringify({ text: source, targets }, null, 2)}
+          />
+          <button onClick={() => dialog.current?.close()}>Cancel</button>
+          <button className="primary" onClick={run}>
+            Send once to Google
+          </button>
+        </dialog>
+      )}
       <p role="status">{message}</p>
-      {proposals.map(({ target, wording, reason }) => (
+      {proposals.map(({ target, wording, reason, evidence }) => (
         <article key={target.id}>
           <strong>{target.topic}</strong> · {reason}
-          <p>Current · {target.options[0]}</p>
+          {target.id === -1 ? (
+            <p>New question · Adds an unresolved decision</p>
+          ) : (
+            <p>Current · {target.options[0]}</p>
+          )}
+          {evidence && <p>Source · “{evidence}”</p>}
           <label>
             <input
               type="checkbox"

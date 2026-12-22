@@ -409,3 +409,7 @@ For future revisions, update affected contracts, examples and tests together. Ke
 Intelligence update — retain reducer and numeric view IDs. Stable extraction keys, speaker, polarity, method, reason, conflict type and UTF-16 evidence spans accompany findings. INT-T01–T41 live in bench/cases.jsonl, separate from release checks. Preserve the 10,000-unit limit and standalone mode.
 
 Provider contract extension — GET /api/capabilities exposes availability only. POST /api/analyse?engine=gemini requires X-BriefReady-Consent matching runId and enabled server config. Candidates identify method spacy or model. Browser rules are the default.
+
+The configured loopback companion advertises initialNlp alongside parser. On this origin the visible spaCy option starts enabled. Analyse and Reanalyse run browser rules first and request local patterns only when enabled. Standalone builds keep rules alone. Cloud processing still requires explicit consent.
+
+AI mode is off for each new session. When available, enabling it opens a consent preview on analysis and reanalysis. POST /api/analyse?engine=review uses the same version, limits, loopback guard and per-run consent as question review. Send text and zero to five question targets. Return candidate task quotes, ambiguity quotes and drafts. Revalidate against the current revision before a single undoable selection. No automatic retry or cloud fallback.

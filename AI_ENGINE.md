@@ -40,3 +40,9 @@ Check ownership even with multi-word roles such as our design agency. Explicit d
 Typed upload and download candidates preserve the content noun and run through the same role and uncertainty checks as other tasks. A requested chart on a dashboard can require a dashboard view. References to our dashboard, the dashboard or an existing dashboard are destinations only. Never infer additional dashboard capabilities.
 
 Questions use short exact phrases and confirmed client work. Keep proposals in clarification prompts only. Refresh automatic wording on reanalysis and preserve reviewer edits.
+
+For product catalogues, retain the original wording for page caps, product images and payment exclusions. Ask about launch inventory, visitor actions, materials and page selection where unanswered. Dynamic drafts must pass browser evidence, speaker, relevance and duplicate checks. Review suggestions manually because word overlap cannot prove intent.
+
+Initial spaCy suggestions supplement browser findings. Validate unique evidence and client attribution and reject overlap with existing work or exclusions. No automatic promotion to confirmed scope.
+
+Maintain compound task evidence and preserve role capabilities, quantities and modifiers. Reject estimate-only requests, timing fragments, nested duplicates and hyphen fragments from supplemental candidates. Combined Gemini review preserves exact task and ambiguity evidence. Questions are suggestions and acceptance requires review.

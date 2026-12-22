@@ -35,7 +35,7 @@ export function* clauses(text: string) {
       const question = mask[part.index + part[0].length] === "?";
       let cursor = 0;
       for (const piece of part[0].split(
-        /(?:,\s*|\s+)(?:but|however|although|though|whereas|with(?= no\b)|and(?= (?:maybe\b|possibly\b|perhaps\b|no\b|we\b|I\b|don't|do not)))\s+|,\s+(?=(?:maybe|perhaps|possibly)\b|(?:a |an )?[\w -]{1,35} would be nice\b)|\s+(?=without\b|except\b)/i,
+        /(?:,\s*|\s+)(?:but|however|although|though|whereas|with(?= no\b)|and(?= (?:maybe\b|possibly\b|perhaps\b|no\b|we\b|I\b|don't|do not)))\s+|,\s+(?=(?:maybe|perhaps|possibly)\b|(?:a |an )?[\w -]{1,35} would be nice\b)|(?<=\b(?:needed|required|necessary))[, ]+?(?=just\b|only\b)|,\s*(?=no (?:online |card )?payments?\b)|\s+(?=without\b|except\b)/i,
       )) {
         const pos = part[0].indexOf(piece, cursor);
         cursor = pos + piece.length;

@@ -24,8 +24,10 @@ Run from the project root in Windows PowerShell with Python 3.10 and Node 24.
     backend/.venv/Scripts/python.exe -m pytest backend
     ./backend/start.ps1
 
-Open http://127.0.0.1:8010 and expand Check for missed tasks after analysis. The Vite preview port serves only static assets. For AI install llama3.2:3b in Ollama and use ./backend/start.ps1 -WithModel for CPU preloading. Restart with this flag if the model unloads and checks time out. Browser rules run by default. Check phrases sends only the original request to the loopback API. Include local AI adds Ollama for short requests. Errors leave the browser review intact.
+Open http://127.0.0.1:8010. The loopback service advertises initialNlp and parser when English parser weights are available. The checked spaCy option sends the original request once per analysis to the same-origin patterns endpoint. No cloud consent or LLM is involved. Check phrases remains a manual retry. The static Vite preview works with browser rules alone.
 
 Optional Gemini — set GEMINI_ENABLED=true and GEMINI_API_KEY in the server process environment before starting. GEMINI_MODEL defaults to gemini-3.5-flash-lite. Only the previewed source is sent with explicit per-request consent, an eight-second timeout and no automatic retries. Never put keys in frontend variables. Use anonymised data. Unpaid services can use submissions to improve products.
 
-The questions engine uses the same restricted POST endpoint and per-request Gemini consent header. It accepts at most five targets and sends the previewed request and wording choices with spaCy dependency positions. Only validated choice IDs and bounded reason codes come back. With no parser it uses empty syntax hints. Never include credentials in browser code.
+The questions engine uses the same restricted POST endpoint and per-request Gemini consent header. It accepts at most five targets and sends the previewed request and wording choices with spaCy dependency positions. With dynamic set to true, return up to five drafts with target ID, topic, question and source evidence. Reserve ID -1 for at most one new topic. Legacy requests still receive choice IDs and reason codes. With no parser it uses empty syntax hints. Never include credentials in browser code.
+
+AI mode uses engine=review for one Gemini call with explicit per-run consent. It returns up to ten task quotes, five ambiguity quotes and five question drafts. The server adds local syntax hints. Without credentials only local workflows are offered.

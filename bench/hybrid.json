@@ -1,0 +1,702 @@
+{
+  "previous": [
+    [
+      "Our old site takes donations. Build a volunteer portal with email login and an event calendar. Include shift bidding. Our coordinator will provide the copy.",
+      [
+        "volunteer portal",
+        "email login",
+        "event calendar",
+        "shift bidding"
+      ]
+    ],
+    [
+      "Client: Please create a mobile app with push notifications and offline access. Implement mileage reimbursement.\nMe: I could add a chat widget.\nClient: Leave chat out.",
+      [
+        "mobile app",
+        "push notifications",
+        "offline access",
+        "mileage reimbursement"
+      ]
+    ],
+    [
+      "We need an ecommerce website with product images and up to 12 pages. Please add a contact form. No checkout or payment integration. Launch by 6 April 2027.",
+      [
+        "ecommerce website",
+        "contact form"
+      ]
+    ],
+    [
+      "Create an admin dashboard with CSV exports and a date filter. Enable batch reconciliation. We will supply sample transactions. Maybe PDF reports later.",
+      [
+        "admin dashboard",
+        "CSV exports",
+        "date filter",
+        "batch reconciliation"
+      ]
+    ],
+    [
+      "Our legal team will provide the privacy policy. Design a landing page with a newsletter signup form. Include a pricing table. No live chat.",
+      [
+        "landing page",
+        "newsletter signup form",
+        "pricing table"
+      ]
+    ],
+    [
+      "The current LMS has quizzes and progress tracking. Add assignment uploads and email reminders. Support anonymous grading. Our teachers will handle marking.",
+      [
+        "assignment uploads",
+        "email reminders",
+        "anonymous grading"
+      ]
+    ],
+    [
+      "Client: We need a logo and a brand guide for our music festival. Deliver three poster variants.\nFreelancer: Shall I design tickets too?\nClient: Tickets are handled internally.",
+      [
+        "logo",
+        "brand guide",
+        "three poster variants"
+      ]
+    ],
+    [
+      "Please build a booking website with a calendar and SMS reminders. Include waitlist management. No payment gateway until phase two.",
+      [
+        "booking website",
+        "calendar",
+        "SMS reminders",
+        "waitlist management"
+      ]
+    ],
+    [
+      "We have a dashboard already. Add a search bar and status filters. Enable bulk reassignment. Our staff will update the records manually.",
+      [
+        "search bar",
+        "status filters",
+        "bulk reassignment"
+      ]
+    ],
+    [
+      "Build a customer portal with password reset and invoice downloads. Support partial refunds. Do not replace the existing accounting software.",
+      [
+        "customer portal",
+        "password reset",
+        "invoice downloads",
+        "partial refunds"
+      ]
+    ],
+    [
+      "Could you add a donation form and a thank you page to our existing website? We will supply all photos. Recurring payments are optional.",
+      [
+        "donation form",
+        "thank you page"
+      ]
+    ],
+    [
+      "Create a delivery app with order tracking and driver login. Implement route optimization. Our dispatch team will provide the addresses.",
+      [
+        "delivery app",
+        "order tracking",
+        "driver login",
+        "route optimization"
+      ]
+    ],
+    [
+      "We use a spreadsheet for now. Build a dashboard with weekly reports and Excel exports. Include variance analysis. We might want forecasting next year.",
+      [
+        "dashboard",
+        "weekly reports",
+        "Excel exports",
+        "variance analysis"
+      ]
+    ],
+    [
+      "The client approved the colours. Design a brochure and a business card. Please deliver print-ready artwork. We will supply the logo.",
+      [
+        "brochure",
+        "business card",
+        "print-ready artwork"
+      ]
+    ],
+    [
+      "Our existing store already has checkout. Add product search and category filters. Support gift wrapping. No changes to payments.",
+      [
+        "product search",
+        "category filters",
+        "gift wrapping"
+      ]
+    ],
+    [
+      "Client: Create a website with a photo gallery. We will provide the images.\nMe: Add online booking and payments.\nClient: No booking or payments for now.",
+      [
+        "website",
+        "photo gallery"
+      ]
+    ],
+    [
+      "Build a web app with user registration and two-factor authentication. Implement session revocation. Deadline is 12 October 2027, budget is ₹150,000.",
+      [
+        "web app",
+        "user registration",
+        "two-factor authentication",
+        "session revocation"
+      ]
+    ],
+    [
+      "We want a staff portal. Employees must be able to download payslips and request leave. Add an approval workflow. HR will supply the policies.",
+      [
+        "staff portal",
+        "download payslips",
+        "request leave",
+        "approval workflow"
+      ]
+    ],
+    [
+      "For the lab, create a dashboard with audit logs and PDF exports. Include specimen traceability. Do not store patient names.",
+      [
+        "dashboard",
+        "audit logs",
+        "PDF exports",
+        "specimen traceability"
+      ]
+    ],
+    [
+      "Please redesign our homepage and add a contact form. Include a location map. We need this by Friday. Our agency will provide the copy.",
+      [
+        "homepage",
+        "contact form",
+        "location map"
+      ]
+    ],
+    [
+      "Create an online store with a shopping cart and guest checkout. Enable postcode validation. We already have product descriptions and photos.",
+      [
+        "online store",
+        "shopping cart",
+        "guest checkout",
+        "postcode validation"
+      ]
+    ],
+    [
+      "Build a training portal. Include video lessons and completion certificates. Support prerequisite enforcement. Maybe a leaderboard after the pilot.",
+      [
+        "training portal",
+        "video lessons",
+        "completion certificates",
+        "prerequisite enforcement"
+      ]
+    ],
+    [
+      "We need a landing page with a registration form and a countdown timer. Send confirmation emails. No user accounts. We can supply the images.",
+      [
+        "landing page",
+        "registration form",
+        "countdown timer",
+        "confirmation emails"
+      ]
+    ],
+    [
+      "Our old app allowed file uploads. Create a mobile app with biometric login. Include secure messaging. Do not add file uploads this time.",
+      [
+        "mobile app",
+        "biometric login",
+        "secure messaging"
+      ]
+    ],
+    [
+      "The warehouse team needs a dashboard. Add inventory tracking and low stock alerts. Implement lot expiry notifications. No invoicing required.",
+      [
+        "dashboard",
+        "inventory tracking",
+        "low stock alerts",
+        "lot expiry notifications"
+      ]
+    ],
+    [
+      "Client: We already have a website. No new features this quarter.\nMe: Could add online payments and a support chatbot.\nClient: Maybe next year.",
+      []
+    ],
+    [
+      "Our marketing team will create the logo and write the copy. We will provide product photos. Do not build a website yet.",
+      []
+    ],
+    [
+      "The previous vendor built a dashboard with monthly reports. Maybe include automated reminders if the board approves. For now we only need a quote.",
+      []
+    ],
+    [
+      "We have a booking app with email login. No changes to the app. Our team will handle data migration and user training.",
+      []
+    ],
+    [
+      "Is multilingual checkout possible? We might add it next year. Please do not implement payments or shopping cart changes now.",
+      []
+    ]
+  ],
+  "development": [
+    [
+      "Please build a supplier portal with secure login and stock alerts. Enable invoice matching. Procurement will handle onboarding. Don't add payment processing.",
+      [
+        "supplier portal",
+        "secure login",
+        "stock alerts",
+        "invoice matching"
+      ]
+    ],
+    [
+      "Client: Redesign our homepage. Add a pricing table and a contact form.\nMe: I could also add live chat.\nClient: Leave that out until August.",
+      [
+        "homepage",
+        "pricing table",
+        "contact form"
+      ]
+    ],
+    [
+      "We need a training portal with video lessons and progress tracking. Employees should be able to download certificates. Our team will record the videos.",
+      [
+        "training portal",
+        "video lessons",
+        "progress tracking",
+        "download certificates"
+      ]
+    ],
+    [
+      "Build a mobile app with driver login and route tracking. Include delivery confirmation emails. We may need offline payments later.",
+      [
+        "mobile app",
+        "driver login",
+        "route tracking",
+        "delivery confirmation emails"
+      ]
+    ],
+    [
+      "We need a volunteer portal with a registration form. Add event search. Support shift swapping. Our coordinator will upload the schedules.",
+      [
+        "volunteer portal",
+        "registration form",
+        "event search",
+        "shift swapping"
+      ]
+    ],
+    [
+      "Create an admin dashboard with low stock alerts and CSV exports. Add a supplier filter. No automatic reordering.",
+      [
+        "admin dashboard",
+        "low stock alerts",
+        "CSV exports",
+        "supplier filter"
+      ]
+    ],
+    [
+      "Design two flyer variants and a brand guide for the summer fundraiser. Deliver print-ready files. We will supply the photos.",
+      [
+        "two flyer variants",
+        "brand guide",
+        "print-ready files"
+      ]
+    ],
+    [
+      "Our current app supports card payments. Implement partial refunds and automatic receipts. Please don't change checkout.",
+      [
+        "partial refunds",
+        "automatic receipts"
+      ]
+    ],
+    [
+      "Build a clinic website with a booking form and a location map. Enable appointment rescheduling. We will provide all text.",
+      [
+        "clinic website",
+        "booking form",
+        "location map",
+        "appointment rescheduling"
+      ]
+    ],
+    [
+      "Create a staff portal with biometric login. Employees must be able to request leave and download payslips. Our HR team will manage approvals.",
+      [
+        "staff portal",
+        "biometric login",
+        "request leave",
+        "download payslips"
+      ]
+    ],
+    [
+      "Add a countdown timer to the existing landing page. Send reminder emails. Maybe add a referral link next month.",
+      [
+        "countdown timer",
+        "reminder emails"
+      ]
+    ],
+    [
+      "For our existing store, add product search and price filters. Include product reviews. No new user accounts.",
+      [
+        "product search",
+        "price filters",
+        "product reviews"
+      ]
+    ],
+    [
+      "We need a web app with secure messaging and file uploads. Implement automatic redaction. All content will come from us.",
+      [
+        "web app",
+        "secure messaging",
+        "file uploads",
+        "automatic redaction"
+      ]
+    ],
+    [
+      "Create a student dashboard with attendance tracking. Allow students to download transcripts. Add grade notifications. No chat.",
+      [
+        "student dashboard",
+        "attendance tracking",
+        "download transcripts",
+        "grade notifications"
+      ]
+    ],
+    [
+      "Build an analytics dashboard with weekly reports. Support multi-currency reconciliation. We might need anomaly detection after launch.",
+      [
+        "analytics dashboard",
+        "weekly reports",
+        "multi-currency reconciliation"
+      ]
+    ],
+    [
+      "Please create a booking website with a calendar. Add SMS reminders. We need a waiting list too. Our current provider handles payments.",
+      [
+        "booking website",
+        "calendar",
+        "SMS reminders",
+        "waiting list"
+      ]
+    ],
+    [
+      "Client: Our team will create the website and provide the logo.\nMe: Shall I add biometric login?\nClient: No. We only want an estimate.",
+      []
+    ],
+    [
+      "The previous project had a staff portal and secure messaging. We may request a redesign next year. No work is approved.",
+      []
+    ],
+    [
+      "We already have a volunteer portal. Our team will design a pricing table and prepare two poster variants. Do not change the homepage.",
+      []
+    ],
+    [
+      "Can we discuss partial refunds next month? We might be able to add them in phase two. Please exclude that from this release.",
+      []
+    ]
+  ],
+  "heldOut": [
+    [
+      "We've outgrown shared calendars. Create a booking portal with room availability and a booking form. Include equipment reservations. We'll supply all room photos.",
+      [
+        "booking portal",
+        "room availability",
+        "booking form",
+        "equipment reservations"
+      ]
+    ],
+    [
+      "Client: Our couriers need a mobile app with driver login and delivery tracking. Add proof of delivery uploads.\nFreelancer: I can add payroll.\nClient: Payroll is out of scope.",
+      [
+        "mobile app",
+        "driver login",
+        "delivery tracking",
+        "proof of delivery uploads"
+      ]
+    ],
+    [
+      "Please build a parent portal for term two. Include attendance reports and automated reminder emails. No payments. The school will supply all policies.",
+      [
+        "parent portal",
+        "attendance reports",
+        "automated reminder emails"
+      ]
+    ],
+    [
+      "We need a charity website with a donation link and a volunteer registration form. Our team will write the copy. Support recurring pledges. Launch on 20 March 2027.",
+      [
+        "charity website",
+        "donation link",
+        "volunteer registration form",
+        "recurring pledges"
+      ]
+    ],
+    [
+      "Create an employee portal. Staff should be able to download statements and submit expenses. Include manager login. Don't add any payroll integration.",
+      [
+        "employee portal",
+        "download statements",
+        "submit expenses",
+        "manager login"
+      ]
+    ],
+    [
+      "Redesign the homepage for our bakery. Add a product gallery and a pickup calendar. We already have the logo. Maybe a store later.",
+      [
+        "homepage",
+        "product gallery",
+        "pickup calendar"
+      ]
+    ],
+    [
+      "For our webinar series please create a landing page with event registration and a countdown timer. Send confirmation emails. Our team will host the event.",
+      [
+        "landing page",
+        "event registration",
+        "countdown timer",
+        "confirmation emails"
+      ]
+    ],
+    [
+      "Create a merchant portal with order history and product search. Include bulk discounts. No refunds in this phase. We need it by September.",
+      [
+        "merchant portal",
+        "order history",
+        "product search",
+        "bulk discounts"
+      ]
+    ],
+    [
+      "The investor deck is finished. Please design four banner variations and a visual identity guide for launch. Deliver editable files. No print work.",
+      [
+        "four banner variations",
+        "visual identity guide",
+        "editable files"
+      ]
+    ],
+    [
+      "Our current store uses guest checkout. Add product filters and secure messaging. Support full refunds. Keep checkout unchanged.",
+      [
+        "product filters",
+        "secure messaging",
+        "full refunds"
+      ]
+    ],
+    [
+      "Please build a patient portal with passwordless login. Allow patients to download reports. Include appointment reminders. Our clinic will manage all data entry.",
+      [
+        "patient portal",
+        "passwordless login",
+        "download reports",
+        "appointment reminders"
+      ]
+    ],
+    [
+      "We need a new warehouse dashboard. Enable barcode scanning. Include inventory tracking and critical stock alerts. Don't connect to the old ERP yet.",
+      [
+        "warehouse dashboard",
+        "barcode scanning",
+        "inventory tracking",
+        "critical stock alerts"
+      ]
+    ],
+    [
+      "Create a web app for the co-op. Add transaction matching and monthly reports. Support split settlements. We will supply sample data. Budget $8,000.",
+      [
+        "web app",
+        "transaction matching",
+        "monthly reports",
+        "split settlements"
+      ]
+    ],
+    [
+      "Client: Our platform already has video lessons. We need completion certificates and a progress dashboard.\nMe: How about quizzes?\nClient: Maybe after the pilot.",
+      [
+        "completion certificates",
+        "progress dashboard"
+      ]
+    ],
+    [
+      "Our IT team handles hosting. Build an alumni portal with event search and user profiles. Implement membership renewals. No public directory.",
+      [
+        "alumni portal",
+        "event search",
+        "user profiles",
+        "membership renewals"
+      ]
+    ],
+    [
+      "We need a course website. Add a registration form. Enable course search. Please provide an estimate separately. We can send photos tomorrow.",
+      [
+        "course website",
+        "registration form",
+        "course search"
+      ]
+    ],
+    [
+      "The existing parent portal already has a calendar. Our team will add student login. Can you estimate the cost of changing providers?",
+      []
+    ],
+    [
+      "Client: We might want a portal with automatic receipts next year.\nMe: I suggest an online store.\nClient: No work until the grant is approved.",
+      []
+    ],
+    [
+      "We already use a CRM for secure messaging. Do not add another one. Our designer will prepare all poster variants.",
+      []
+    ],
+    [
+      "Please quote for a dashboard with weekly reports. Do not start development yet. Our board is still deciding.",
+      []
+    ]
+  ],
+  "final": [
+    [
+      "Client: We're opening two coworking spaces. Please build a tenant portal with email login and desk reservations. Add monthly reports.\nMe: Shall I add a payment link?\nClient: No payments for the pilot.",
+      [
+        "tenant portal",
+        "email login",
+        "desk reservations",
+        "monthly reports"
+      ]
+    ],
+    [
+      "Please create a conference website. We need a speaker directory, an event calendar and a registration form. We will supply all speaker bios and photographs.",
+      [
+        "conference website",
+        "speaker directory",
+        "event calendar",
+        "registration form"
+      ]
+    ],
+    [
+      "Our old website is staying up. Implement warranty registration. Add a receipt upload and a status filter. No user accounts yet.",
+      [
+        "warranty registration",
+        "receipt upload",
+        "status filter"
+      ]
+    ],
+    [
+      "Create a customer dashboard with an audit log and Excel exports. Include account reconciliation. Existing accounting software stays as is.",
+      [
+        "customer dashboard",
+        "audit log",
+        "Excel exports",
+        "account reconciliation"
+      ]
+    ],
+    [
+      "Build an online store for art supplies. Include product search, guest checkout and discount codes. Maybe add reviews after launch.",
+      [
+        "online store",
+        "product search",
+        "guest checkout",
+        "discount codes"
+      ]
+    ],
+    [
+      "I need a landing page with a contact form and a pricing table. Include a newsletter signup. We'll handle hosting and DNS. Please launch on 14 May 2027.",
+      [
+        "landing page",
+        "contact form",
+        "pricing table",
+        "newsletter signup"
+      ]
+    ],
+    [
+      "We need a dealer portal. Support warranty claims. Allow dealers to download invoices. Add an order history page. No analytics for now.",
+      [
+        "dealer portal",
+        "warranty claims",
+        "download invoices",
+        "order history page"
+      ]
+    ],
+    [
+      "Make a mobile app with fingerprint login and push notifications. Enable trip sharing. We'd like a cost estimate first.",
+      [
+        "mobile app",
+        "fingerprint login",
+        "push notifications",
+        "trip sharing"
+      ]
+    ],
+    [
+      "Our instructors already use Zoom. Create a learning portal with recorded classes and attendance tracking. Provide completion certificates. No live chat.",
+      [
+        "learning portal",
+        "recorded classes",
+        "attendance tracking",
+        "completion certificates"
+      ]
+    ],
+    [
+      "Design three logo concepts and a business card. Supply editable files. Our printer will handle the brochures.",
+      [
+        "three logo concepts",
+        "business card",
+        "editable files"
+      ]
+    ],
+    [
+      "Add a donation button and a volunteer signup form to the existing homepage. Include recurring donations. Keep the current theme.",
+      [
+        "donation button",
+        "volunteer signup form",
+        "recurring donations"
+      ]
+    ],
+    [
+      "Build a staff dashboard with a leave calendar. Employees should be able to submit claims and download documents. No payroll changes.",
+      [
+        "staff dashboard",
+        "leave calendar",
+        "submit claims",
+        "download documents"
+      ]
+    ],
+    [
+      "The last contractor made a site for us. Create a separate booking app with room reservations. Include cancellation emails. We can share brand assets.",
+      [
+        "booking app",
+        "room reservations",
+        "cancellation emails"
+      ]
+    ],
+    [
+      "Please create a gym website with class bookings and a contact page. Show a location map. Exclude all online payments.",
+      [
+        "gym website",
+        "class bookings",
+        "contact page",
+        "location map"
+      ]
+    ],
+    [
+      "Our warehouse wants a web app with barcode scanning, inventory tracking and low stock alerts. Add batch printing. We do not need a mobile app.",
+      [
+        "web app",
+        "barcode scanning",
+        "inventory tracking",
+        "low stock alerts",
+        "batch printing"
+      ]
+    ],
+    [
+      "We use an external help desk. Add secure messaging and email notifications to our current portal. Enable ticket escalation. Our support team will write all answers.",
+      [
+        "secure messaging",
+        "email notifications",
+        "ticket escalation"
+      ]
+    ],
+    [
+      "Client: No website redesign. Our own team will add a pricing table.\nMe: I could build a dashboard too.\nClient: Not in this release.",
+      []
+    ],
+    [
+      "The current learning portal already has recorded classes and quizzes. We might add certificates later if the board agrees.",
+      []
+    ],
+    [
+      "Our agency will design the logo and supply the artwork. Please do not create a separate visual identity guide.",
+      []
+    ],
+    [
+      "Could you estimate the cost of an employee portal with passwordless login? No development has been authorised.",
+      []
+    ]
+  ]
+}

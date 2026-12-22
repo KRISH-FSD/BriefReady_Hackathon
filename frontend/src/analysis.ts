@@ -50,6 +50,7 @@ export const categories = [
 ];
 export function analyse(text: string) {
   const items: Item[] = [];
+  const retail: string[] = [];
   let owner: Speaker = "client";
   const occurrences = new Map<string, number>();
   function add(
@@ -328,6 +329,28 @@ export function analyse(text: string) {
       );
       continue;
     }
+    // Match aliases without rewriting the source or changing any evidence offsets.
+    if (
+      /\b(?:e[- ]?comm?er[cs]e|ecommers|online store|online shop|product catalog(?:ue)?|products?)\b/i.test(
+        s,
+      )
+    )
+      retail.push(s);
+    const images = s.match(
+      /\b(?:images|photos|pictures) of (?:the |our )?products\b|\bproduct (?:photos|pictures|images)\b/i,
+    );
+    if (images)
+      add("Inputs", "Product images", images[0], offset + images.index!);
+    const inventory = s.match(
+      /\b(?:up\s*to |around |about )?\d[\d,]* (?:products|items|SKUs)\b/i,
+    );
+    if (inventory)
+      add(
+        "Details",
+        "Product quantity",
+        inventory[0],
+        offset + inventory.index!,
+      );
     if (/^pages?:/i.test(s)) {
       for (const match of s.matchAll(/[^,:]+/g)) {
         const page = match[0].replace(/\betc\b.*$/i, "").trim();
@@ -350,15 +373,18 @@ export function analyse(text: string) {
       continue;
     }
     if (
-      /\b(?:no more than|at least|up to|roughly|around|about)?\s*(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten) pages?\b/i.test(
+      /\b(?:no more than|at least|up\s*to|roughly|around|about)?\s*(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten) pages?\b/i.test(
         s,
       )
     ) {
+      const limit = s.match(
+        /\b(?:up\s*to|no more than|at most)\s+\d+ pages?\b/i,
+      );
       add(
         "Details",
         "Page count",
-        s,
-        offset,
+        limit?.[0] ?? s,
+        offset + (limit?.index ?? 0),
         /\b(?:around|roughly|about)\b/i.test(s)
           ? "How many pages are required?"
           : "",
@@ -404,8 +430,70 @@ export function analyse(text: string) {
   const site = items.find(
     (i) => i.task && /\b(?:website|site)\b/i.test(i.quote),
   );
+  const productSite =
+    retail.length > 0 &&
+    items.some(
+      (i) =>
+        i.task &&
+        i.status === "Confirmed" &&
+        /\b(?:website|site|store|shop)\b/i.test(i.quote),
+    );
+  if (productSite) {
+    if (!items.some((i) => i.label === "Product quantity"))
+      add(
+        "Details",
+        "Product count",
+        "",
+        -1,
+        "How many products should be listed at launch?",
+      );
+    if (
+      !items.some(
+        (i) =>
+          i.task && /checkout|orders?|enquiry form|inquiry form/i.test(i.quote),
+      ) &&
+      !retail.some((s) =>
+        /\b(?:browse only|catalog(?:ue)? only|display only|view only)\b/i.test(
+          s,
+        ),
+      ) &&
+      !items.some(
+        (i) => i.polarity === "exclude" && /\borders?\b/i.test(i.quote),
+      )
+    )
+      add(
+        "Details",
+        "Product journey",
+        "",
+        -1,
+        "Should visitors only browse products, or should they also be able to enquire or place an order?",
+      );
+    if (
+      !items.some(
+        (i) =>
+          i.label === "Content provider" &&
+          /product|images|photos|pictures|content/i.test(i.quote),
+      )
+    )
+      add(
+        "Responsibility",
+        "Product assets",
+        "",
+        -1,
+        "Who will supply the product images, descriptions and prices, where applicable?",
+      );
+    if (!retail.some((s) => /manage|updates?|maintain/i.test(s)))
+      add(
+        "Details",
+        "Catalogue updates",
+        "",
+        -1,
+        "Who should update the product listings after launch?",
+      );
+  }
   if (
     site &&
+    !productSite &&
     !items.some((i) => i.label === "Feature") &&
     !/[- ]page\b/i.test(site.quote)
   )

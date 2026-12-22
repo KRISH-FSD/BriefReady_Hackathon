@@ -27,3 +27,9 @@ Use Match a client reply in Questions for one topic per line. Review each propos
 The source and readiness column sticks 14px below the viewport edge above 760px. Long content scrolls within the column. Narrow screens use Source and Back to findings with normal page scrolling.
 
 Compare wording on the Questions tab works without a service. The optional Gemini action previews up to five generated, unresolved, unedited prompts and the original message. Reviewers select individual changes and undo them together. Any changed row invalidates pending recommendations. Local model controls are hidden.
+
+Preview Gemini review requires AI mode and server availability. Send once to Google authorises one review. Applying a new topic adds a Missing detail and never a checklist task.
+
+The local parser checkbox controls initial and repeat analysis. Review shows progress and fallback. On mobile open Source to inspect suggestions. Edits cancel pending checks and manual confirmation is undoable.
+
+AI mode defaults off. Enabling it does not send data. Analyse opens a preview with Continue locally and Send once to Google. Only checked suggestions enter the review. Reset clears AI mode. Source and Questions cloud actions also require AI mode.

@@ -79,3 +79,9 @@ Codex implemented the spaCy and Gemini question selection endpoint. Tests use mo
 Codex added browser comparison, explicit Gemini preview and reviewer selection. The new browser test intercepts cloud requests and uses synthetic responses.
 
 Codex authored the question scenario labels and corrected two failures in the browser generation. These tests do not measure human preference or live Gemini performance.
+
+22 December 2026 - Codex implemented catalogue clarification rules, dynamic Gemini question drafting, validation and review controls. Checked the model listing in Google documentation. Used simulated Gemini responses for tests. No live model evaluation.
+
+22 December 2026 - Codex integrated and tested same-device spaCy suggestions in initial review. Tested the English parser in Chrome with Gemini disabled and no local LLM.
+
+22 December 2026 - Codex implemented compound task extraction, candidate filtering, opt-in AI mode and synthetic task comparisons. Tested real loopback spaCy and mocked Google responses. No live Gemini request or evaluation.

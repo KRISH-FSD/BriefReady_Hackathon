@@ -484,3 +484,24 @@ hr {
     padding: 12px 22px;
   }
 }
+
+.editor label.parserOption {
+  margin: 12px 10px 0;
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: normal;
+}
+
+.modeBar {display:flex;align-items:center;gap:12px; padding:0 10px 13px;text-align:left}
+.modeBar button {border:1px solid var(--border);flex:none;font-size:14px;gap:7px;padding:7px 10px;opacity:1}
+.modeBar button:disabled {color:var(--muted)}
+.modeBar button span {border-radius:20px;padding:3px 7px;background:var(--wash);font-size:12px}
+.modeBar button[aria-pressed=true] {background:#7029ee;color:white}
+.modeBar button[aria-pressed=true] span {background:white;color:#5721c1}
+.editor .modeBar small {font-size:13px;line-height:1.45}
+.aiReview {background:var(--paper);border:1px solid var(--border);border-radius:14px;margin:12px 0;padding:10px 16px;overflow-wrap:anywhere}
+.aiReview .line {flex-wrap:wrap}
+.aiReview label {align-items:baseline;margin:12px 0;cursor:pointer}
+.aiReview input {flex:none}
+@media(max-width:560px){.modeBar {align-items:flex-start;flex-direction:column;gap:6px;padding:0 5px 10px}.aiReview .line {gap:6px}.aiReview button{font-size:14px}}

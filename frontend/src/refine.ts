@@ -1,3 +1,4 @@
+import { verifiedDrafts } from "./drafts.ts";
 import type { Item } from "./analysis.ts";
 import { questionOptions } from "./questions.ts";
 export type Target = { id: number; topic: string; options: string[] };
@@ -7,7 +8,12 @@ const reasons = {
   timing: "Clarifies timing",
   criteria: "Defines approval criteria",
 };
-export type Proposal = { target: Target; wording: string; reason: string };
+export type Proposal = {
+  evidence?: string;
+  target: Target;
+  wording: string;
+  reason: string;
+};
 
 export function targetsFor(rows: Item[]) {
   const targets: Target[] = [];
@@ -38,6 +44,7 @@ export async function refine(
   source: string,
   targets: Target[],
   signal: AbortSignal,
+  rows: Item[],
 ): Promise<Proposal[]> {
   const runId = crypto.randomUUID();
   const response = await fetch("/api/analyse?engine=questions", {
@@ -52,19 +59,18 @@ export async function refine(
       version: 1,
       runId,
       sourceId: "request",
+      dynamic: true,
       text: source,
       targets,
     }),
   });
   if (!response.ok) throw Error();
   const data = await response.json();
-  if (
-    data.version !== 1 ||
-    data.runId !== runId ||
-    data.ok !== true ||
-    !Array.isArray(data.picks) ||
-    data.picks.length > targets.length
-  )
+  if (data.version !== 1 || data.runId !== runId || data.ok !== true)
+    throw Error();
+  if ("drafts" in data)
+    return verifiedDrafts(source, targets, data.drafts, rows);
+  if (!Array.isArray(data.picks) || data.picks.length > targets.length)
     throw Error();
   const ids = new Set<number>();
   return data.picks.map(

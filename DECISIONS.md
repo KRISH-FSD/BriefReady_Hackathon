@@ -20,3 +20,9 @@ D07 — constrain provider output to exact quote candidates. Derive IDs and elig
 D08 — Keep additional project questions optional and link ambiguous references to evidence instead of accepting inferred scope. Require clarification of mixed Tamil and English clauses until semantic coverage is measured.
 
 D09 — Score the unchanged browser checklist and require both precision and recall. The original seven cases became regression data at diagnosis. Freeze the rules before writing a new evaluation set. Keep the core independent of paid inference.
+
+22 December 2026 - Keep immediate browser suggestions and make dynamic Gemini drafting an explicit action in Questions. A reviewer can accept one additional unresolved topic per review. This limits cloud disclosure and keeps inferred work out of scope.
+
+22 December 2026 - Enable local grammar checks on the configured loopback companion with a visible opt-out. Return browser results immediately and cancel the supplemental check after five seconds or a review change.
+
+22 December 2026 - Gate every Gemini control on session AI mode and each outbound request on separate explicit approval. Combine tasks, ambiguities and question drafts in a single provider call for initial review. Keep local extraction usable on provider failure.

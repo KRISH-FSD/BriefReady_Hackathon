@@ -74,3 +74,20 @@ All nine sets matched in the typed-transfer release. The full check also passed 
 Run node bench/questions.mjs for 20 synthetic contextual checks. Each checks one topic, both wording options, required and excluded terms, and where labelled an already answered decision. Counts reflect template assertions only. The initial 18 passes exposed missing design-format clarification after unrelated context and one two-sentence date prompt. Cloud selection uses mocks.
 
 After the two fixes, all 20 question checks, 39 frontend tests, five Chrome tests, seven backend tests and 450 checklist requests passed alongside lint and build. Five additional mobile flows on the running service checked project wording, apply and undo with zero POST requests.
+
+22 December 2026 - Verify the catalogue typo case preserves the page cap and excludes payments without a website conflict. Check Gemini preview, explicit send, draft selection, new Missing detail and undo using mocked responses. Passed 44 frontend tests, six Chrome tests, eight backend tests, 20 contextual checks and 450 checklist cases. Six mobile journeys with Gemini disabled produced no POST requests.
+
+22 December 2026 - Seven Chrome tests passed including initial patterns routing, opt-out, failure, evidence filtering, confirmation and undo. Live English spaCy checked clinic, school, warehouse, catalogue and membership examples on desktop and mobile with Gemini disabled. Only synthetic data should be used for regression fixtures.
+
+## Local hybrid task comparison and AI mode · 22 December 2026
+
+Run `node bench/hybrid.mjs final --errors` against the local English spaCy companion. Run one split per minute. The service throttled consecutive runs during testing. Only complete runs after cooldown are reported. Match exact task phrases ignoring case, once per expected item. The second score counts every eligible suggestion before human review. A missed qualifier can count as both a miss and an extra.
+
+The previous 30 and development 20 examples informed extraction changes. The split called heldOut was initially unseen (51 correct, 7 extra, 6 missed with suggestions), then used to improve modifiers and metadata filtering. Its retest reached 57/57. These three splits are development evidence.
+
+The separate final 20 synthetic requests were labelled before running either version and left unchanged. Compared the prior task and provider modules at 0a95135 and current modules with identical local parser responses and other working-tree code. Counts are correct, extra, missed.
+- Checklist before 29, 17, 31. After 49, 3, 11.
+- Including suggestions before 37, 18, 23. After 57, 3, 3. Precision and recall both 95%. Exact requests 17/20. Remaining errors involve warranty registration, order history page and editable files.
+- Labels are self-authored, English and small-sample. These figures do not measure Gemini, question quality or production accuracy.
+
+Passed 450 existing checklist examples, 41 intelligence cases, 20 contextual checks, 44 frontend tests, 9 backend tests, 8 Chrome tests, lint and build. Manual scripted Chrome checks at 360 and 1280 CSS pixels verified the disabled AI button and the page limit for the catalogue request with only local patterns POSTs. Provider mocks verify consent, one combined request, rejection of unsupported suggestions and undo. No live Gemini call.

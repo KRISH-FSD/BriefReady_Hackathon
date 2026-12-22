@@ -1,13 +1,20 @@
 import { useState, useRef, useEffect } from "react";
+import { eligibleQuote } from "./context";
 import { suggest, type Engine } from "./provider";
 import type { Item } from "./analysis";
 export function LocalReview({
+  cloud,
   source,
   rows,
   accept,
+  autoNlp,
+  report,
 }: {
+  cloud: boolean;
   source: string;
   rows: Item[];
+  autoNlp: boolean;
+  report: (message: string) => void;
   accept: (item: Item) => void;
 }) {
   const [quotes, setQuotes] = useState<
@@ -16,25 +23,69 @@ export function LocalReview({
   const [message, status] = useState("");
   const [busy, setBusy] = useState(false);
   const controller = useRef<AbortController | null>(null);
-  const [cloud, enable] = useState(false);
+
   const consent = useRef<HTMLDialogElement>(null);
+
+  const [initial] = useState({ source, rows, autoNlp });
+  const panel = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
-    if (!["127.0.0.1", "localhost"].includes(location.hostname)) return;
-    fetch("/api/capabilities")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((v) => enable(v?.gemini === true))
-      .catch(() => enable(false));
-  }, []);
+    if (!initial.autoNlp) return;
+    const client = new AbortController();
+    controller.current = client;
+    const timer = setTimeout(() => client.abort(), 5000);
+    setBusy(true);
+    report("Browser rules complete. Checking for missed tasks with spaCy…");
+    suggest("patterns", initial.source, client.signal, initial.rows)
+      .then(({ accepted, warning }) => {
+        if (controller.current !== client) return;
+        if (client.signal.aborted || warning) throw Error();
+        setQuotes(accepted);
+        report(
+          accepted.length
+            ? "Rules + spaCy · Review suggested tasks under Client request."
+            : "Rules + spaCy · No extra tasks found.",
+        );
+        if (accepted.length && panel.current) panel.current.open = true;
+      })
+      .catch(() => {
+        if (controller.current === client)
+          report(
+            "Browser rules complete. Local spaCy check unavailable or cancelled.",
+          );
+      })
+      .finally(() => {
+        clearTimeout(timer);
+        if (controller.current === client) {
+          controller.current = null;
+          setBusy(false);
+        }
+      });
+    return () => {
+      clearTimeout(timer);
+      client.abort();
+    };
+  }, [initial, report]);
   useEffect(() => {
-    setQuotes([]);
+    if (source !== initial.source) {
+      setQuotes([]);
+      report("");
+    } else
+      setQuotes((q) => q.filter((c) => eligibleQuote(source, c.quote, rows)));
     status("");
-    return () => controller.current?.abort();
-  }, [rows]);
+    return () => {
+      controller.current?.abort();
+      controller.current = null;
+      setBusy(false);
+      report("");
+    };
+  }, [source, rows, initial, report]);
   if (!["127.0.0.1", "localhost"].includes(location.hostname)) return null;
   async function run(engine: Engine) {
+    if (engine === "gemini" && !cloud) return;
     const client = new AbortController();
     controller.current = client;
 
+    report("");
     setBusy(true);
     status(
       engine === "gemini"
@@ -67,15 +118,18 @@ export function LocalReview({
       );
     } finally {
       clearTimeout(timer);
-      if (controller.current === client) setBusy(false);
+      if (controller.current === client) {
+        controller.current = null;
+        setBusy(false);
+      }
     }
   }
   return (
-    <details style={{ marginTop: 18 }}>
+    <details ref={panel} style={{ marginTop: 18 }}>
       <summary>Check for missed tasks</summary>
       <p>
-        Send the original request above to the local BriefReady service. Check
-        phrases with spaCy.
+        Check phrases runs spaCy on this device. Verify each suggestion against
+        the request before confirming it.
       </p>
       <div className="line">
         <button
@@ -153,7 +207,10 @@ export function LocalReview({
               Confirm as task
             </button>
             <button
-              onClick={() => setQuotes(quotes.filter((v) => v.quote !== q))}
+              onClick={() => {
+                if (quotes.length === 1) report("");
+                setQuotes(quotes.filter((v) => v.quote !== q));
+              }}
             >
               Dismiss
             </button>

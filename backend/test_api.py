@@ -103,3 +103,55 @@ def test_review_questions(monkeypatch):
     assert ask().status_code == 504
     monkeypatch.delenv("GEMINI_API_KEY")
     assert ask().status_code == 503
+
+def test_dynamic_questions(monkeypatch):
+    monkeypatch.setattr(app, "recent", app.deque())
+    monkeypatch.setenv("GEMINI_ENABLED", "true")
+    monkeypatch.setenv("GEMINI_API_KEY", "fake")
+    endpoint = url + "?engine=questions"
+    headers = {"X-BriefReady-Consent": "test"}
+    target = dict(id=5, topic="Pages", options=["Which pages?", "Which page names?"])
+    data = {**body, "text":"Build a website for our bike club. Up to 8 pages.", "dynamic":True, "targets":[target]}
+    assert client.post(endpoint, json=data).status_code == 403
+    good = dict(id=5,topic="Pages",question="Which pages should fit within your 8-page limit?",evidence="Up to 8 pages")
+    extra = dict(id=-1,topic="Audience",question="Who is the main audience for your club website?",evidence="website")
+    async def dynamic(prompt, schema, instruction):
+        assert schema is app.QuestionDrafts
+        assert "Draft original" in instruction
+        return schema.model_validate({"drafts":[good,extra,dict(good,id=50),dict(good,evidence="Stripe"),dict(good,question="Can you provide 50 pages?")]})
+    monkeypatch.setattr(app, "generate", dynamic)
+    result=client.post(endpoint,headers=headers,json=data)
+    assert result.status_code == 200
+    assert result.json()["drafts"]==[good,extra]
+    async def invalid(prompt, schema, instruction):
+        return schema.model_validate({"drafts":[dict(good,question="Do you need 30 pages?"),dict(extra,evidence="missing")]})
+    monkeypatch.setattr(app,"generate",invalid)
+    assert client.post(endpoint,headers=headers,json=data).json()["drafts"]==[]
+
+
+def test_combined_review_is_one_opt_in_request(monkeypatch):
+    monkeypatch.setattr(app, "recent", app.deque())
+    monkeypatch.setenv("GEMINI_ENABLED", "true")
+    monkeypatch.setenv("GEMINI_API_KEY", "test-only")
+    endpoint = url + "?engine=review"
+    data = {**body, "text": "Build a website. Implement seat allocation. Make it classy. No payments.", "targets":[]}
+    headers = {"X-BriefReady-Consent": "test"}
+    calls = []
+    draft = dict(id=-1, topic="Audience", question="Who will visit the website?", evidence="website")
+
+    async def mock(prompt, schema, instruction):
+        assert schema is app.ReviewResult
+        assert json.loads(prompt)["text"] == data["text"]
+        calls.append(1)
+        return schema(drafts=[draft], tasks=["payments", "seat allocation", "Stripe"],
+                      ambiguities=["classy", "not in source"])
+    monkeypatch.setattr(app,"generate",mock)
+    assert client.post(endpoint,json=data).status_code == 403
+    assert client.post(endpoint,headers={"X-BriefReady-Consent":"old"},json=data).status_code==403
+    result=client.post(endpoint,headers=headers,json=data).json()
+    assert result["tasks"]==["seat allocation"]
+    assert result["ambiguities"]==["classy"]
+    assert result["drafts"]==[draft]
+    monkeypatch.delenv("GEMINI_API_KEY")
+    assert client.post(endpoint,headers=headers,json=data).status_code==503
+    assert len(calls)==1

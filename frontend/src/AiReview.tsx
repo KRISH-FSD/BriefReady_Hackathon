@@ -1,0 +1,159 @@
+import { useRef, useEffect, useState } from "react";
+import type { Item } from "./analysis";
+import { targetsFor } from "./refine";
+import { requestReview, applyReview, type Choice } from "./cloudReview";
+
+export function AiReview({
+  source,
+  rows,
+  preview,
+  close,
+  save,
+}: {
+  source: string;
+  rows: Item[];
+  preview: boolean;
+  close: () => void;
+  save: (next: Item[]) => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const active = useRef<AbortController | null>(null);
+  const [choices, set] = useState<Choice[]>([]);
+  const [selected, select] = useState<number[]>([]);
+  const [message, say] = useState("");
+  const [busy, wait] = useState(false);
+  const targets = targetsFor(rows);
+  useEffect(() => {
+    if (preview) dialog.current?.showModal();
+  }, [preview]);
+  useEffect(() => () => active.current?.abort(), []);
+  async function run() {
+    dialog.current?.close();
+    const client = new AbortController();
+    active.current = client;
+    const timer = setTimeout(() => client.abort(), 13000);
+    wait(true);
+    say("Checking the request with Gemini…");
+    set([]);
+    select([]);
+    try {
+      const results = await requestReview(source, targets, rows, client.signal);
+      if (client.signal.aborted) throw Error();
+      set(results);
+      say(
+        results.length
+          ? "Check each suggestion against the original request. Only confirm work explicitly requested by the client."
+          : "No additional suggestions passed the evidence checks.",
+      );
+    } catch {
+      say(
+        "Gemini review cancelled or unavailable. Your local results are unchanged.",
+      );
+    } finally {
+      clearTimeout(timer);
+      wait(false);
+    }
+  }
+  return (
+    <section className="aiReview">
+      <div className="line">
+        <strong>AI mode · Gemini</strong>
+        {busy ? (
+          <button onClick={() => active.current?.abort()}>
+            Cancel AI review
+          </button>
+        ) : (
+          <button onClick={() => dialog.current?.showModal()}>
+            Preview AI review
+          </button>
+        )}
+      </div>
+      <dialog
+        className="answerDialog"
+        aria-label="AI review preview"
+        ref={dialog}
+        onClose={close}
+      >
+        <h3>Review with Google Gemini?</h3>
+        <p>
+          Gemini can suggest missed tasks, flag ambiguous wording and draft
+          questions. Google receives the request and question options below,
+          plus grammatical tags and token positions. Use anonymised data. Unpaid
+          services may use submissions for training and human review.
+        </p>
+        <textarea
+          aria-label="AI review data"
+          readOnly
+          rows={7}
+          value={JSON.stringify({ text: source, targets }, null, 2)}
+        />
+        <div className="line">
+          <button onClick={() => dialog.current?.close()}>
+            Continue locally
+          </button>
+          <button className="primary" onClick={run}>
+            Send once to Google
+          </button>
+        </div>
+      </dialog>
+      <small role="status">{message}</small>
+      {choices.map((choice, i) => (
+        <label key={i}>
+          <input
+            type="checkbox"
+            checked={selected.includes(i)}
+            onChange={(e) =>
+              select(
+                e.target.checked
+                  ? [...selected, i]
+                  : selected.filter((n) => n !== i),
+              )
+            }
+          />
+          <span>
+            {choice.kind === "question" ? (
+              <>
+                Question · {choice.proposal.target.topic} ·{" "}
+                {choice.proposal.wording}
+                <br />
+                <small>Source · “{choice.proposal.evidence}”</small>
+              </>
+            ) : (
+              <>
+                {choice.kind === "task" ? "Confirm as task" : "Flag as unclear"}{" "}
+                · “{choice.quote}”
+              </>
+            )}
+          </span>
+        </label>
+      ))}
+      {!!choices.length && (
+        <div className="line">
+          <button
+            className="primary"
+            disabled={!selected.length}
+            onClick={() =>
+              save(
+                applyReview(
+                  source,
+                  rows,
+                  choices.filter((_, i) => selected.includes(i)),
+                ),
+              )
+            }
+          >
+            Apply selected suggestions
+          </button>
+          <button
+            onClick={() => {
+              set([]);
+              say("");
+            }}
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}

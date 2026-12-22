@@ -251,7 +251,8 @@ const numbers = [
   "ten",
 ];
 function pageCount(value: string) {
-  if (/\b(up to|at least|no more|about|roughly|around)\b/i.test(value)) return;
+  if (/\b(up\s*to|at least|no more|about|roughly|around)\b/i.test(value))
+    return;
   const count = value.match(
     /\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten)[ -]pages?\b/i,
   )?.[1];
@@ -399,7 +400,13 @@ export function consolidate(items: Item[]) {
       ? 0
       : row.optional
         ? 5
-        : row.category === "Scope" || row.label === "Pages"
+        : row.category === "Scope" ||
+            [
+              "Pages",
+              "Product count",
+              "Product journey",
+              "Product assets",
+            ].includes(row.label)
           ? 1
           : row.category === "Deadline"
             ? 2
