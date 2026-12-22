@@ -1,3 +1,4 @@
+import {qualityIssues} from "./quality.ts";
 import { personalise } from "./questions.ts";
 import { taskMentions } from "./tasks.ts";
 import {
@@ -405,6 +406,7 @@ export function analyse(text: string) {
         explicit,
       );
     }
+    for(const issue of qualityIssues(s)) add('Details',issue.label,issue.quote,offset+issue.index,issue.question);
     for (const vague of s.matchAll(vagueTerms)) {
       add(
         "Details",

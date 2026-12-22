@@ -1,0 +1,20 @@
+{
+  "quantity": [
+    "many",
+    "multiple",
+    "several",
+    "various"
+  ],
+  "frequency": [
+    "often",
+    "sometimes",
+    "typically",
+    "usually"
+  ],
+  "quality": [
+    "efficient",
+    "good",
+    "strong",
+    "useful"
+  ]
+}

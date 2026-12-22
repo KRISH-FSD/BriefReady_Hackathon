@@ -46,3 +46,5 @@ For product catalogues, retain the original wording for page caps, product image
 Initial spaCy suggestions supplement browser findings. Validate unique evidence and client attribution and reject overlap with existing work or exclusions. No automatic promotion to confirmed scope.
 
 Maintain compound task evidence and preserve role capabilities, quantities and modifiers. Reject estimate-only requests, timing fragments, nested duplicates and hyphen fragments from supplemental candidates. Combined Gemini review preserves exact task and ambiguity evidence. Questions are suggestions and acceptance requires review.
+
+Phase 2 uses an offline ARTA dictionary intersection with a reviewed vocabulary. Regenerate with python bench/dictionary.py. Never promote a smell to work. Source https://zenodo.org/records/4266727. Redistribution terms for the workbook remain unverified.
