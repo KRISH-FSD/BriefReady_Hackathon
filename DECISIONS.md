@@ -28,3 +28,7 @@ D09 — Score the unchanged browser checklist and require both precision and rec
 22 December 2026 - Gate every Gemini control on session AI mode and each outbound request on separate explicit approval. Combine tasks, ambiguities and question drafts in a single provider call for initial review. Keep local extraction usable on provider failure.
 
 Use curated ARTA language for clarification only. Keep PURE as an external diagnostic and UD as a parser reference. Do not train on unlabeled task examples or infer absence of ambiguity from missing annotations. All local candidates remain subject to evidence checks and user confirmation.
+
+## 22 December 2026 — Role and requirement extraction
+
+Keep first-pass analysis deterministic and standalone. Use explicit subjects, actions, list headings, modality and linked evidence when refining scope and questions. Preserve choice points for review. Score the automatic checklist separately from optional candidates. Public briefs serve as manual evaluation data only. Do not use posting IDs, memorised prompts or site-specific results in application logic.

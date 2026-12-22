@@ -1,3 +1,6 @@
+import { readRequirement, alternativeQuestion } from "./meaning.ts";
+import { bulletScope } from "./scopeLists.ts";
+import { connectRequirements } from "./requirementLinks.ts";
 import { qualityIssues } from "./quality.ts";
 import { personalise } from "./questions.ts";
 import { taskMentions } from "./tasks.ts";
@@ -147,6 +150,14 @@ export function analyse(text: string) {
         "What limits or acceptance criteria should apply to this work?",
       );
     }
+    if (
+      !question &&
+      (bulletScope(s, offset, text, add) ||
+        readRequirement(s, offset, items, add))
+    ) {
+      if (/\b(?:products?|product catalog(?:ue)?)\b/i.test(s)) retail.push(s);
+      continue;
+    }
     // A current destination does not cancel an explicit change to it.
     const context = s.replace(
       /\b(to|in|on|for|into)\s+(?:our |my |the )?(?:existing|current|old)\s+(?=\w)/gi,
@@ -207,6 +218,26 @@ export function analyse(text: string) {
         neutral,
       );
     if (negative) {
+      const exclusion = s.match(/\((no |without )[^()]+\)$/i);
+      if (
+        exclusion &&
+        !uncertain &&
+        /\b(?:must|should|are to|is to)\b/i.test(s) &&
+        !/\b(?:not|never|without|no|except|exclude)\b/i.test(
+          s.slice(0, exclusion.index),
+        )
+      ) {
+        add("Scope", "Exclusion", exclusion[0], offset + exclusion.index!);
+        add(
+          "Scope",
+          "Feature",
+          s.slice(0, exclusion.index).trimEnd(),
+          offset,
+          "",
+          true,
+        );
+        continue;
+      }
       const mixed =
         uncertain ||
         /\b(?:instead of|rather than|not decided|no idea|no preference|not yet sure)\b/i.test(
@@ -222,7 +253,7 @@ export function analyse(text: string) {
       continue;
     }
     const money =
-      /[$₹€£]\s*\d|\b(?:rs\.?|inr|usd|eur|gbp|budget|lakhs?|crores?)\b/i.test(
+      /[$₹€£]\s*\d|\b(?:rs\.?|inr|usd|eur|gbp|budget(?! [a-z-]+(?:ing|tion|ment|ics|ers?)\b)|lakhs?|crores?)\b/i.test(
         s,
       );
     const vagueMoney =
@@ -248,6 +279,21 @@ export function analyse(text: string) {
       /\b(?:no rush|before diwali|\d{1,2} (?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?: \d{4})?|asap|a\.s\.a\.p|soon|today|tonight|eod|immediately|shortly|(?:mon|tues|wednes|thurs|fri|satur|sun)day|quickly|urgent(?:ly)?|tomorrow|next (?:week|month|\w+day)|(?:by |before |within |in )?\d+ (?:days?|weeks?|months?)|\d{4}-\d\d-\d\d|\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?|(?:by )?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d{1,2}(?:st|nd|rd|th)?(?:,? \d{4})?)\b/gi,
     )) {
       const d = date[0];
+      if (
+        /^(?:quickly|immediately)$/i.test(d) &&
+        /\b(?:load|render|open|respond|sync|refresh|run|work|process)\s*$/i.test(
+          s.slice(0, date.index),
+        )
+      ) {
+        add(
+          "Acceptance",
+          "Performance target",
+          d,
+          offset + date.index,
+          "What response time should we test for?",
+        );
+        continue;
+      }
       const milestone = [
         ...s
           .slice(0, date.index)
@@ -284,6 +330,13 @@ export function analyse(text: string) {
       );
     }
 
+    if (!uncertain && /\bor\b/i.test(s)) {
+      const choice = alternativeQuestion(s);
+      if (choice) {
+        add("Details", "Alternative", s, offset, choice);
+        continue;
+      }
+    }
     if (
       uncertain ||
       (/\b(?:or|and\/or)\b/i.test(s) && !/\b(?:visa|mastercard)\b/i.test(s))
@@ -396,6 +449,16 @@ export function analyse(text: string) {
     if (/\bstatic (?:website|site)\b/i.test(s))
       add("Details", "Constraint", s, offset);
     for (const mention of taskMentions(s)) {
+      // A compatibility adjective alone does not commission the underlying service.
+      if (
+        /^-(?:ready|compatible|friendly|enabled|like)\b/i.test(
+          s.slice(mention.start + mention.quote.length),
+        )
+      ) {
+        if (!items.some((r) => r.start === offset && r.label === "Constraint"))
+          add("Details", "Compatibility requirement", s, offset);
+        continue;
+      }
       const explicit = mention.role === "requested";
       add(
         "Scope",
@@ -432,12 +495,16 @@ export function analyse(text: string) {
     )
       add("Acceptance", "Approval", s, offset);
   }
+  connectRequirements(items, add);
   checkConflicts(items);
   linkContext(text, items);
   if (!items.some((i) => i.task))
     add("Scope", "Deliverable", "", -1, "What should we deliver?", true);
   const site = items.find(
-    (i) => i.task && /\b(?:website|site)\b/i.test(i.quote),
+    (i) =>
+      i.task &&
+      i.label !== "User action" &&
+      /\b(?:website|site)\b/i.test(i.quote),
   );
   const productSite =
     retail.length > 0 &&
@@ -459,7 +526,10 @@ export function analyse(text: string) {
     if (
       !items.some(
         (i) =>
-          i.task && /checkout|orders?|enquiry form|inquiry form/i.test(i.quote),
+          i.task &&
+          /checkout|orders?|enquiry form|inquiry form|request quot|complete purchases|add items to/i.test(
+            i.quote,
+          ),
       ) &&
       !retail.some((s) =>
         /\b(?:browse only|catalog(?:ue)? only|display only|view only)\b/i.test(
@@ -513,7 +583,7 @@ export function analyse(text: string) {
       -1,
       "What should visitors be able to do on the site?",
     );
-  if (site && !/\b(home|about)\b/i.test(text))
+  if (site && !/\b(home|homepage|about)\b/i.test(text))
     add("Details", "Pages", "", -1, "Which pages should the site include?");
   if (
     !items.some(

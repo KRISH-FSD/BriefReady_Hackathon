@@ -14,6 +14,7 @@ const artifacts = [
   /\b(?:warehouse|progress|training|course|attendance|operations|compliance|staff|fleet|logistics|membership|billing|service|patient|employee) dashboards?\b/gi,
   /\b(?:course|training|conference|event|community|consulting|construction|healthcare|classifieds|listing|directory|university) (?:website|site)s?\b/gi,
   // Keep the object, its audience and any limiting modifier in the evidence.
+  /\b(?:B2B|B2C|D2C|WordPress|Shopify|WooCommerce|Magento|Drupal|Webflow|Wix) (?:website|site|store|portal|shop)s?\b/gi,
   /\b(?:training|volunteer|supplier|partner|employee|teacher|parent|alumni|donor|merchant|agent|dealer|resident|tenant|learning|recruitment|self-service) portals?\b/gi,
   /\b(?:driver|biometric|staff|employee|student|member|vendor|customer|patient|manager|teacher|passwordless|OTP|SSO|phone|fingerprint) login\b/gi,
   /\b(?:full|partial|automatic|instant|manual|proportional) refunds?\b/gi,
@@ -66,7 +67,7 @@ const quantity =
   /\b(?:[1-9]\d*|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+$/i;
 
 const requestVerb =
-  /\b(?:need(?:s)?|want(?:s)?|require(?:s)?|would like|['’]d like|looking for|rebuild|replace|please|add|include|build|create|make|design|redesign|launch|set up|implement|develop|deliver|allow|support|provide|enable|integrate|install|offer|show|display|start with|must|should|has to|have to|let|accept|turn on)\b/gi;
+  /\b(?:need(?:s)?|want(?:s)?|require(?:s)?|would like|['’]d like|looking for|rebuild|replace|please|add|include|build|create|make|design|redesign|launch|set up|implement|develop|deliver|prepare|allow|support|provide|enable|integrate|install|offer|show|display|start with|must|should|has to|have to|let|accept|turn on)\b/gi;
 const explicitList =
   /^(?:[-*#\d.)\s]+|(?:features?|requirements?|scope|deliverables?|must[- ]haves?)\s*:)/i;
 const contextOnly =
@@ -132,6 +133,13 @@ export function scopeRole(s: string, start: number, end: number) {
     /\b(?:need|want|build|create|design|require)\s+(?:a |an )?(?:(?:bar|line|pie|trend) )?(?:chart|graph)s? of (?:\w+ ){1,2}(?:on|in) a (?:new )?$/i.test(
       before,
     );
+  if (
+    /^(?:(?:please|kindly) )?(?:discuss|consider|evaluate|explore|estimate|quote|advise|compare|explain)\b/i.test(
+      s,
+    ) ||
+    /^(?:we|i) (?:supply|provide|handle|manage|prepare|own)\b/i.test(s)
+  )
+    return "context";
   if (contextOnly.test(s) || assignedElsewhere.test(s)) return "context";
   if (
     /^(?:(?:allow|enable) (?:\w+ ){1,4}to |(?:\w+ ){1,4}(?:must|should|need to) be able to )$/i.test(
@@ -161,6 +169,11 @@ export function scopeRole(s: string, start: number, end: number) {
   )
     return "context";
   if (/(?:https?:\/\/|www\.|@)\S*$/i.test(before) || /^\S*@/.test(after))
+    return "context";
+  if (
+    /^(?:calendar|business)$/i.test(s.slice(start, end)) &&
+    /^\s+(days?|weeks?|months?)\b/i.test(after)
+  )
     return "context";
   const cue = [...before.matchAll(requestVerb)].at(-1);
   const prefix = cue ? before.slice(cue.index + cue[0].length) : before;
@@ -227,6 +240,78 @@ export function taskMentions(s: string) {
     ) {
       h.start -= count[0].length;
       h.quote = count[0] + h.quote;
+    }
+  }
+  // Preserve a noun modifier between a creation verb and a named artifact.
+  // Only extend when the artifact closes the object, never across a clause.
+  for (const h of hits) {
+    if (
+      !/\b(?:pages?|forms?|booklets?|guides?|manuals?|brochures?|posters?|reports?|dashboards?|portals?|banners?|templates?)$/i.test(
+        h.quote,
+      )
+    )
+      continue;
+    const before = s.slice(0, h.start);
+    const prefix = before.match(
+      /\b(?:create|design|prepare|build|add|include|deliver|need|want|with) (?:a|an) ([a-z][\w-]+) $/i,
+    );
+    if (
+      !prefix ||
+      /^(?:new|clean|modern|basic|simple|fresh|small|large|fast|custom|responsive|secure|good|beautiful|premium|professional|quick|nice|single|separate|static|dynamic|interactive|mobile-friendly|user-friendly|branded|standard|working|updated|additional|existing|current|old|optional|redesigned|different|better|full|free)$/i.test(
+        prefix[1],
+      )
+    )
+      continue;
+    if (
+      !/^(?:$|,| (?:and|with|for|by|to|on|in|from)\b)/i.test(
+        s.slice(h.start + h.quote.length),
+      )
+    )
+      continue;
+    h.start -= prefix[1].length + 1;
+    h.quote = prefix[1] + " " + h.quote;
+  }
+  // A single known keyword inside a parallel noun phrase can change meaning.
+  // Defer fragments to the parser instead of confirming a partial task.
+  const listing = s.match(
+    /^(?:please |kindly )?(?:implement|enable|configure|support|include|add|integrate|introduce|develop) (.+)$/i,
+  );
+  if (listing && / and /i.test(listing[1])) {
+    const groups = listing[1].split(/,\s*(?:and )?| and /i);
+    if (
+      groups.every(
+        (g) =>
+          /^(?:[\w-]+ ){1,4}[\w-]+$/i.test(g) &&
+          !/\b(?:with|for|to|via|by|on|in|from|before|after|using|add|build|create|send|show|include|provide|enable|support)\b/i.test(
+            g,
+          ),
+      )
+    ) {
+      let offset = s.length - listing[1].length;
+      for (const g of groups) {
+        const start = s.indexOf(g, offset);
+        offset = start + g.length;
+        const words = g.split(" ");
+        if (
+          !/(?:ing|tion|sion|ment|ance|ence|ers|als|ings|ity|ism|ics|sis|ments|ions)$/i.test(
+            words.at(-1)!,
+          ) ||
+          /^(?:a|an|the|our|your|their|new|simple|modern|basic|secure|custom|fast|some|all|\d+) /i.test(
+            g,
+          )
+        )
+          continue;
+        for (let i = hits.length - 1; i >= 0; i--) {
+          const h = hits[i];
+          if (
+            h.start >= start &&
+            h.start + h.quote.length <= offset &&
+            !h.quote.includes(" ") &&
+            h.quote.length < g.length
+          )
+            hits.splice(i, 1);
+        }
+      }
     }
   }
   // Prefer the longest overlapping span, even when the feature starts

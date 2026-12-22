@@ -48,3 +48,11 @@ Initial spaCy suggestions supplement browser findings. Validate unique evidence 
 Maintain compound task evidence and preserve role capabilities, quantities and modifiers. Reject estimate-only requests, timing fragments, nested duplicates and hyphen fragments from supplemental candidates. Combined Gemini review preserves exact task and ambiguity evidence. Questions are suggestions and acceptance requires review.
 
 Phase 2 uses an offline ARTA dictionary intersection with a reviewed vocabulary. Regenerate with python bench/dictionary.py. Never promote a smell to work. Source https://zenodo.org/records/4266727. Redistribution terms for the workbook remain unverified.
+
+Preserve bounded noun modifiers on named artifacts. Defer ambiguous single keywords in parallel compounds to local suggestion review. This can reduce standalone coverage. Treat budget used as a feature modifier separately from project cost.
+
+## Interpreting multi-clause briefs
+
+The browser reads explicit capability predicates, feature lists and requirements before falling back to keyword mentions. Quotes use original UTF-16 offsets. Keep shared objects together and attach role evidence when available. Coalesce a contact channel with its explicit placement only when the earlier use is unique and no other speaker intervenes. Ambiguous alternatives require review. Existing assets, supplier commitments, bid instructions, field lists and performance expectations have different roles from requested tasks. Missing decisions can reference confirmed work without manufacturing a quote.
+
+These are English heuristics. They require no remote model or new dependency. Review densely formatted lists, changes to existing systems, milestones and short repeated nouns against their source. See TESTING.md for manual public-brief results and limitations.

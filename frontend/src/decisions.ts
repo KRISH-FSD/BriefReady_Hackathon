@@ -323,10 +323,22 @@ export function checkConflicts(rows: Item[]) {
       .toLowerCase()
       .replace(/^(online |card |user )/, "")
       .replace(/payments$/, "payment");
+    // A short exclusion may refer to the object of a longer action.
+    const object =
+      /^(?:display|show|upload|export|import|submit|publish|store|manage|send|create|add|view|download|browse) (?:the |a |an )?([\w-]+(?: [\w-]+){0,3})$/i.exec(
+        subject,
+      )?.[1];
     const access = /my orders|account|profiles?/i.test(row.quote);
     const conflict = exclude.find(
       (i) =>
         i.quote.toLowerCase().includes(subject) ||
+        (object &&
+          i.quote
+            .toLowerCase()
+            .replace(
+              /^(?:(?:we|i) (?:do not|don['\u2019]t) (?:want|need)|no|without|exclude|skip|avoid|remove) (?:any |the )?/i,
+              "",
+            ) === object) ||
         (access &&
           /(?<!social |google |apple |facebook |admin |staff )\blogin\b/i.test(
             i.quote,
@@ -402,6 +414,18 @@ export function consolidate(items: Item[]) {
         ? 5
         : row.category === "Scope" ||
             [
+              "Alternative",
+              "Performance target",
+              "Data source",
+              "Gallery size",
+              "Order changes",
+              "Form fields",
+              "Calendar service",
+              "Reminder timing",
+              "Tracking frequency",
+              "Permissions",
+              "Chat history",
+              "Visual references",
               "Pages",
               "Product count",
               "Product journey",

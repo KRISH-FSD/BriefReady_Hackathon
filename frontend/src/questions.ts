@@ -30,8 +30,17 @@ export function questionOptions(item: Item, rows: Item[]): string[] {
   );
   const anchor =
     tasks.find((i) => i.label === "Deliverable" || i.label === "Redesign") ??
-    tasks[0];
-  const name = anchor ? "“" + anchor.quote + "”" : "this project";
+    tasks.find(
+      (i) =>
+        i.label !== "User action" &&
+        !i.related?.some((id) =>
+          rows.some((r) => r.id === id && r.label === "Feature context"),
+        ),
+    );
+  const name =
+    anchor && anchor.quote.length <= 48
+      ? "“" + anchor.quote + "”"
+      : "this project";
   const work = tasks.map((t) => t.quote).join(" ");
   const visual = /logo|brochure|style guide|flyer|poster|brand identity/i.test(
     work,
@@ -62,6 +71,14 @@ export function questionOptions(item: Item, rows: Item[]): string[] {
       "Which parts of " + pair + " should apply to the final brief?",
     );
   }
+  if (
+    item.label === "Conditional work" &&
+    /where applicable|where required|as needed/i.test(quote)
+  )
+    return option(
+      "When would you need " + cited + "?",
+      "What would trigger this part of the work?",
+    );
   if (item.category === "Deadline") {
     const milestone = item.label.replace(/ date$/i, "").toLowerCase();
     if (quote)
@@ -102,6 +119,14 @@ export function questionOptions(item: Item, rows: Item[]): string[] {
     return option(
       "How many products should be listed at launch?",
       "How many products and categories should the first version display?",
+    );
+  if (
+    item.label === "Product assets" &&
+    rows.some((r) => r.polarity === "exclude" && /prices?/i.test(r.quote))
+  )
+    return option(
+      "Who will supply the product images and specifications?",
+      "Which product materials are ready and who will prepare the rest?",
     );
   if (item.label === "Product assets")
     return option(

@@ -1,0 +1,207 @@
+[
+  [
+    "Build a customer portal with password reset and invoice downloads. Enable subscription pausing and credit transfers. We will provide all logos. No live chat.",
+    [
+      "customer portal",
+      "password reset",
+      "invoice downloads",
+      "subscription pausing",
+      "credit transfers"
+    ]
+  ],
+  [
+    "Please prepare a launch booklet. We also need a landing page with an email signup form. Our volunteers will supply the photos.",
+    [
+      "launch booklet",
+      "landing page",
+      "email signup form"
+    ]
+  ],
+  [
+    "We need a web app with audit logs and a status filter. Configure device enrollment and policy enforcement. No automatic deletions.",
+    [
+      "web app",
+      "audit logs",
+      "status filter",
+      "device enrollment",
+      "policy enforcement"
+    ]
+  ],
+  [
+    "Client: Create a supplier portal with product search. Implement shipment tracking and vendor scoring.\nMe: How about a chatbot?\nClient: No chatbot.",
+    [
+      "supplier portal",
+      "product search",
+      "shipment tracking",
+      "vendor scoring"
+    ]
+  ],
+  [
+    "Design a brand guide and a logo. Supply editable files. We might ask for a poster later. Budget is $900.",
+    [
+      "brand guide",
+      "logo",
+      "editable files"
+    ]
+  ],
+  [
+    "Our old system has a calendar. Add a waiting list and SMS reminders. Support slot allocation and capacity limits. No new site.",
+    [
+      "waiting list",
+      "SMS reminders",
+      "slot allocation",
+      "capacity limits"
+    ]
+  ],
+  [
+    "Please build a mobile app with offline access, user login and progress tracking. Include voice recording and audio playback. Our teachers will provide all lessons.",
+    [
+      "mobile app",
+      "offline access",
+      "user login",
+      "progress tracking",
+      "voice recording",
+      "audio playback"
+    ]
+  ],
+  [
+    "Create an employee portal. Employees should be able to submit expenses and download payslips. Add a leave calendar and an approval workflow.",
+    [
+      "employee portal",
+      "submit expenses",
+      "download payslips",
+      "leave calendar",
+      "approval workflow"
+    ]
+  ],
+  [
+    "We need an analytics dashboard with a date filter and monthly reports. Configure revenue attribution and cohort analysis. We handle hosting.",
+    [
+      "analytics dashboard",
+      "date filter",
+      "monthly reports",
+      "revenue attribution",
+      "cohort analysis"
+    ]
+  ],
+  [
+    "Client: Build a restaurant website with a digital menu and a contact form.\nMe: We could integrate online payments.\nClient: No payments. Add a Google map.",
+    [
+      "restaurant website",
+      "digital menu",
+      "contact form",
+      "Google map"
+    ]
+  ],
+  [
+    "Create a donation form and a thank you page for our existing site. Include receipt generation and donor recognition. We will write the copy.",
+    [
+      "donation form",
+      "thank you page",
+      "receipt generation",
+      "donor recognition"
+    ]
+  ],
+  [
+    "We want an admin dashboard with CSV exports. Enable expense categorization and budget forecasting. Our accounting team will manage the records.",
+    [
+      "admin dashboard",
+      "CSV exports",
+      "expense categorization",
+      "budget forecasting"
+    ]
+  ],
+  [
+    "Build an online store with a shopping cart and category filters. Implement tax exemptions and price adjustments. Don't add a wishlist.",
+    [
+      "online store",
+      "shopping cart",
+      "category filters",
+      "tax exemptions",
+      "price adjustments"
+    ]
+  ],
+  [
+    "We need a training portal with completion certificates. Include attendance tracking and assignment uploads. Please prepare an onboarding handbook. Maybe add quizzes next year.",
+    [
+      "training portal",
+      "completion certificates",
+      "attendance tracking",
+      "assignment uploads",
+      "onboarding handbook"
+    ]
+  ],
+  [
+    "Add a booking form to our homepage. We need a booking calendar. Enable date selection and time zone conversion. No payment integration.",
+    [
+      "booking form",
+      "booking calendar",
+      "date selection",
+      "time zone conversion"
+    ]
+  ],
+  [
+    "We need a dashboard with role-based access. Add PDF exports and a search bar. Support asset allocation and utilization reporting. Our engineers will provide test data.",
+    [
+      "dashboard",
+      "role-based access",
+      "PDF exports",
+      "search bar",
+      "asset allocation",
+      "utilization reporting"
+    ]
+  ],
+  [
+    "Build a web app with social login and user profiles. Enable private messaging and notification preferences. Do not include payments.",
+    [
+      "web app",
+      "social login",
+      "user profiles",
+      "private messaging",
+      "notification preferences"
+    ]
+  ],
+  [
+    "Our existing portal handles orders. Add product reviews and a contact form. We need order tracking and email notifications. Don't replace checkout.",
+    [
+      "product reviews",
+      "contact form",
+      "order tracking",
+      "email notifications"
+    ]
+  ],
+  [
+    "Create a school website with a photo gallery. Include a registration form and an event calendar. Teachers will provide the content.",
+    [
+      "school website",
+      "photo gallery",
+      "registration form",
+      "event calendar"
+    ]
+  ],
+  [
+    "We need an inventory dashboard with low stock alerts. Implement warehouse transfers and stock adjustments. We might add automatic ordering in phase two.",
+    [
+      "inventory dashboard",
+      "low stock alerts",
+      "warehouse transfers",
+      "stock adjustments"
+    ]
+  ],
+  [
+    "Our coordinators will supply the schedules. We already have a staff portal. No additional work this month.",
+    []
+  ],
+  [
+    "Client: We may need new features after the audit.\nMe: I could add a dashboard with PDF exports.\nClient: No development for now.",
+    []
+  ],
+  [
+    "Please consider a referral link and discount codes for next year. No changes have been approved.",
+    []
+  ],
+  [
+    "We provide the records. Our contractors will handle migration. Do not implement automated imports.",
+    []
+  ]
+]

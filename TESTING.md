@@ -108,3 +108,33 @@ The fresh sample was labelled before execution, with new wording but concepts ov
 ARTA DS1/2 provided candidate language and DS3/4 were excluded from vocabulary generation. Case and whitespace deduplication retained 3976 rows. Compare the new narrow pattern detector alone against any annotation across four broad columns CDEF (DS4 JFHI). DS3+4 yielded 4 true positives, 2 false positives, 201 misses. This proxy tests coverage across different concepts and cannot establish end-to-end ambiguity F1. Do not treat unused words as safe. UD object label and head matches with gold tokens were 216/251 train, 194/227 dev, 205/227 test. PURE had 998 distinct texts among 1004 tagged entries. Browser rules returned tasks on 30 texts, no invalid evidence offsets. Zero exact matches on five manually selected capability spans from the first five distinct requirements. Small diagnostic only. Formal specifications need separate evaluation and adaptation.
 
 46 frontend tests, 10 backend tests, 8 Chrome journeys, lint and production build passed. The static benchmark contains 450 regression requests. No claim of model generalization.
+
+Run backend/.venv/Scripts/python.exe bench/compare.py --generalization to compare with 8495200. This mode replays previous, diagnostic, development, transfer, blind and final sets. Only final (unseen-check.json) remained untouched after first evaluation. The other three new sets informed refinements. Their first hybrid TP/FP/FN counts were 77/5/3, 85/2/4 and 85/3/2. The seven original misses became review candidates (54/2/7 to 61/0/0). On the last 24 synthetic briefs, checklist 67/5/22 to 69/2/20, checklist plus suggestions 74/10/15 to 88/2/1. Exact task spans. Calendar lost its modifier and a supplier schedule was misattributed. These similar English templates do not establish production generalization. No live Gemini or retraining. 12 backend tests, 46 frontend tests, 8 browser journeys, lint and build passed.
+
+## Public brief review, 22 December 2026
+
+Compared the local pre-change source snapshot (including earlier uncommitted edits) with the revised browser analysis on the same public client descriptions. Omitted bids, job metadata outside the descriptions and skills tags. No raw requests are stored here. Pages may change. Use the description as plain text, run Analyse, review the automatic checklist before accepting suggestions and inspect the first five distinct copied questions. The task reference was hand-labelled before inspecting predictions on each batch. One qualitative reviewer scored the results. These numbers do not measure Gemini or optional spaCy suggestions.
+
+Count each explicitly requested capability once. A checklist line can match at most one reference capability, even if it contains multiple actions. Duplicate or unsupported tasks count against precision. Group fields of the same display together. Exclude supplied materials, quality constraints and undecided alternatives. Score a question if it asks for a distinct, relevant, actionable answer missing from the request. Reject generic scope restatements, assumptions, repetitions and questions about already agreed features. This measures usefulness, without testing exact wording or client satisfaction.
+
+| Public description | Expected | Matches / predicted before | Matches / predicted after | Useful before / 5 | Useful after / 5 |
+|---|---:|---:|---:|---:|---:|
+| [Online school](https://www.freelancer.com/projects/mongodb/complete-react-online-school-platform) | 11 | 2/2 | 3/3 | 3 | 3 |
+| [Restaurant ordering](https://www.fr.freelancer.com/projects/web-development/fine-dining-ordering-website) | 14 | 0/0 | 9/10 | 1 | 4 |
+| [Sales workbook](https://www.freelancer.com/projects/data-analysis/Sales-Report-Excel-Automation) | 3 | 0/0 | 3/3 | 3 | 4 |
+| [Photography site](https://www.freelancer.com/projects/web-design/elegant-photography-portfolio-website-40738918) | 10 | 4/5 | 5/5 | 1 | 4 |
+| [Store update](https://www.freelancer.com/projects/seo-writing/shopify-product-payment-setup) | 7 | 0/0 | 2/2 | 1 | 2 |
+| [Expenses app](https://www.freelancer.com/projects/android-app-development/Android-Personal-Expense-Tracking-App) | 13 | 0/0 | 6/6 | 1 | 0 |
+| [Property search](https://www.freelancer.com/projects/web-development/homes-for-sale-listings-website-40862809) | 9 | 1/1 | 4/4 | 1 | 5 |
+| [Event design](https://www.freelancer.com/projects/poster-design/event-flyer-poster-design) | 3 | 1/1 | 1/1 | 4 | 5 |
+| [Nonprofit](https://www.freelancer.com/projects/cms/non-profit-website-volunteers-donations) | 10 | 1/2 | 3/6 | 0 | 2 |
+| [Gym](https://www.freelancer.com/projects/web-development/custom-upgrades-for-gym-software) | 12 | 1/2 | 4/5 | 1 | 1 |
+| [Inventory](https://www.freelancer.com/projects/visual-basic/excel-consultant-for-inventory) | 5 | 0/0 | 2/2 | 0 | 1 |
+| [Logo and card](https://www.freelancer.com/projects/vector-design/classic-logo-card-design) | 5 | 2/3 | 4/5 | 0 | 2 |
+| All 12 | 102 | 12/16 | 46/52 | 16/60 | 33/60 |
+
+Pooled task precision rose from 75.0% to 88.5% and recall from 11.8% to 45.1%. The final replay includes examples used during development. Before follow-up fixes, the last four unseen descriptions scored 4/7 to 11/17 matches per prediction, 4/32 to 11/32 recall and 1/20 to 5/20 useful questions. Subsequent fixes to field lists and section headings changed that group to 13/18, 13/32 and 6/20. It is no longer a holdout. Existing platform references, grouped work, duplicate deliverables and relative dates remain unreliable. The inventory return interval still triggers a delivery question. Coverage on controlled fixtures does not predict performance on public requests.
+
+Separately the supplied B2B catalogue scenario matched 1/1 then 14/14 predictions against 14 labelled capabilities, with 1/5 then 5/5 useful questions. Count website, catalogue, browsing, form request, contact integration, service highlights, category access, product information display, email delivery, dashboard storage, management, creation, stock changes and case studies separately. This scenario guided development.
+
+Checks passed for 64 frontend tests, 8 Chrome journeys, type checking, lint, production build, 450 existing task requests, 41 intelligence cases and 20 context cases. Two additional Chrome runs against the loopback spaCy service verified the B2B checklist count, questions, exclusions, request destination and horizontal fit. No live Gemini test.

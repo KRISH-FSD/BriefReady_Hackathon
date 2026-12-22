@@ -1,6 +1,6 @@
 export type Speaker = "client" | "reviewer" | "unknown";
 const headings =
-  /^(features?|deadline|scope|pages?|budget|design|requirements?|content|notes?|delivery|timeline|acceptance criteria|https?|deliverables?|goal|constraints?|contact|phone|email|date|revisions?|milestones?)$/i;
+  /^(?:[\w -]+ (?:must|should|shall) (?:allow|enable|let) [\w -]+|(?:the |main |key |required )?(?:[a-z-]+ ){0,2}(?:pages|screens|sections|features|reports?|workbooks?|dashboards?|deliverables|requirements|modules|app|platform|system|website|site|portal) (?:must|should|will|shall) (?:include|contain|cover|have|support|show)|(?:issue|publication|submission|start|completion|target|due) date|(?:key|core|main|required) (?:features|requirements|deliverables|objectives|tasks)|features?|deadline|scope|pages?|budget|design|requirements?|content|notes?|delivery|timeline|acceptance criteria|https?|deliverables?|goal|constraints?|contact|phone|email|date|revisions?|milestones?)$/i;
 
 // Maintain a same-length segmentation view. All quotes come from the original.
 export function* clauses(text: string) {
@@ -34,8 +34,29 @@ export function* clauses(text: string) {
     for (const part of mask.matchAll(/[^.!?;•]+/g)) {
       const question = mask[part.index + part[0].length] === "?";
       let cursor = 0;
-      for (const piece of part[0].split(
-        /(?:,\s*|\s+)(?:but|however|although|though|whereas|with(?= no\b)|and(?= (?:maybe\b|possibly\b|perhaps\b|no\b|we\b|I\b|don't|do not)))\s+|,\s+(?=(?:maybe|perhaps|possibly)\b|(?:a |an )?[\w -]{1,35} would be nice\b)|(?<=\b(?:needed|required|necessary))[, ]+?(?=just\b|only\b)|,\s*(?=no (?:online |card )?payments?\b)|\s+(?=without\b|except\b)/i,
+      // Flattened job-board lists may lose the break before the next sentence.
+      // Only split a bullet at a fresh subject and a finite request predicate.
+      const segments =
+        mask[part.index - 1] === "\u2022"
+          ? part[0].split(
+              /(?<=[a-z)])\s+(?=(?:(?:I|We) (?:want|need|have|expect|require|will)\b|(?:A|An|The) [a-z][\w-]*(?: [\w-]+){0,9} (?:will|must|should)\b|(?:Users|Clients|Customers|Members|Staff) (?:must|should)\b))/,
+            )
+          : [part[0]];
+      const sections = segments.flatMap((segment) =>
+        /\b(?:bid|proposal|application) (?:submission )?deadline\b/i.test(
+          segment,
+        )
+          ? segment.split(
+              /\s+(?=(?:target |project )?(?:completion|delivery|launch) date:)/i,
+            )
+          : segment.split(
+              /\s+(?=(?:Additionally|Further(?:more)?|Separately), (?:it|the|we|I) |(?:Ideal|Required|Preferred) (?:skills|experience|qualifications)\b)/i,
+            ),
+      );
+      for (const piece of sections.flatMap((segment) =>
+        segment.split(
+          /(?:,\s*|\s+)(?:but|however|although|though|whereas|with(?= no\b)|and(?= (?:maybe\b|possibly\b|perhaps\b|no\b|we\b|I\b|don't|do not)))\s+|,\s+(?=(?:maybe|perhaps|possibly)\b|(?:a |an )?[\w -]{1,35} would be nice\b)|(?<=\b(?:needed|required|necessary))[, ]+?(?=just\b|only\b)|,\s*(?=no (?:online |card )?payments?\b)|\s+(?=without\b|except\b)/i,
+        ),
       )) {
         const pos = part[0].indexOf(piece, cursor);
         cursor = pos + piece.length;

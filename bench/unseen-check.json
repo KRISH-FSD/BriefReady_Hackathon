@@ -1,0 +1,207 @@
+[
+  [
+    "For our language school build a student portal with attendance tracking and a course calendar. Enable exam scheduling and result publishing. Staff will provide the photos.",
+    [
+      "student portal",
+      "attendance tracking",
+      "course calendar",
+      "exam scheduling",
+      "result publishing"
+    ]
+  ],
+  [
+    "Client: We want a website with an image gallery and a booking form. Add a location map.\nMe: Include checkout?\nClient: No checkout this year.",
+    [
+      "website",
+      "image gallery",
+      "booking form",
+      "location map"
+    ]
+  ],
+  [
+    "Build a mobile app with offline access and driver login. Configure vehicle allocation and mileage reporting. Our coordinators will handle training.",
+    [
+      "mobile app",
+      "offline access",
+      "driver login",
+      "vehicle allocation",
+      "mileage reporting"
+    ]
+  ],
+  [
+    "Our current website handles bookings. Add a search bar and a price filter. Implement cancellation processing and credit issuance. No new app.",
+    [
+      "search bar",
+      "price filter",
+      "cancellation processing",
+      "credit issuance"
+    ]
+  ],
+  [
+    "Please prepare a launch brochure. Design a business card and two logo concepts. Marketing will provide the source photos. No printing.",
+    [
+      "launch brochure",
+      "business card",
+      "two logo concepts"
+    ]
+  ],
+  [
+    "Create a vendor portal with a registration form and password reset. Include shipment notifications and invoice downloads. No payments yet.",
+    [
+      "vendor portal",
+      "registration form",
+      "password reset",
+      "shipment notifications",
+      "invoice downloads"
+    ]
+  ],
+  [
+    "Build a dashboard with status filters and CSV exports. Enable incident tracking and equipment inspection. We handle maintenance.",
+    [
+      "dashboard",
+      "status filters",
+      "CSV exports",
+      "incident tracking",
+      "equipment inspection"
+    ]
+  ],
+  [
+    "Create an online store with a product gallery, a shopping cart and guest checkout. Support bulk ordering and discount calculation. No blog.",
+    [
+      "online store",
+      "product gallery",
+      "shopping cart",
+      "guest checkout",
+      "bulk ordering",
+      "discount calculation"
+    ]
+  ],
+  [
+    "We need a web app with two-factor authentication. Configure data retention and access logging. Add a settings panel. Our IT team will supply the policies.",
+    [
+      "web app",
+      "two-factor authentication",
+      "data retention",
+      "access logging",
+      "settings panel"
+    ]
+  ],
+  [
+    "Design a landing page with a contact form and a pricing table. Please prepare a sales booklet. Our agency will provide all images.",
+    [
+      "landing page",
+      "contact form",
+      "pricing table",
+      "sales booklet"
+    ]
+  ],
+  [
+    "Build a member portal with user profiles. Implement subscription renewal and payment reconciliation. Include a contact page. We may add live chat later.",
+    [
+      "member portal",
+      "user profiles",
+      "subscription renewal",
+      "payment reconciliation",
+      "contact page"
+    ]
+  ],
+  [
+    "Create a patient dashboard with appointment reminders and a date filter. Enable visit scheduling and document uploads. No billing integration.",
+    [
+      "patient dashboard",
+      "appointment reminders",
+      "date filter",
+      "visit scheduling",
+      "document uploads"
+    ]
+  ],
+  [
+    "Please add a donation form and an event calendar to our existing site. Send confirmation emails. Volunteers will provide all schedules.",
+    [
+      "donation form",
+      "event calendar",
+      "confirmation emails"
+    ]
+  ],
+  [
+    "Create an admin dashboard with audit logs and role-based access. Configure exception handling and incident escalation. No mobile app required.",
+    [
+      "admin dashboard",
+      "audit logs",
+      "role-based access",
+      "exception handling",
+      "incident escalation"
+    ]
+  ],
+  [
+    "We need a training portal with video lessons and assignment uploads. Include a progress dashboard and completion certificates. No classroom chat.",
+    [
+      "training portal",
+      "video lessons",
+      "assignment uploads",
+      "progress dashboard",
+      "completion certificates"
+    ]
+  ],
+  [
+    "Client: Build a booking website with a calendar and a booking form. Include SMS reminders.\nMe: Add automatic refunds.\nClient: Leave refunds out.",
+    [
+      "booking website",
+      "calendar",
+      "booking form",
+      "SMS reminders"
+    ]
+  ],
+  [
+    "We need an employee portal with biometric login. Allow employees to download statements. Add a leave calendar. Finance will provide sample files.",
+    [
+      "employee portal",
+      "biometric login",
+      "download statements",
+      "leave calendar"
+    ]
+  ],
+  [
+    "Build an inventory dashboard with stock alerts. Implement supplier ranking and purchase planning. Include weekly reports. No direct orders.",
+    [
+      "inventory dashboard",
+      "stock alerts",
+      "supplier ranking",
+      "purchase planning",
+      "weekly reports"
+    ]
+  ],
+  [
+    "We want an ecommerce website with product search, category filters and a contact form. No online payments. We will provide product images.",
+    [
+      "ecommerce website",
+      "product search",
+      "category filters",
+      "contact form"
+    ]
+  ],
+  [
+    "Please design a logo and a menu for our cafe. Supply editable files. We have our own photographer. No website work.",
+    [
+      "logo",
+      "menu",
+      "editable files"
+    ]
+  ],
+  [
+    "The board will supply branding materials. We already have a website. Maybe a mobile app in phase two.",
+    []
+  ],
+  [
+    "Client: No dashboard or charts for now.\nMe: I could add an activity feed.\nClient: Wait until we have approval.",
+    []
+  ],
+  [
+    "Please compare two booking systems before we decide. Do not build anything yet.",
+    []
+  ],
+  [
+    "We already have a portal with attendance tracking. Operations will provide all reports. No new requirements.",
+    []
+  ]
+]

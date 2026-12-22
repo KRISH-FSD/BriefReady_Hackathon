@@ -22,9 +22,10 @@ try:
     nlp = spacy.load("en_core_web_sm", disable=["ner"])
 except OSError:
     nlp = spacy.blank("en")
+request_verbs = ["build", "add", "create", "implement", "enable", "design", "allow", "include", "need", "support", "supply", "deliver", "configure", "introduce", "integrate", "develop", "set", "offer"]
 dependencies = DependencyMatcher(nlp.vocab)
 dependencies.add("action", [[
-    {"RIGHT_ID": "verb", "RIGHT_ATTRS": {"LEMMA": {"IN": ["build", "add", "create", "implement", "enable", "design", "allow", "include", "need", "support", "supply", "deliver", "configure", "introduce", "integrate", "develop", "set", "offer"]}}},
+    {"RIGHT_ID": "verb", "RIGHT_ATTRS": {"LEMMA": {"IN": request_verbs}}},
     {"LEFT_ID": "verb", "REL_OP": ">", "RIGHT_ID": "object", "RIGHT_ATTRS": {"DEP": {"IN": ["dobj", "obj"]}}}
 ]])
 hedges = PhraseMatcher(nlp.vocab, attr="LOWER")
@@ -55,10 +56,54 @@ class Suggestions(BaseModel):
     quotes: list[str] = Field(max_length=30)
 
 
+non_delivery = re.compile(
+    r"^\s*(?:client:\s*)?(?:please|kindly)\s+(?:ignore|skip|remove|omit|delete|cancel|discuss|estimate|quote|consider|review|avoid|exclude|keep|retain|postpone|defer|use|confirm|clarify|advise|explain|check|price|assess|evaluate|compare|describe|stop|delay)\b", re.I)
+
+
+def parallel_objects(doc):
+    """Recover parallel nominal objects when the dependency tree attaches them together."""
+    offset = 0
+    if len(doc) >= 2 and doc[0].lower_ in {"client", "customer"} and doc[1].text == ":":
+        offset = 2
+    if offset < len(doc) and doc[offset].lower_ in {"please", "kindly"}:
+        offset += 1
+    if offset >= len(doc):
+        return []
+    verb = doc[offset]
+    if verb.lower_ in {"we", "i"} and offset+1 < len(doc) and doc[offset+1].lower_ in {"need","want","require"}:
+        offset += 1
+    elif verb.lower_ not in request_verbs:
+        return []
+    end = len(doc) - int(doc[-1].is_punct)
+    groups = []
+    start = offset + 1
+    for i in range(start, end+1):
+        if i < end and doc[i].lower_ not in {",", "and"}:
+            continue
+        if start == i and i < end and doc[i].lower_ == "and" and doc[i-1].text == ",":
+            start += 1
+            continue
+        if start < i and doc[start].lower_ in {"a","an","the"}:
+            start += 1
+        # Single words can be shared modifiers ("credit and debit cards").
+        if not 2 <= i-start <= 6:
+            return []
+        span = doc[start:i]
+        if any(t.pos_ in {"AUX","PRON","ADP","CCONJ","SCONJ","PART","ADV","DET"}
+               or t.is_punct or (t.pos_ == "VERB" and t.i != start and not t.lower_.endswith("ing"))
+               for t in span):
+            return []
+        if span[-1].pos_ not in {"NOUN","PROPN"} and not span[-1].lower_.endswith("ing"):
+            return []
+        groups.append(span.text)
+        start = i+1
+    return groups if len(groups)>1 else []
+
+
 def phrases(text):
     # Match complete request objects. Keep source spelling and punctuation offsets.
     for clause in re.split(r"(?<=[.!?;])\s+|\n", text):
-        if uncertain.search(clause):
+        if uncertain.search(clause) or non_delivery.search(clause):
             continue
         doc = nlp(clause)
         if hedges(doc) or re.search(r"^\s*(?:>|me:)|\b(?:supply|provide) (?:the )?(?:content|logo|photos|copy)\b", clause, re.I):
@@ -66,7 +111,28 @@ def phrases(text):
         if doc.has_annotation("DEP"):
             if any(t.dep_ == "neg" or t.lower_ in {"unless", "assuming", "except"} for t in doc):
                 continue
-            for _, (_, obj) in dependencies(doc):
+            # A client-side commitment is not a request to the freelancer.
+            if re.match(r"^\s*(?:client:\s*)?(?:our|my|the|their)\s+(?:[\w-]+\s+){1,4}(?:will|shall|can|is going to|are going to)\s+(?:provide|supply|handle|prepare|create|deliver|design|build|implement|manage)\b", clause, re.I):
+                continue
+            # Check the supplier's grammatical subject even when a role has no
+            # possessive determiner (for example, a department abbreviation).
+            if any(v.lemma_ in {"supply","provide","prepare","deliver","handle","manage"}
+                   and any(t.dep_=="aux" and t.lower_ in {"will","shall","can"} for t in v.children)
+                   and any(t.dep_=="nsubj" and t.lower_!="you" for t in v.children)
+                   for v in doc):
+                continue
+            groups = parallel_objects(doc)
+            if groups:
+                yield from groups
+                continue
+            objects = {obj for _, (_, obj) in dependencies(doc)}
+            # Polite imperatives can use verbs outside the request vocabulary.
+            if doc[0].lower_ in {"please","kindly"}:
+                for verb in doc:
+                    if (verb.dep_=="ROOT" and verb.pos_=="VERB"
+                            and not any(c.dep_=="nsubj" for c in verb.children)):
+                        objects.update(c.i for c in verb.children if c.dep_ in {"dobj","obj"})
+            for obj in sorted(objects):
                 head = doc[obj]
                 if head.pos_ in {"NOUN", "PROPN"}:
                     for noun in (head, *head.conjuncts):

@@ -33,3 +33,5 @@ The questions engine uses the same restricted POST endpoint and per-request Gemi
 AI mode uses engine=review for one Gemini call with explicit per-run consent. It returns up to ten task quotes, five ambiguity quotes and five question drafts. The server adds local syntax hints. Without credentials only local workflows are offered.
 
 Object suggestions follow the direct object and coordinated noun heads. Compare English UD obj to spaCy dobj/obj with python bench/attachment.py in the backend environment. Uses gold token boundaries, 150 object-bearing sentences per split. UD English EWT is CC BY-SA 4.0, see https://universaldependencies.org/treebanks/en_ewt/. No weights changed.
+
+Use parallel multiword nominal spans for coordinated direct requests where dependency attachments conflict. Keep ordinary dependency matching for other objects. Guard client-side supply commitments and discussion prompts. Return only review candidates.

@@ -87,3 +87,9 @@ Codex authored the question scenario labels and corrected two failures in the br
 22 December 2026 - Codex implemented compound task extraction, candidate filtering, opt-in AI mode and synthetic task comparisons. Tested real loopback spaCy and mocked Google responses. No live Gemini request or evaluation.
 
 Codex implemented offline corpus audits, selected narrow patterns, updated object extraction and generated synthetic comparison requests with expected task spans. Resources supplied locally by the user include ARTA (Zenodo 4266727), Universal Dependencies English EWT (CC BY-SA 4.0), and PURE (Zenodo 7118517). Workbooks and corpora remain local. Check original permissions before redistributing any corpus. No model training, provider evaluation or external upload of client requests.
+
+Codex traced spaCy parse errors and ownership mistakes, revised structural rules and authored four additional synthetic batches and expected spans. No independent labels or model training.
+
+## 22 December 2026 — Brief analysis and evaluation
+
+Codex assisted with browser rule design, TypeScript implementation, synthetic regressions, local Chrome and spaCy checks and manual task and question scoring. Public Freelancer project descriptions were retrieved via web search for local evaluation. TESTING.md links the sampled comparison. The supplied private request was processed locally. No provider model was trained or invoked for analysis, and no client message was sent.

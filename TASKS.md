@@ -49,3 +49,11 @@ Codex — recall audit d3e98f4, rule changes 1d78ac5 and new evaluation 9532bac.
 Dataset phase 1 captures the previously uncommitted local intelligence and opt-in Gemini baseline. Local-only corpus audit via python bench/corpora.py. No retraining or redistribution.
 
 Six dataset phases delivered in five changes including the baseline. See TESTING.md for coverage limitations. Open work includes independent client annotations, formal specification handling and additional negative controls.
+
+Compared task extraction with 8495200 using four new synthetic batches. Recovered seven diagnostic misses as suggestions. Fresh hybrid precision remains below 98%.
+
+## 22 December 2026 — Contextual analysis
+
+- [x] Added role and action extraction, list parsing, contextual classification, linked references and prioritised questions. Compared public descriptions with the pre-change browser snapshot. See TESTING.md for the score breakdown.
+- [x] Verified the catalogue example in Chrome with local spaCy at widths of 360 and 1240 pixels. The initial five questions cover navigation, performance, handover format, form fields and product count.
+- [ ] Improve coverage of existing-system work, deduplication, nested deliverables and operational dates. Retest against independently labelled requests.

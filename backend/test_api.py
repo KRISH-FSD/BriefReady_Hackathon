@@ -161,3 +161,22 @@ def test_coordinated_objects():
         results = set(app.phrases("Implement asset tagging and stock reconciliation."))
         assert {"asset tagging","stock reconciliation"} <= results
         assert not list(app.phrases("Do not implement asset tagging and stock reconciliation."))
+
+def test_object_boundaries_and_suppliers():
+    if not app.nlp.has_pipe("parser"):
+        return
+    for text, expected in [
+        ("Configure route simulation and cargo verification.", {"route simulation","cargo verification"}),
+        ("Please prepare a training workbook.", {"training workbook"}),
+        ("Our coordinators will provide supporting records.", set()),
+        ("Please omit account synchronization.", set()),
+        ("Please discuss this before we add payments.", set()),
+        ("Please advise the best quote.", set()),
+        ("Maybe enable inventory reconciliation and equipment testing.", set()),
+    ]:
+        assert set(app.phrases(text)) == expected
+
+def test_named_supplier_is_not_an_assignment():
+    if app.nlp.has_pipe("parser"):
+        assert not list(app.phrases("Operations will provide sample records."))
+        assert not list(app.phrases("The sponsors will supply their logos."))

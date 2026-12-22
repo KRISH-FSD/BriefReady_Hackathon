@@ -1,0 +1,198 @@
+[
+  [
+    "We need a vendor portal with password reset. Implement shipment reconciliation and invoice archiving. Our clerks will supply all records. No live chat.",
+    [
+      "vendor portal",
+      "password reset",
+      "shipment reconciliation",
+      "invoice archiving"
+    ]
+  ],
+  [
+    "Client: Create a mobile app for guides with offline access. Include trail mapping and hazard reporting.\nMe: Could add a calendar.\nClient: Maybe later.",
+    [
+      "mobile app",
+      "offline access",
+      "trail mapping",
+      "hazard reporting"
+    ]
+  ],
+  [
+    "Please prepare a press kit. Design a logo and a brand guide. We will provide the copy. Launch on 18 May 2027.",
+    [
+      "press kit",
+      "logo",
+      "brand guide"
+    ]
+  ],
+  [
+    "Our legacy system handles payments. Build a web app with user registration. Configure identity verification and address normalization. No payroll changes.",
+    [
+      "web app",
+      "user registration",
+      "identity verification",
+      "address normalization"
+    ]
+  ],
+  [
+    "Build a warehouse dashboard. Add inventory tracking and low stock alerts. Enable bin allocation and pallet tracing. Our auditors will supply the numbers.",
+    [
+      "warehouse dashboard",
+      "inventory tracking",
+      "low stock alerts",
+      "bin allocation",
+      "pallet tracing"
+    ]
+  ],
+  [
+    "We need a patient portal with a booking form and email reminders. Support referral management and prescription renewals. Do not collect card details.",
+    [
+      "patient portal",
+      "booking form",
+      "email reminders",
+      "referral management",
+      "prescription renewals"
+    ]
+  ],
+  [
+    "For the autumn fundraiser please create a charity website with a donation link. Include a photo gallery. We may need an event calendar later.",
+    [
+      "charity website",
+      "donation link",
+      "photo gallery"
+    ]
+  ],
+  [
+    "Create a customer dashboard with a status filter. Implement complaint triage, case escalation and response tracking. The old dashboard is read-only.",
+    [
+      "customer dashboard",
+      "status filter",
+      "complaint triage",
+      "case escalation",
+      "response tracking"
+    ]
+  ],
+  [
+    "Build a staff portal with role-based access. Employees must be able to submit expenses. Add mileage tracking. Our finance team will handle approvals.",
+    [
+      "staff portal",
+      "role-based access",
+      "submit expenses",
+      "mileage tracking"
+    ]
+  ],
+  [
+    "Please design two flyer variants and a business card. Deliver editable files. Our printer will supply the paper.",
+    [
+      "two flyer variants",
+      "business card",
+      "editable files"
+    ]
+  ],
+  [
+    "Client: We want an online store with product search and guest checkout. Enable voucher redemption and loyalty rewards.\nMe: Include gift cards too.\nClient: No gift cards.",
+    [
+      "online store",
+      "product search",
+      "guest checkout",
+      "voucher redemption",
+      "loyalty rewards"
+    ]
+  ],
+  [
+    "Our team uses a spreadsheet today. Create an admin dashboard with CSV exports. Configure demand forecasting and capacity planning. Budget is $6000.",
+    [
+      "admin dashboard",
+      "CSV exports",
+      "demand forecasting",
+      "capacity planning"
+    ]
+  ],
+  [
+    "Build a learning portal with video lessons and completion certificates. Add quiz scoring and peer assessment. Do not implement payments.",
+    [
+      "learning portal",
+      "video lessons",
+      "completion certificates",
+      "quiz scoring",
+      "peer assessment"
+    ]
+  ],
+  [
+    "We need a simple landing page with a contact form and a location map. Please prepare a media bundle. No analytics required.",
+    [
+      "landing page",
+      "contact form",
+      "location map",
+      "media bundle"
+    ]
+  ],
+  [
+    "Add file uploads and secure messaging to the existing portal. Integrate document classification and duplicate detection. We supply the templates.",
+    [
+      "file uploads",
+      "secure messaging",
+      "document classification",
+      "duplicate detection"
+    ]
+  ],
+  [
+    "We need a booking website with a calendar. Support automatic cancellations. Please send confirmation emails. Our operators will handle refunds.",
+    [
+      "booking website",
+      "calendar",
+      "automatic cancellations",
+      "confirmation emails"
+    ]
+  ],
+  [
+    "Create a reporting dashboard for logistics. Please build a date filter. Include fuel consumption reports and maintenance reminders. Leave billing out.",
+    [
+      "reporting dashboard",
+      "date filter",
+      "fuel consumption reports",
+      "maintenance reminders"
+    ]
+  ],
+  [
+    "Please create an employee portal with biometric login and an approval workflow. Staff should be able to download statements. Don't add a public directory.",
+    [
+      "employee portal",
+      "biometric login",
+      "approval workflow",
+      "download statements"
+    ]
+  ],
+  [
+    "Client: Add a registration form to our website. We need email notifications.\nFreelancer: Add a store.\nClient: We do not need a store.",
+    [
+      "registration form",
+      "email notifications"
+    ]
+  ],
+  [
+    "We need a web app with audit logs. Configure threshold monitoring and incident correlation. No third-party analytics. We will supply test data.",
+    [
+      "web app",
+      "audit logs",
+      "threshold monitoring",
+      "incident correlation"
+    ]
+  ],
+  [
+    "Our editors will prepare training manuals. Our researchers will supply survey results. Do not create a website.",
+    []
+  ],
+  [
+    "Please discuss login options before we add user accounts. No work is approved yet.",
+    []
+  ],
+  [
+    "The existing system already has order tracking. We might want automated alerts later. Do not implement them now.",
+    []
+  ],
+  [
+    "Client: No changes to the site.\nMe: We could add ticket scanning and seat selection.\nClient: Maybe next quarter.",
+    []
+  ]
+]

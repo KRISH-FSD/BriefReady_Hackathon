@@ -20,7 +20,21 @@ export function outputs(rows: Item[]) {
         ? fact(i)
         : "To be confirmed" + (i.quote ? " (“" + i.quote + "”)" : "")),
   );
-  const checklist = tasks.map((i) => (i.done ? "☑ " : "☐ ") + fact(i));
+  const checklist = tasks.map((i) => {
+    const context = facts.find(
+      (r) =>
+        i.related?.includes(r.id) &&
+        r.status === "Confirmed" &&
+        (r.label === "User role" || r.label === "Feature context") &&
+        r.quote.includes(i.quote),
+    );
+    const subject = context?.quote.match(
+      /^(.{1,65}?)\s+(?:must|shall|should|needs? to|has to)\s/i,
+    )?.[1];
+    return (
+      (i.done ? "☑ " : "☐ ") + (subject ? "“" + subject + "” — " : "") + fact(i)
+    );
+  });
   return {
     "Project brief": { items: facts, lines },
     Checklist: { items: tasks, lines: checklist },

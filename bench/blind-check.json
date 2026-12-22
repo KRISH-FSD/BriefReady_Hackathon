@@ -1,0 +1,205 @@
+[
+  [
+    "Client: Build a customer portal with password reset and a contact form. Enable parcel tracking and delivery alerts. Our staff will supply all records.\nMe: Shall I add live chat?\nClient: No chat this quarter.",
+    [
+      "customer portal",
+      "password reset",
+      "contact form",
+      "parcel tracking",
+      "delivery alerts"
+    ]
+  ],
+  [
+    "We need an analytics dashboard with Excel exports and weekly reports. Configure cost allocation and resource scheduling. We handle payroll internally.",
+    [
+      "analytics dashboard",
+      "Excel exports",
+      "weekly reports",
+      "cost allocation",
+      "resource scheduling"
+    ]
+  ],
+  [
+    "Please prepare a welcome booklet. Create a membership website with an event calendar and a photo gallery. We will supply the photos.",
+    [
+      "welcome booklet",
+      "membership website",
+      "event calendar",
+      "photo gallery"
+    ]
+  ],
+  [
+    "Build a web app with secure messaging and user registration. Implement document indexing and content moderation. Don't include billing.",
+    [
+      "web app",
+      "secure messaging",
+      "user registration",
+      "document indexing",
+      "content moderation"
+    ]
+  ],
+  [
+    "Our previous provider built a store. Add a return form and a refund workflow. Enable receipt scanning and refund validation. No changes to checkout.",
+    [
+      "return form",
+      "refund workflow",
+      "receipt scanning",
+      "refund validation"
+    ]
+  ],
+  [
+    "We want a dashboard for the loading dock. Configure shipment batching and pallet allocation. Add inventory tracking and low stock alerts. Our team will handle invoicing.",
+    [
+      "dashboard",
+      "shipment batching",
+      "pallet allocation",
+      "inventory tracking",
+      "low stock alerts"
+    ]
+  ],
+  [
+    "Client: We need a mobile app with user login and push notifications. Include offline access.\nMe: What about a reporting dashboard?\nClient: Maybe after launch.",
+    [
+      "mobile app",
+      "user login",
+      "push notifications",
+      "offline access"
+    ]
+  ],
+  [
+    "Create a conference website with a registration form and a speaker page. Add a countdown timer. The sponsors will provide their logos.",
+    [
+      "conference website",
+      "registration form",
+      "speaker page",
+      "countdown timer"
+    ]
+  ],
+  [
+    "Please design three banner variants and a brand guide. We need editable files. Our agency will prepare the copy. Deadline is 3 June 2027.",
+    [
+      "three banner variants",
+      "brand guide",
+      "editable files"
+    ]
+  ],
+  [
+    "We need a booking app with appointment reminders and a booking calendar. Support group reservations and deposit collection. Leave memberships out.",
+    [
+      "booking app",
+      "appointment reminders",
+      "booking calendar",
+      "group reservations",
+      "deposit collection"
+    ]
+  ],
+  [
+    "Create an employee dashboard with monthly reports. Implement attendance reconciliation and overtime calculation. HR will provide sample records.",
+    [
+      "employee dashboard",
+      "monthly reports",
+      "attendance reconciliation",
+      "overtime calculation"
+    ]
+  ],
+  [
+    "Our team will maintain the content. Build a charity website with a volunteer signup form and a donation button. Include a mailing list. No payments on the site.",
+    [
+      "charity website",
+      "volunteer signup form",
+      "donation button",
+      "mailing list"
+    ]
+  ],
+  [
+    "Build a student portal with assignment uploads and completion certificates. Allow students to download transcripts. Support anonymous feedback and quiz retakes.",
+    [
+      "student portal",
+      "assignment uploads",
+      "completion certificates",
+      "download transcripts",
+      "anonymous feedback",
+      "quiz retakes"
+    ]
+  ],
+  [
+    "We need a product catalogue and a pricing table for the existing site. Add a search bar and category filters. Don't build a separate store.",
+    [
+      "product catalogue",
+      "pricing table",
+      "search bar",
+      "category filters"
+    ]
+  ],
+  [
+    "Please create a press brochure and a logo. Prepare a business card. We have all the text. No printing required.",
+    [
+      "press brochure",
+      "logo",
+      "business card"
+    ]
+  ],
+  [
+    "Build a logistics dashboard with a location filter. Configure fleet dispatch and delivery sequencing. We might need maps in phase two.",
+    [
+      "logistics dashboard",
+      "location filter",
+      "fleet dispatch",
+      "delivery sequencing"
+    ]
+  ],
+  [
+    "Our team handles hosting. Create a staff portal with audit logs and role-based access. Enable shift planning and holiday requests. No payroll integration.",
+    [
+      "staff portal",
+      "audit logs",
+      "role-based access",
+      "shift planning",
+      "holiday requests"
+    ]
+  ],
+  [
+    "Please build an online store with a shopping cart and guest checkout. Include product reviews and order history. We already have a payment gateway.",
+    [
+      "online store",
+      "shopping cart",
+      "guest checkout",
+      "product reviews",
+      "order history"
+    ]
+  ],
+  [
+    "We need a web app with passwordless login and file uploads. Implement contract archiving and signature verification. Our lawyers will supply all templates.",
+    [
+      "web app",
+      "passwordless login",
+      "file uploads",
+      "contract archiving",
+      "signature verification"
+    ]
+  ],
+  [
+    "Add an enquiry form and a location map to our current site. Please prepare a launch guide. We can supply photos. No blog.",
+    [
+      "enquiry form",
+      "location map",
+      "launch guide"
+    ]
+  ],
+  [
+    "Please evaluate a mobile app and a dashboard before we decide on scope. No work has been approved yet.",
+    []
+  ],
+  [
+    "Our own engineers will implement rate limiting and secure messaging. We already have a dashboard. Please do not modify it.",
+    []
+  ],
+  [
+    "Client: We might need a store next year.\nMe: We could start with a shopping cart and product reviews.\nClient: Not yet.",
+    []
+  ],
+  [
+    "Our finance team will supply the reports. We already use automatic receipts. No change to invoicing, please.",
+    []
+  ]
+]
