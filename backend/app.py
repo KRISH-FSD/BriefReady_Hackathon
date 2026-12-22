@@ -24,7 +24,7 @@ except OSError:
     nlp = spacy.blank("en")
 dependencies = DependencyMatcher(nlp.vocab)
 dependencies.add("action", [[
-    {"RIGHT_ID": "verb", "RIGHT_ATTRS": {"LEMMA": {"IN": ["build", "add", "create", "implement", "enable", "design", "allow", "include", "need", "support"]}}},
+    {"RIGHT_ID": "verb", "RIGHT_ATTRS": {"LEMMA": {"IN": ["build", "add", "create", "implement", "enable", "design", "allow", "include", "need", "support", "supply", "deliver", "configure", "introduce", "integrate", "develop", "set", "offer"]}}},
     {"LEFT_ID": "verb", "REL_OP": ">", "RIGHT_ID": "object", "RIGHT_ATTRS": {"DEP": {"IN": ["dobj", "obj"]}}}
 ]])
 hedges = PhraseMatcher(nlp.vocab, attr="LOWER")
@@ -69,13 +69,23 @@ def phrases(text):
             for _, (_, obj) in dependencies(doc):
                 head = doc[obj]
                 if head.pos_ in {"NOUN", "PROPN"}:
-                    yield doc[head.left_edge.i:obj+1].text
+                    for noun in (head, *head.conjuncts):
+                        if noun.pos_ not in {"NOUN", "PROPN"}:
+                            continue
+                        start = noun.i
+                        while start and doc[start-1].dep_ in {"compound", "nmod", "amod", "nummod", "poss"}:
+                            start -= 1
+                        if start and doc[start-1].text in {"-", "‐", "‑"}:
+                            start = noun.left_edge.i
+                        yield doc[start:noun.i+1].text
         for rule, start, end in matcher(doc):
             if nlp.vocab.strings[rule] == "required":
                 end -= 1
             else:
                 start += 1
             if end < len(doc) and doc[end].is_alpha and doc[end].lower_ != "required":
+                continue
+            if doc.has_annotation("DEP") and any(t.dep_=="conj" for t in doc[start:end]):
                 continue
             yield doc[start:end].text
 

@@ -155,3 +155,9 @@ def test_combined_review_is_one_opt_in_request(monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY")
     assert client.post(endpoint,headers=headers,json=data).status_code==503
     assert len(calls)==1
+
+def test_coordinated_objects():
+    if app.nlp.has_pipe("parser"):
+        results = set(app.phrases("Implement asset tagging and stock reconciliation."))
+        assert {"asset tagging","stock reconciliation"} <= results
+        assert not list(app.phrases("Do not implement asset tagging and stock reconciliation."))
