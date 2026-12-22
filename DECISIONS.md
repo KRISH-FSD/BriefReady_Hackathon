@@ -26,3 +26,5 @@ D09 — Score the unchanged browser checklist and require both precision and rec
 22 December 2026 - Enable local grammar checks on the configured loopback companion with a visible opt-out. Return browser results immediately and cancel the supplemental check after five seconds or a review change.
 
 22 December 2026 - Gate every Gemini control on session AI mode and each outbound request on separate explicit approval. Combine tasks, ambiguities and question drafts in a single provider call for initial review. Keep local extraction usable on provider failure.
+
+Use curated ARTA language for clarification only. Keep PURE as an external diagnostic and UD as a parser reference. Do not train on unlabeled task examples or infer absence of ambiguity from missing annotations. All local candidates remain subject to evidence checks and user confirmation.

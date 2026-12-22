@@ -7,6 +7,8 @@ const features =
 // Preserve the scope of named artifacts. A prototype of an app, for
 // example, is a single design deliverable.
 const artifacts = [
+  /\b(?:order history|account settings|billing history|transaction history|purchase history|user profile|payment history) pages?\b/gi,
+  /\b(?:warranty|course|class|workshop|conference|product|club|school|online event) registration(?: forms?)?\b/gi,
   /\b(?:pickup|delivery|availability|staff|school|class|shift|training|leave|holiday) calendars?\b/gi,
   /\b(?:equipment|table|room|seat|vehicle|hotel|class|desk|ticket) (?:reservations?|availability|bookings?)\b/gi,
   /\b(?:warehouse|progress|training|course|attendance|operations|compliance|staff|fleet|logistics|membership|billing|service|patient|employee) dashboards?\b/gi,
@@ -136,6 +138,11 @@ export function scopeRole(s: string, start: number, end: number) {
       before,
     ) &&
     /^(?:download|request|submit) /i.test(s.slice(start, end))
+  )
+    return "requested";
+  if (
+    /^(?:please )?supply $/i.test(before) &&
+    /files?$/i.test(s.slice(start, end))
   )
     return "requested";
   if (

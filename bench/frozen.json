@@ -1,0 +1,160 @@
+[
+  [
+    "Client: Build a partner portal with CSV exports. Implement rebate processing and credit allocation. No payroll.\nMe: We could add messaging.",
+    [
+      "partner portal",
+      "CSV exports",
+      "rebate processing",
+      "credit allocation"
+    ]
+  ],
+  [
+    "We need a warehouse dashboard with inventory tracking and date filters. Add stock reconciliation. Our supplier handles barcode labels.",
+    [
+      "warehouse dashboard",
+      "inventory tracking",
+      "date filters",
+      "stock reconciliation"
+    ]
+  ],
+  [
+    "Please create a web app for translators. Support glossary imports and terminology checks. No chat until next year.",
+    [
+      "web app",
+      "glossary imports",
+      "terminology checks"
+    ]
+  ],
+  [
+    "Design a brochure and three poster variants for our exhibition. Supply editable files. Our team will handle printing.",
+    [
+      "brochure",
+      "three poster variants",
+      "editable files"
+    ]
+  ],
+  [
+    "Our current portal is staying. Add an order history page and a return form. Enable return authorizations. No checkout changes.",
+    [
+      "order history page",
+      "return form",
+      "return authorizations"
+    ]
+  ],
+  [
+    "The museum needs a website with several pages. Add a ticket link and an event calendar. We will supply photos.",
+    [
+      "website",
+      "ticket link",
+      "event calendar"
+    ]
+  ],
+  [
+    "Build a dealer portal with warranty registration. Include photo uploads. Enable claim routing and fraud screening. No online payments.",
+    [
+      "dealer portal",
+      "warranty registration",
+      "photo uploads",
+      "claim routing",
+      "fraud screening"
+    ]
+  ],
+  [
+    "We need a dashboard for regional offices. Configure quota monitoring and usage forecasting. Our analysts will provide all data.",
+    [
+      "dashboard",
+      "quota monitoring",
+      "usage forecasting"
+    ]
+  ],
+  [
+    "Create a mobile app with secure login and push notifications. We need sufficient storage. Maybe add live chat later.",
+    [
+      "mobile app",
+      "secure login",
+      "push notifications"
+    ]
+  ],
+  [
+    "Our HR team needs an employee portal. Employees should be able to download payslips. Add an approval workflow and a leave calendar.",
+    [
+      "employee portal",
+      "download payslips",
+      "approval workflow",
+      "leave calendar"
+    ]
+  ],
+  [
+    "Build an online store with guest checkout and product search. Implement coupon validation and tax calculation. We handle shipping.",
+    [
+      "online store",
+      "guest checkout",
+      "product search",
+      "coupon validation",
+      "tax calculation"
+    ]
+  ],
+  [
+    "Create a community website with a registration form and an image gallery. Add email verification. No social login.",
+    [
+      "community website",
+      "registration form",
+      "image gallery",
+      "email verification"
+    ]
+  ],
+  [
+    "Client: We need a staff dashboard. Include weekly reports and a location filter.\nMe: Add a leaderboard.\nClient: Not this quarter.",
+    [
+      "staff dashboard",
+      "weekly reports",
+      "location filter"
+    ]
+  ],
+  [
+    "We want a booking app. Include class reservations and SMS reminders. Enable attendance reconciliation. We do not need a payment gateway.",
+    [
+      "booking app",
+      "class reservations",
+      "SMS reminders",
+      "attendance reconciliation"
+    ]
+  ],
+  [
+    "Please develop a web app with two-factor authentication. Implement data anonymization. It must have strong security. Do not store card details.",
+    [
+      "web app",
+      "two-factor authentication",
+      "data anonymization"
+    ]
+  ],
+  [
+    "We need a landing page with a countdown timer and a contact form. Add a mailing list. The campaign starts on 11 April 2027.",
+    [
+      "landing page",
+      "countdown timer",
+      "contact form",
+      "mailing list"
+    ]
+  ],
+  [
+    "For our charity, design a logo and a brand guide. Please prepare a sponsor pack. We can provide all text.",
+    [
+      "logo",
+      "brand guide",
+      "sponsor pack"
+    ]
+  ],
+  [
+    "We already have a training portal. Our team will create completion certificates. Please do not change the portal.",
+    []
+  ],
+  [
+    "Client: No new features until May.\nMe: I suggest a search bar and a pricing table.",
+    []
+  ],
+  [
+    "Our designer will supply editable files. We might add warranty registration next year. Do not implement it now.",
+    []
+  ]
+]

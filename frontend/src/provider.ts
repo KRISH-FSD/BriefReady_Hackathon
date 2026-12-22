@@ -54,7 +54,13 @@ export async function suggest(
       !["model", "spacy"].includes(candidate.method)
     )
       continue;
-    if (metadataOnly(q)) continue;
+    if (
+      metadataOnly(q) ||
+      /^(?:it|them|this|that|us|me|you|him|her|one|ones|something|everything|anything|things|features|work|task|solution)$/i.test(
+        q,
+      )
+    )
+      continue;
     const start = source.indexOf(q);
     if (
       start < 0 ||

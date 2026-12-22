@@ -47,3 +47,5 @@ Codex — recall audit d3e98f4, rule changes 1d78ac5 and new evaluation 9532bac.
 22 December 2026 - AI mode, compound task improvements and reproducible hybrid comparisons implemented locally. Live Gemini evaluation remains pending credentials.
 
 Dataset phase 1 captures the previously uncommitted local intelligence and opt-in Gemini baseline. Local-only corpus audit via python bench/corpora.py. No retraining or redistribution.
+
+Six dataset phases delivered in five changes including the baseline. See TESTING.md for coverage limitations. Open work includes independent client annotations, formal specification handling and additional negative controls.

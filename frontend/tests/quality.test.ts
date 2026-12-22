@@ -30,3 +30,20 @@ test("unclear requirements retain original evidence without adding work", () => 
       ),
     );
 });
+
+test("full artifact names preserve task boundaries and actor", () => {
+  const tasks = (text: string) =>
+    analyse(text)
+      .filter((i) => i.task && i.status === "Confirmed")
+      .map((i) => i.quote);
+  assert.deepEqual(
+    tasks(
+      "Add warranty registration and an order history page. Supply editable files.",
+    ),
+    ["warranty registration", "order history page", "editable files"],
+  );
+  assert.deepEqual(
+    tasks("Our team will supply editable files. No warranty registration."),
+    [],
+  );
+});

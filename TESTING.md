@@ -91,3 +91,20 @@ The separate final 20 synthetic requests were labelled before running either ver
 - Labels are self-authored, English and small-sample. These figures do not measure Gemini, question quality or production accuracy.
 
 Passed 450 existing checklist examples, 41 intelligence cases, 20 contextual checks, 44 frontend tests, 9 backend tests, 8 Chrome tests, lint and build. Manual scripted Chrome checks at 360 and 1280 CSS pixels verified the disabled AI button and the page limit for the catalogue request with only local patterns POSTs. Provider mocks verify consent, one combined request, rejection of unsupported suggestions and undo. No live Gemini call.
+
+## Dataset integration evaluation
+
+Run from the repository root with the backend interpreter and Node 24. Extract the ARTA, UD English EWT and PURE archives under DATASETS with their original directory names. Run bench/corpora.py for the audit, bench/dictionary.py to regenerate the reviewed vocabulary, bench/attachment.py for a grammar diagnostic, bench/external.py for annotation coverage and bench/compare.py for the paired local benchmark. The last requires Git history including 2c62ee2. It replays synthetic requests through each revision's in-process patterns endpoint and browser validators. No Gemini calls. Counts below are true positives, false positives and false negatives for case-insensitive exact task spans. Suggestions count as predictions only in the hybrid rows.
+
+| Sample | Before | After |
+|---|---|---|
+| Seen 20 checklist | 49,3,11 | 52,0,8 |
+| Seen 20 hybrid | 57,3,3 | 60,0,0 |
+| Fresh 20 checklist | 41,3,20 | 44,0,17 |
+| Fresh 20 hybrid | 47,9,14 | 54,2,7 |
+
+The fresh sample was labelled before execution, with new wording but concepts overlapping development. No independent annotation or production distribution. Hybrid F1 rose from 80.34% to 92.31%. The 100% seen result and 88.52% fresh recall suggest vocabulary and pattern dependence. No model fitting was performed. Remaining errors include coordinated nouns, ownership of supplied data and sponsor pack. The 98% target remains open.
+
+ARTA DS1/2 provided candidate language and DS3/4 were excluded from vocabulary generation. Case and whitespace deduplication retained 3976 rows. Compare the new narrow pattern detector alone against any annotation across four broad columns CDEF (DS4 JFHI). DS3+4 yielded 4 true positives, 2 false positives, 201 misses. This proxy tests coverage across different concepts and cannot establish end-to-end ambiguity F1. Do not treat unused words as safe. UD object label and head matches with gold tokens were 216/251 train, 194/227 dev, 205/227 test. PURE had 998 distinct texts among 1004 tagged entries. Browser rules returned tasks on 30 texts, no invalid evidence offsets. Zero exact matches on five manually selected capability spans from the first five distinct requirements. Small diagnostic only. Formal specifications need separate evaluation and adaptation.
+
+46 frontend tests, 10 backend tests, 8 Chrome journeys, lint and production build passed. The static benchmark contains 450 regression requests. No claim of model generalization.
