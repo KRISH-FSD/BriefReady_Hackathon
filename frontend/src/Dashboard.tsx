@@ -9,16 +9,25 @@ import {
   FileText,
 } from "lucide-react";
 import { useState } from "react";
-import { categories, type Item } from "./analysis";
+import { applicableCategories, categories, type Item } from "./analysis";
 
 export function Readiness({
   closed,
+  excluded = {},
+  onToggleNA,
   go,
 }: {
   closed: string[];
+  excluded?: Record<string, string>;
+  onToggleNA?: (category: string, reason?: string) => void;
   go: (category: string) => void;
 }) {
-  const percent = Math.round((100 * closed.length) / categories.length);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [reason, setReason] = useState("");
+  const applicable = applicableCategories(excluded);
+  const percent = applicable.length
+    ? Math.round((100 * closed.length) / applicable.length)
+    : 0;
   return (
     <section className="panel readiness">
       <div className="score" aria-live="polite">
@@ -34,20 +43,86 @@ export function Readiness({
         <div>
           <h3>Project readiness</h3>
           <p>
-            {closed.length} of {categories.length} resolved
+            {closed.length} of {applicable.length} resolved
           </p>
         </div>
       </div>
       {categories.map((c) => {
-        const ok = closed.includes(c);
+        const na = c !== "Scope" && !!excluded[c]?.trim();
+        const ok = !na && closed.includes(c);
         return (
-          <button key={c} onClick={() => go(c)} className="category">
-            {c}
-            <span className={ok ? "Confirmed" : "Unclear"}>
-              {ok ? <Check /> : <CircleHelp />}
-              {ok ? "Resolved" : "Open"}
-            </span>
-          </button>
+          <div key={c} className="categoryBlock">
+            <div className="categoryRow">
+              <button onClick={() => go(c)} className="category">
+                {c}
+                <span className={na ? "Missing" : ok ? "Confirmed" : "Unclear"}>
+                  {na ? (
+                    <CircleMinus />
+                  ) : ok ? (
+                    <Check />
+                  ) : (
+                    <CircleHelp />
+                  )}
+                  {na ? "N/A" : ok ? "Resolved" : "Open"}
+                </span>
+              </button>
+              {onToggleNA && c !== "Scope" && (
+                <button
+                  type="button"
+                  className="naToggle"
+                  aria-label={
+                    na ? `Restore ${c}` : `Mark ${c} not applicable`
+                  }
+                  onClick={() => {
+                    if (na) {
+                      onToggleNA(c);
+                      if (editing === c) setEditing(null);
+                    } else {
+                      setEditing(editing === c ? null : c);
+                      setReason("");
+                    }
+                  }}
+                >
+                  {na ? "Restore" : "N/A"}
+                </button>
+              )}
+            </div>
+            {na && <small className="naReason">Excluded — {excluded[c]}</small>}
+            {editing === c && onToggleNA && (
+              <form
+                className="naForm"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!reason.trim()) return;
+                  onToggleNA(c, reason.trim());
+                  setEditing(null);
+                  setReason("");
+                }}
+              >
+                <input
+                  required
+                  aria-label={`Reason ${c} is not applicable`}
+                  placeholder="Why is this not applicable?"
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                />
+                <div className="naActions">
+                  <button type="submit" className="outline">
+                    Confirm N/A
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditing(null);
+                      setReason("");
+                    }}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
         );
       })}
     </section>
@@ -62,6 +137,11 @@ export function Findings({
   change,
   remove,
   ask,
+  adding: controlledAdding,
+  setAdding: setControlledAdding,
+  ai = false,
+  pendingAi = 0,
+  onEnableAi,
   children,
 }: {
   rows: Item[];
@@ -72,16 +152,26 @@ export function Findings({
   change: (i: Item) => void;
   remove: (id: number) => void;
   ask: (id: number) => void;
+  adding?: boolean;
+  setAdding?: (v: boolean) => void;
+  ai?: boolean;
+  pendingAi?: number;
+  onEnableAi?: () => void;
   children: React.ReactNode;
 }) {
-  const [adding, add] = useState(false);
+  const [localAdding, setLocalAdding] = useState(false);
+  const adding = controlledAdding ?? localAdding;
+  const add = setControlledAdding ?? setLocalAdding;
   const statuses = ["All", "Confirmed", "Unclear", "Missing"];
   const visible = rows.filter((i) => filter === "All" || i.status === filter);
+  const aiCount = rows.filter((i) => i.method === "model").length;
+  const nlpCount = rows.filter((i) => i.method === "spacy").length;
   return (
     <>
       <div className="line">
         <h2>Findings</h2>
         <button
+          type="button"
           className="primary"
           aria-expanded={adding}
           onClick={() => add(!adding)}
@@ -90,20 +180,39 @@ export function Findings({
           {adding ? "Close" : "Add finding"}
         </button>
       </div>
-      {adding && (
-        <div
-          className="adding"
-          onSubmit={() => {
-            setFilter("All");
-          }}
-        >
-          {children}
+      {(ai || aiCount > 0 || nlpCount > 0 || onEnableAi) && (
+        <div className="hybridStrip">
+          <small>Active detection:</small>
+          <span className="questionCat">
+            Rules ({rows.filter((i) => i.method === "rules" || !i.method).length})
+          </span>
+          {nlpCount > 0 && <span className="nlpTag">spaCy ({nlpCount})</span>}
+          {ai || aiCount > 0 ? (
+            <span className="aiTag">
+              Gemini AI ({aiCount}
+              {pendingAi > 0 ? ` · ${pendingAi} pending` : ""})
+            </span>
+          ) : onEnableAi ? (
+            <button
+              type="button"
+              className="outline"
+              style={{ padding: "2px 9px", fontSize: "12px", borderRadius: "999px" }}
+              onClick={onEnableAi}
+            >
+              Run Gemini AI
+            </button>
+          ) : (
+            <span className="questionCat">Gemini AI (Off)</span>
+          )}
         </div>
       )}
+      {adding && <div className="adding">{children}</div>}
       <div className="filters" aria-label="Filter findings">
         {statuses.map((s) => (
           <button
+            type="button"
             key={s}
+            data-status={s}
             aria-pressed={filter === s}
             onClick={() => setFilter(s)}
           >
@@ -134,13 +243,28 @@ export function Findings({
                 <Icon />
               </span>
               <div>
-                <b>{i.label}</b>
+                <b>
+                  {i.label}
+                  {i.method === "model" && (
+                    <span className="aiTag">Gemini AI</span>
+                  )}
+                  {i.method === "spacy" && (
+                    <span className="nlpTag">spaCy</span>
+                  )}
+                </b>
                 <p>
                   {i.answer
                     ? "Client answer — " + i.answer
                     : i.status === "Confirmed"
                       ? citedWork(i)
-                      : i.question}
+                      : i.quote && !i.question.includes(i.quote)
+                        ? "“" +
+                          (i.quote.length > 36
+                            ? i.quote.slice(0, 36) + "…"
+                            : i.quote) +
+                          "” · " +
+                          i.question
+                        : i.question}
                 </p>
               </div>
               <small className={i.status}>{i.status}</small>

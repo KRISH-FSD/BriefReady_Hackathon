@@ -12,6 +12,7 @@ export async function suggest(
   source: string,
   signal: AbortSignal,
   rows: Item[],
+  outgoingText = source,
 ) {
   const runId = crypto.randomUUID();
   const res = await fetch("/api/analyse?engine=" + engine, {
@@ -26,7 +27,7 @@ export async function suggest(
       version: 1,
       runId,
       sourceId: "request",
-      text: source,
+      text: outgoingText,
     }),
   });
   if (res.status === 504) throw new DOMException("Timeout", "AbortError");

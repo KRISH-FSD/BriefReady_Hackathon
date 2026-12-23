@@ -1,4 +1,4 @@
-import { checkReview } from "./aiErrors.ts";
+import { checkReview, invalidReviewError } from "./aiErrors.ts";
 import { verifiedDrafts } from "./drafts.ts";
 import type { Item } from "./analysis.ts";
 import { questionOptions } from "./questions.ts";
@@ -46,6 +46,7 @@ export async function refine(
   targets: Target[],
   signal: AbortSignal,
   rows: Item[],
+  outgoingText = source,
 ): Promise<Proposal[]> {
   const runId = crypto.randomUUID();
   const response = await fetch("/api/analyse?engine=questions", {
@@ -61,18 +62,23 @@ export async function refine(
       runId,
       sourceId: "request",
       dynamic: true,
-      text: source,
+      text: outgoingText,
       targets,
     }),
   });
   await checkReview(response, runId);
-  const data = await response.json();
-  if (data.version !== 1 || data.runId !== runId || data.ok !== true)
-    throw Error();
-  if ("drafts" in data)
-    return verifiedDrafts(source, targets, data.drafts, rows);
+  const data = await response.json().catch(() => null);
+  if (!data || data.version !== 1 || data.runId !== runId || data.ok !== true)
+    throw invalidReviewError();
+  if ("drafts" in data) {
+    try {
+      return verifiedDrafts(source, targets, data.drafts, rows);
+    } catch {
+      throw invalidReviewError();
+    }
+  }
   if (!Array.isArray(data.picks) || data.picks.length > targets.length)
-    throw Error();
+    throw invalidReviewError();
   const ids = new Set<number>();
   return data.picks.map(
     (p: { id: number; choice: number; reason: keyof typeof reasons }) => {
@@ -86,7 +92,7 @@ export async function refine(
         typeof p.reason !== "string" ||
         !Object.hasOwn(reasons, p.reason)
       )
-        throw Error();
+        throw invalidReviewError();
       ids.add(p.id);
       return {
         target,

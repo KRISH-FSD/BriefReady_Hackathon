@@ -742,8 +742,16 @@ export function analyse(text: string) {
   }
   return personalise(result);
 }
-export function resolved(items: Item[]) {
-  return categories.filter(
+export function applicableCategories(
+  excluded: Record<string, string> = {},
+) {
+  return categories.filter((c) => c === "Scope" || !excluded[c]?.trim());
+}
+export function resolved(
+  items: Item[],
+  excluded: Record<string, string> = {},
+) {
+  return applicableCategories(excluded).filter(
     (c) =>
       items.some((i) => !i.optional && i.category === c) &&
       items.every(

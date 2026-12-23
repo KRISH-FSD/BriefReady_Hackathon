@@ -1,27 +1,135 @@
 import { useState, useRef, useEffect } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { eligibleQuote } from "./context";
+import { SecurityCheck, useSecurityPreview } from "./SecurityCheck";
+import { DialogHeader, closeOnBackdrop } from "./dialog";
 import { suggest, type Engine } from "./provider";
 import type { Item } from "./analysis";
+
+export type NlpCandidate = { quote: string; method: "spacy" | "model" };
+
+export function NlpSuggestions({
+  quotes,
+  source,
+  rows,
+  accept,
+  dismiss,
+}: {
+  quotes: NlpCandidate[];
+  source: string;
+  rows: Item[];
+  accept: (item: Item) => void;
+  dismiss: (quote: string) => void;
+}) {
+  const [index, setIndex] = useState(0);
+  const visible = quotes.filter(
+    ({ quote }) =>
+      !rows.some((i) => i.quote === quote) && eligibleQuote(source, quote, rows),
+  );
+  if (!visible.length) return null;
+  const active = Math.min(index, visible.length - 1);
+  const { quote: q, method } = visible[active];
+  return (
+    <section className="nlpSuggestions" aria-label="NLP suggestions">
+      <div className="line nlpHeader">
+        <div>
+          <b>NLP suggestions ({visible.length})</b>
+          <small>Review one by one before confirming as a task.</small>
+        </div>
+        {visible.length > 1 && (
+          <div className="nlpPager">
+            <button
+              type="button"
+              aria-label="Previous NLP suggestion"
+              onClick={() =>
+                setIndex((active - 1 + visible.length) % visible.length)
+              }
+            >
+              <ChevronLeft />
+            </button>
+            <span>
+              {active + 1} / {visible.length}
+            </span>
+            <button
+              type="button"
+              aria-label="Next NLP suggestion"
+              onClick={() => setIndex((active + 1) % visible.length)}
+            >
+              <ChevronRight />
+            </button>
+          </div>
+        )}
+      </div>
+      <div className="nlpGrid">
+        <article key={q} className="nlpCard">
+          <div className="nlpMeta">
+            <small className="nlpBadge">
+              {method === "model" ? "AI suggestion" : "NLP suggestion"}
+            </small>
+            <p className="nlpQuote" title={q}>
+              “{q}”
+            </p>
+          </div>
+          <div className="nlpActions">
+            <button
+              type="button"
+              className="outline"
+              onClick={() =>
+                accept({
+                  id: Math.max(-1, ...rows.map((i) => i.id)) + 1,
+                  label: "Verified task",
+                  speaker: "client",
+                  evidence: [
+                    {
+                      sourceId: "request",
+                      quote: q,
+                      start: source.indexOf(q),
+                      end: source.indexOf(q) + q.length,
+                    },
+                  ],
+                  category: "Scope",
+                  quote: q,
+                  method,
+                  polarity: "include",
+                  start: source.indexOf(q),
+                  status: "Confirmed",
+                  task: true,
+                  question: "",
+                })
+              }
+            >
+              Confirm as task
+            </button>
+            <button type="button" onClick={() => dismiss(q)}>
+              Dismiss
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
+  );
+}
+
 export function LocalReview({
   cloud,
   source,
   rows,
-  accept,
   autoNlp,
   report,
+  setQuotes,
 }: {
   cloud: boolean;
   source: string;
   rows: Item[];
   autoNlp: boolean;
   report: (message: string) => void;
-  accept: (item: Item) => void;
+  setQuotes: React.Dispatch<React.SetStateAction<NlpCandidate[]>>;
 }) {
-  const [quotes, setQuotes] = useState<
-    { quote: string; method: "spacy" | "model" }[]
-  >([]);
   const [message, status] = useState("");
   const [busy, setBusy] = useState(false);
+  const [mask, setMask] = useState(true);
+  const [acknowledged, setAcknowledged] = useState(false);
+  const security = useSecurityPreview(source, mask, acknowledged);
   const controller = useRef<AbortController | null>(null);
 
   const consent = useRef<HTMLDialogElement>(null);
@@ -42,10 +150,9 @@ export function LocalReview({
         setQuotes(accepted);
         report(
           accepted.length
-            ? "Rules + spaCy · Review suggested tasks under Client request."
+            ? "Rules + spaCy · Review suggested tasks above Findings."
             : "Rules + spaCy · No extra tasks found.",
         );
-        if (accepted.length && panel.current) panel.current.open = true;
       })
       .catch(() => {
         if (controller.current === client)
@@ -78,7 +185,7 @@ export function LocalReview({
       setBusy(false);
       report("");
     };
-  }, [source, rows, initial, report]);
+  }, [source, rows, initial, report, setQuotes]);
   if (!["127.0.0.1", "localhost"].includes(location.hostname)) return null;
   async function run(engine: Engine) {
     if (engine === "gemini" && !cloud) return;
@@ -100,6 +207,7 @@ export function LocalReview({
         source,
         client.signal,
         rows,
+        engine === "gemini" ? security.outgoingText : source,
       );
       if (client.signal.aborted) return;
       setQuotes(accepted);
@@ -133,6 +241,7 @@ export function LocalReview({
       </p>
       <div className="line">
         <button
+          type="button"
           className="outline"
           disabled={busy}
           onClick={() => run("patterns")}
@@ -142,27 +251,58 @@ export function LocalReview({
       </div>
       {cloud && (
         <>
-          <button disabled={busy} onClick={() => consent.current?.showModal()}>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => consent.current?.showModal()}
+          >
             Preview Google Gemini request
           </button>
-          <dialog ref={consent} aria-label="Google Gemini preview">
-            <h3>Send to Google Gemini?</h3>
+          <dialog
+            ref={consent}
+            className="answerDialog"
+            aria-label="Google Gemini preview"
+            onClick={(e) => closeOnBackdrop(e, () => consent.current?.close())}
+          >
+            <DialogHeader
+              title="Send to Google Gemini?"
+              onClose={() => consent.current?.close()}
+            />
             <p>
               Only the text below will be shared with Google. Unpaid services
               may use it for product improvement and human review. Use samples
               or anonymised text only.
             </p>
-            <textarea readOnly value={source} aria-label="Outgoing text" />
-            <button onClick={() => consent.current?.close()}>Cancel</button>
-            <button
-              className="primary"
-              onClick={() => {
-                consent.current?.close();
-                run("gemini");
-              }}
-            >
-              Send once to Google
-            </button>
+            <SecurityCheck
+              hitsCount={security.hits.length}
+              summary={security.summary}
+              hasHighRisk={security.hasHighRisk}
+              mask={mask}
+              setMask={setMask}
+              acknowledged={acknowledged}
+              setAcknowledged={setAcknowledged}
+            />
+            <textarea
+              readOnly
+              value={security.outgoingText}
+              aria-label="Outgoing text"
+            />
+            <div className="answerButtons">
+              <button type="button" onClick={() => consent.current?.close()}>
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="primary"
+                disabled={!security.canSend}
+                onClick={() => {
+                  consent.current?.close();
+                  run("gemini");
+                }}
+              >
+                Send once to Google
+              </button>
+            </div>
           </dialog>
         </>
       )}
@@ -171,51 +311,6 @@ export function LocalReview({
         <button onClick={() => controller.current?.abort()}>Cancel</button>
       )}
       <p role="status">{message}</p>
-      {quotes
-        .filter(({ quote }) => !rows.some((i) => i.quote === quote))
-        .map(({ quote: q, method }) => (
-          <article key={q}>
-            <small>
-              {method === "model" ? "AI suggestion" : "NLP suggestion"}
-            </small>
-            <p>“{q}”</p>
-            <button
-              onClick={() =>
-                accept({
-                  id: Math.max(-1, ...rows.map((i) => i.id)) + 1,
-                  label: "Verified task",
-                  speaker: "client",
-                  evidence: [
-                    {
-                      sourceId: "request",
-                      quote: q,
-                      start: source.indexOf(q),
-                      end: source.indexOf(q) + q.length,
-                    },
-                  ],
-                  category: "Scope",
-                  quote: q,
-                  method,
-                  polarity: "include",
-                  start: source.indexOf(q),
-                  status: "Confirmed",
-                  task: true,
-                  question: "",
-                })
-              }
-            >
-              Confirm as task
-            </button>
-            <button
-              onClick={() => {
-                if (quotes.length === 1) report("");
-                setQuotes(quotes.filter((v) => v.quote !== q));
-              }}
-            >
-              Dismiss
-            </button>
-          </article>
-        ))}
     </details>
   );
 }

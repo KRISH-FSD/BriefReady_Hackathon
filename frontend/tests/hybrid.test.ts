@@ -64,3 +64,45 @@ test("only reviewed conflict pairs reopen tasks, answers remain private", async 
   );
   assert.equal(outputs(rows).Checklist.items.length, 2);
 });
+
+test("richer Gemini tasks supersede narrow overlapping fragments while exclusions stay blocked", async (t) => {
+  const source =
+    "Deliver complete source code, database, documentation and deployment support. No live trading.";
+  const rows = analyse(source);
+  const original = globalThis.fetch;
+  t.after(() => {
+    globalThis.fetch = original;
+  });
+  globalThis.fetch = async (_, opts) => {
+    const body = JSON.parse(String(opts?.body));
+    return Response.json({
+      ok: true,
+      version: 1,
+      runId: body.runId,
+      conflicts: [],
+      drafts: [],
+      ambiguities: [],
+      tasks: ["database", "documentation", "deployment support", "live trading"],
+    });
+  };
+  const choices = await requestReview(
+    source,
+    [],
+    rows,
+    new AbortController().signal,
+    true,
+  );
+  const taskQuotes = choices
+    .filter((c) => c.kind === "task")
+    .map((c) => c.quote);
+  assert.ok(taskQuotes.includes("database"));
+  assert.ok(taskQuotes.includes("documentation"));
+  assert.ok(taskQuotes.includes("deployment support"));
+  assert.ok(!taskQuotes.includes("live trading"));
+  const applied = applyReview(source, rows, choices);
+  const checklistQuotes = outputs(applied).Checklist.items.map((i) => i.quote);
+  assert.ok(checklistQuotes.includes("database"));
+  assert.ok(checklistQuotes.includes("documentation"));
+  assert.ok(checklistQuotes.includes("deployment support"));
+  assert.ok(!checklistQuotes.includes("support"));
+});

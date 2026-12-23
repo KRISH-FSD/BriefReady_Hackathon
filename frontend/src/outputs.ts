@@ -8,8 +8,13 @@ export function citedWork(i: Item) {
     return quoted(i.quote) + " " + quoted(extra);
   return quoted(i.quote);
 }
-export function outputs(rows: Item[]) {
-  const facts = rows.filter((i) => !i.optional);
+export function outputs(
+  rows: Item[],
+  notApplicable: Record<string, string> = {},
+) {
+  const facts = rows.filter(
+    (i) => !i.optional && !(!i.quote && notApplicable[i.category]?.trim()),
+  );
   const tasks = facts.filter(
     (i) => i.task && i.status === "Confirmed" && i.polarity !== "exclude",
   );
@@ -21,14 +26,19 @@ export function outputs(rows: Item[]) {
           : "") +
         i.answer
       : citedWork(i);
-  const lines = facts.map(
-    (i) =>
-      i.label +
-      " — " +
-      (i.status === "Confirmed"
-        ? fact(i)
-        : "To be confirmed" + (i.quote ? " (“" + i.quote + "”)" : "")),
-  );
+  const lines = [
+    ...facts.map(
+      (i) =>
+        i.label +
+        " — " +
+        (i.status === "Confirmed"
+          ? fact(i)
+          : "To be confirmed" + (i.quote ? " (“" + i.quote + "”)" : "")),
+    ),
+    ...Object.entries(notApplicable)
+      .filter(([, reason]) => reason.trim())
+      .map(([cat, reason]) => `${cat} — Not applicable (${reason.trim()})`),
+  ];
   const checklist = tasks.map((i) => {
     const context = facts.find(
       (r) =>
@@ -90,9 +100,10 @@ export function carryEdits(
   edits: Record<string, string>,
   before: Item[],
   after: Item[],
+  notApplicable: Record<string, string> = {},
 ) {
-  const old = outputs(before),
-    next = outputs(after);
+  const old = outputs(before, notApplicable),
+    next = outputs(after, notApplicable);
   const result = { ...edits };
   for (const title of ["Project brief", "Checklist"] as const) {
     const prev = old[title],

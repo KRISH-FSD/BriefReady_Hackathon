@@ -118,9 +118,19 @@ export function riskReason(item: Item) {
 }
 
 // Verify both boundaries and context for manually supplied and provider quotes.
-export function eligibleQuote(source: string, quote: string, rows: Item[]) {
-  const start = source.indexOf(quote);
-  if (!quote.trim() || start < 0 || source.lastIndexOf(quote) !== start)
+export function eligibleQuote(
+  source: string,
+  quote: string,
+  rows: Item[],
+  at?: number,
+) {
+  const start = at ?? source.indexOf(quote);
+  if (
+    !quote.trim() ||
+    start < 0 ||
+    source.slice(start, start + quote.length) !== quote ||
+    (at === undefined && source.lastIndexOf(quote) !== start)
+  )
     return false;
   const end = start + quote.length;
   if (
@@ -161,6 +171,15 @@ export function eligibleQuote(source: string, quote: string, rows: Item[]) {
       (e) =>
         e.start < end &&
         e.start + e.quote.length > start &&
+        !(
+          i.method === "rules" &&
+          i.task &&
+          i.status === "Confirmed" &&
+          !i.answer &&
+          start <= e.start &&
+          end >= e.start + e.quote.length &&
+          quote.length > e.quote.length
+        ) &&
         (i.task ||
           ["Fields", "Field", "Business objective", "Device support"].includes(
             i.label,

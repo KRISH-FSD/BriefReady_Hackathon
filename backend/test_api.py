@@ -299,3 +299,17 @@ def test_gemini_safe_errors(monkeypatch):
                           headers={"X-BriefReady-Consent":"test"})
         assert res.status_code == status
         assert res.json() == dict(ok=False, version=1, runId="test", code=label)
+
+
+def test_cloud_blocks_raw_secrets(monkeypatch):
+    monkeypatch.setenv("GEMINI_ENABLED", "true")
+    monkeypatch.setenv("GEMINI_API_KEY", "test-only")
+    app.recent.clear()
+    secret_text = "Build portal with AIzaSyDummyKeyValue1234567890123"
+    res = client.post(
+        url + "?engine=review",
+        json={**body, "text": secret_text, "targets": []},
+        headers={"X-BriefReady-Consent": "test"},
+    )
+    assert res.status_code == 400
+    assert res.json()["code"] == "INVALID"

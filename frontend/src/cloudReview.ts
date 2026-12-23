@@ -1,4 +1,4 @@
-import { checkReview } from "./aiErrors.ts";
+import { checkReview, invalidReviewError } from "./aiErrors.ts";
 import { metadataOnly } from "./provider.ts";
 import type { Item } from "./analysis.ts";
 import { clauses } from "./clauses.ts";
@@ -40,8 +40,8 @@ export function reviewInput(
         r.quote.length <= 150 &&
         r.quote === r.quote.trim() &&
         r.start >= 0 &&
-        text.indexOf(r.quote) === r.start &&
-        text.lastIndexOf(r.quote) === r.start &&
+        text.indexOf(r.quote) >= 0 &&
+        text.indexOf(r.quote) === text.lastIndexOf(r.quote) &&
         r.evidence?.length === 1 &&
         r.evidence[0].sourceId === "request" &&
         r.evidence[0].quote === r.quote &&
@@ -131,8 +131,9 @@ export async function requestReview(
   rows: Item[],
   signal: AbortSignal,
   checkPhrases = false,
+  outgoingText = source,
 ): Promise<Choice[]> {
-  const input = reviewInput(source, targets, rows, checkPhrases);
+  const input = reviewInput(outgoingText, targets, rows, checkPhrases);
   const runId = crypto.randomUUID();
   const res = await fetch("/api/analyse?engine=review", {
     method: "POST",
@@ -150,54 +151,67 @@ export async function requestReview(
     }),
   });
   await checkReview(res, runId);
-  const data = await res.json();
+  const data = await res.json().catch(() => null);
   if (data?.ok !== true || data.runId !== runId || data.version !== 1)
-    throw Error();
-  const drafts = verifiedDrafts(source, targets, data.drafts, rows);
-  const choices: Choice[] = conflicts(input, data.conflicts);
-  const parts = [...clauses(source)];
-  const overlaps = (q: string) => {
-    const start = source.indexOf(q),
-      end = start + q.length;
-    return (
-      rows.some(
-        (r) => r.quote && r.start < end && r.start + r.quote.length > start,
-      ) ||
-      choices.some(
-        (c) =>
-          c.kind !== "question" && (c.quote.includes(q) || q.includes(c.quote)),
+    throw invalidReviewError();
+  try {
+    const drafts = verifiedDrafts(source, targets, data.drafts, rows);
+    const choices: Choice[] = conflicts(input, data.conflicts);
+    const parts = [...clauses(source)];
+    const overlaps = (q: string) => {
+      const start = source.indexOf(q),
+        end = start + q.length;
+      return (
+        rows.some(
+          (r) =>
+            !r.optional &&
+            r.quote &&
+            ((r.start <= start && r.start + r.quote.length >= end) ||
+              ((r.polarity === "exclude" || !!r.conflict) &&
+                r.start < end &&
+                r.start + r.quote.length > start)),
+        ) ||
+        choices.some(
+          (c) =>
+            c.kind !== "question" &&
+            (c.quote.includes(q) || q.includes(c.quote)),
+        )
+      );
+    };
+    for (const quote of validSpans(source, data.ambiguities, 12)) {
+      if (
+        overlaps(quote) ||
+        parts.some(
+          (p) =>
+            p.s.includes(quote) &&
+            /\b(?:no|not|without|exclude|never|ignore)\b/i.test(p.s),
+        )
       )
-    );
-  };
-  for (const quote of validSpans(source, data.ambiguities, 5)) {
-    if (
-      overlaps(quote) ||
-      parts.some(
-        (p) =>
-          p.s.includes(quote) &&
-          /\b(?:no|not|without|exclude|never|ignore)\b/i.test(p.s),
+        continue;
+      choices.push({ kind: "ambiguity", quote });
+    }
+    for (const quote of validSpans(source, data.tasks, 25).sort(
+      (a, b) => b.length - a.length,
+    )) {
+      const part = parts.find((p) => p.s.includes(quote))!;
+      const start = part.s.indexOf(quote);
+      if (
+        overlaps(quote) ||
+        metadataOnly(quote) ||
+        !eligibleQuote(source, quote, rows) ||
+        scopeRole(part.s, start, start + quote.length) !== "requested" ||
+        /\b(?:estimate|quote|cost|budget|deadline|tomorrow|please)\b/i.test(
+          quote,
+        )
       )
-    )
-      continue;
-    choices.push({ kind: "ambiguity", quote });
+        continue;
+      choices.push({ kind: "task", quote });
+    }
+    for (const proposal of drafts) choices.push({ kind: "question", proposal });
+    return choices;
+  } catch {
+    throw invalidReviewError();
   }
-  for (const quote of validSpans(source, data.tasks, 10).sort(
-    (a, b) => b.length - a.length,
-  )) {
-    const part = parts.find((p) => p.s.includes(quote))!;
-    const start = part.s.indexOf(quote);
-    if (
-      overlaps(quote) ||
-      metadataOnly(quote) ||
-      !eligibleQuote(source, quote, rows) ||
-      scopeRole(part.s, start, start + quote.length) !== "requested" ||
-      /\b(?:estimate|quote|cost|budget|deadline|tomorrow|please)\b/i.test(quote)
-    )
-      continue;
-    choices.push({ kind: "task", quote });
-  }
-  for (const proposal of drafts) choices.push({ kind: "question", proposal });
-  return choices;
 }
 
 export function applyReview(source: string, rows: Item[], selected: Choice[]) {
@@ -249,7 +263,19 @@ export function applyReview(source: string, rows: Item[], selected: Choice[]) {
     )
       continue;
     if (task)
-      updated = updated.filter((i) => !(i.task && i.status === "Missing"));
+      updated = updated.filter(
+        (i) =>
+          !(i.task && i.status === "Missing") &&
+          !(
+            i.method === "rules" &&
+            i.task &&
+            i.status === "Confirmed" &&
+            !i.answer &&
+            i.quote.length < quote.length &&
+            i.start >= start &&
+            i.start + i.quote.length <= start + quote.length
+          ),
+      );
     updated.push({
       id: next++,
       method: "model",

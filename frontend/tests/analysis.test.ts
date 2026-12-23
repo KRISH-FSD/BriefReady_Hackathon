@@ -1,6 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { analyse, resolved, answer } from "../src/analysis.ts";
+import {
+  analyse,
+  applicableCategories,
+  resolved,
+  answer,
+} from "../src/analysis.ts";
+import { outputs } from "../src/outputs.ts";
 test("clarification closes categories only when complete", () => {
   const text =
     "Build a modern three-page site by June 10. We’ll supply the copy. No online payments.";
@@ -100,4 +106,18 @@ test("background, unbounded scope and negative answers", () => {
   assert.ok(items.some((i) => i.label === "Scope limits"));
   const login = analyse("Add login. No login.").find((i) => i.task)!;
   assert.equal(answer(login, "No login for launch").task, false);
+});
+test("explicit N/A exclusions adjust denominator while keeping Scope mandatory", () => {
+  const rows = analyse(
+    "Build a modern three-page site by June 10. We’ll supply the copy. No online payments.",
+  );
+  const excluded = { Acceptance: "No formal acceptance testing needed", Scope: "ignored" };
+  assert.equal(applicableCategories(excluded).length, 5);
+  assert.ok(applicableCategories(excluded).includes("Scope"));
+  assert.equal(resolved(rows, excluded).length, 3);
+  const briefLines = outputs(rows, excluded)["Project brief"].lines;
+  assert.ok(
+    briefLines.includes("Acceptance — Not applicable (No formal acceptance testing needed)"),
+  );
+  assert.ok(!briefLines.includes("Approval — To be confirmed"));
 });

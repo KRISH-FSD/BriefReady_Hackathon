@@ -10,7 +10,11 @@ const messages = new Map([
   ["TOO_LARGE", "The request is too large. Shorten it and try again."],
 ]);
 
-class ReviewError extends Error {}
+export class ReviewError extends Error {}
+
+export function invalidReviewError() {
+  return new ReviewError(messages.get("INVALID_OUTPUT")!);
+}
 
 export async function checkReview(response: Response, runId: string) {
   if (response.ok) return;

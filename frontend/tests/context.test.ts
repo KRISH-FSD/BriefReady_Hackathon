@@ -91,4 +91,10 @@ test("manual and provider evidence must be unique and eligible", () => {
       analyse("Build custom reports"),
     ),
   );
+  const repeated = "No reports. Add custom reports.";
+  assert.equal(eligibleQuote(repeated, "reports", analyse(repeated)), false);
+  assert.equal(eligibleQuote(repeated, "reports", analyse(repeated), 3), false);
+  assert.ok(
+    eligibleQuote(repeated, "reports", analyse(repeated), repeated.lastIndexOf("reports")),
+  );
 });

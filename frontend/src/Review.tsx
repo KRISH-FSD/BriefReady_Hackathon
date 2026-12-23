@@ -1,22 +1,34 @@
 import { citedWork } from "./outputs.ts";
 import { AiReview } from "./AiReview";
 import { QuestionReview } from "./QuestionReview";
-import { eligibleQuote } from "./context.ts";
+import { eligibleQuote, riskReason } from "./context.ts";
+import { DialogHeader, closeOnBackdrop } from "./dialog";
 import { ClientReplies } from "./ClientReplies";
 import { additional } from "./decisions.ts";
 import { Findings, Readiness } from "./Dashboard";
 import "./dashboard.css";
 import { Pencil, FileText } from "lucide-react";
-import { LocalReview } from "./LocalReview";
+import {
+  LocalReview,
+  NlpSuggestions,
+  type NlpCandidate,
+} from "./LocalReview";
 import { useState, useReducer, useRef, useLayoutEffect } from "react";
-import { analyse, answer, resolved, type Item } from "./analysis";
-import { Undo2, Redo2, Copy, ArrowUp, ArrowDown } from "lucide-react";
+import {
+  analyse,
+  answer,
+  applicableCategories,
+  resolved,
+  type Item,
+} from "./analysis";
+import { Undo2, Redo2, Copy, ArrowUp, ArrowDown, Sparkles } from "lucide-react";
 import { outputs, carryEdits, reconcile } from "./outputs.ts";
 type Draft = {
   source: string;
   rows: Item[];
   edits: Record<string, string>;
   notes: string;
+  notApplicable: Record<string, string>;
 };
 type History = { past: Draft[]; now: Draft; future: Draft[] };
 function reduce(h: History, a: Partial<Draft> | "undo" | "redo"): History {
@@ -40,18 +52,35 @@ function reduce(h: History, a: Partial<Draft> | "undo" | "redo"): History {
     now: {
       ...h.now,
       ...a,
-      ...(a.rows ? { edits: carryEdits(h.now.edits, h.now.rows, a.rows) } : {}),
+      ...(a.rows
+        ? {
+            edits: carryEdits(
+              h.now.edits,
+              h.now.rows,
+              a.rows,
+              a.notApplicable ?? h.now.notApplicable,
+            ),
+          }
+        : {}),
     },
     past: [...h.past, h.now].slice(-20),
     future: [],
   };
 }
-function CopyText({ text, title }: { text: string; title: string }) {
+function CopyText({
+  text,
+  title,
+  secondary = false,
+}: {
+  text: string;
+  title: string;
+  secondary?: boolean;
+}) {
   const [msg, set] = useState("");
   return (
     <>
       <button
-        className="primary"
+        className={secondary ? "outline" : "primary"}
         disabled={!text}
         onClick={async () => {
           try {
@@ -159,12 +188,13 @@ function AnswerDialog({
       ref={ref}
       aria-labelledby="answerTitle"
       aria-describedby="answerPrompt"
+      onClick={(e) => closeOnBackdrop(e, close)}
       onCancel={(e) => {
         e.preventDefault();
         close();
       }}
     >
-      <h2 id="answerTitle">{item.label}</h2>
+      <DialogHeader title={item.label} titleId="answerTitle" onClose={close} />
       {item.quote && <blockquote>{citedWork(item)}</blockquote>}
       <p id="answerPrompt">
         {item.question || "What has the client confirmed?"}
@@ -178,12 +208,39 @@ function Source({
   rows,
   focus,
   select,
+  onPick,
 }: {
   source: string;
   rows: Item[];
   focus: number;
   select: (id: number) => void;
+  onPick?: (picked: { quote: string; start: number } | null) => void;
 }) {
+  const host = useRef<HTMLParagraphElement>(null);
+  function captureSelection() {
+    if (!onPick) return;
+    const sel = window.getSelection();
+    const el = host.current;
+    if (!sel || !el || sel.rangeCount === 0 || sel.isCollapsed) {
+      onPick(null);
+      return;
+    }
+    const range = sel.getRangeAt(0);
+    if (!el.contains(range.startContainer) || !el.contains(range.endContainer)) {
+      onPick(null);
+      return;
+    }
+    const pre = document.createRange();
+    pre.selectNodeContents(el);
+    pre.setEnd(range.startContainer, range.startOffset);
+    const raw = range.toString();
+    const lead = raw.length - raw.trimStart().length;
+    const quote = raw.trim();
+    const start = pre.toString().length + lead;
+    if (quote && source.slice(start, start + quote.length) === quote)
+      onPick({ quote, start });
+    else onPick(null);
+  }
   const selected = rows.find((i) => i.id === focus);
   const spans = rows
     .filter((i) => i.quote)
@@ -204,7 +261,12 @@ function Source({
     ]),
   ].sort((a, b) => a - b);
   return (
-    <p className="source">
+    <p
+      ref={host}
+      className="source"
+      onMouseUp={captureSelection}
+      onKeyUp={captureSelection}
+    >
       {points.slice(0, -1).map((p, j) => {
         const matches = spans.filter(
           (i) => i.start <= p && i.start + i.quote.length > p,
@@ -224,7 +286,17 @@ function Source({
             }}
             key={p}
             data-source={matches[0].id}
-            aria-label={word + " — " + matches[0].status}
+            data-method={matches[0].method}
+            aria-label={
+              word +
+              " — " +
+              matches[0].status +
+              (matches[0].method === "model"
+                ? " · Gemini AI"
+                : matches[0].method === "spacy"
+                  ? " · spaCy"
+                  : "")
+            }
             className={
               matches.some((m) => m.id === focus) ? "lit" : matches[0].status
             }
@@ -248,40 +320,68 @@ export function Review({
   source: initial,
   autoNlp,
   ai,
+  cloudReady = ai,
   back,
 }: {
   source: string;
   autoNlp: boolean;
   ai: boolean;
+  cloudReady?: boolean;
   back: () => void;
 }) {
   const [h, dispatch] = useReducer(reduce, initial, (s) => ({
-    now: { source: s, rows: analyse(s), edits: {}, notes: "" },
+    now: {
+      source: s,
+      rows: analyse(s),
+      edits: {},
+      notes: "",
+      notApplicable: {},
+    },
     past: [],
     future: [],
   }));
-  const { source, rows, edits, notes } = h.now;
+  const { source, rows, edits, notes, notApplicable } = h.now;
   const [tab, show] = useState("Review"),
     [focus, select] = useState(-1),
     [quote, setQuote] = useState(""),
+    [quoteAt, setQuoteAt] = useState<number | undefined>(undefined),
+    [picked, setPicked] = useState<{ quote: string; start: number } | null>(
+      null,
+    ),
+    [adding, setAdding] = useState(false),
+    [kind, setKind] = useState<"Confirmed" | "Unclear" | "Exclusion">(
+      "Confirmed",
+    ),
     [label, setLabel] = useState(""),
-    [task, setTask] = useState(false);
+    [task, setTask] = useState(false),
+    [addingError, setAddingError] = useState("");
   const ref = useRef<HTMLElement>(null);
   const [filter, setFilter] = useState("All"),
     [reading, setReading] = useState(false);
-  const open = rows.filter((i) => !i.optional && i.status !== "Confirmed"),
+  const open = rows.filter(
+      (i) =>
+        !i.optional &&
+        i.status !== "Confirmed" &&
+        !(!i.quote && notApplicable[i.category]),
+    ),
     tasks = rows.filter((i) => i.task && i.status === "Confirmed");
-  const closed = resolved(rows);
+  const applicable = applicableCategories(notApplicable);
+  const closed = resolved(rows, notApplicable);
+  const percent = applicable.length
+    ? Math.round((100 * closed.length) / applicable.length)
+    : 0;
   const suggestions = additional(rows).filter(
     ([, , label]) => !rows.some((i) => i.label === label),
   );
-  const [all, expand] = useState(false);
+  const [aiActive, setAiActive] = useState(ai);
   const [preview, setPreview] = useState(ai);
   const [run, rerun] = useState(0);
   const [nlpStatus, report] = useState("");
+  const [nlpQuotes, setNlpQuotes] = useState<NlpCandidate[]>([]);
   const [replacement, setReplacement] = useState("");
   const requestDialog = useRef<HTMLDialogElement>(null);
   const [suggested, setSuggested] = useState("");
+  const [pendingAi, setPendingAi] = useState(0);
   const milestones = rows
     .filter((i) => i.category === "Deadline" && (i.quote || i.answer))
     .sort((a, b) => a.start - b.start);
@@ -355,22 +455,34 @@ export function Review({
   }
   const fact = (i: Item) =>
     i.answer ? "Client answer — " + i.answer : citedWork(i);
-  const rendered = outputs(rows);
+  const rendered = outputs(rows, notApplicable);
   const generated = rendered["Project brief"].lines.join("\n");
   const checklist = rendered.Checklist.lines.join("\n");
-  const questions = [
+  const questionList = [
     ...new Set(
       open.filter((i) => !i.skip && i.question.trim()).map((i) => i.question),
     ),
-  ]
-    .slice(0, all ? undefined : 5)
-    .join("\n");
+  ];
+  const questions = questionList.join("\n");
+  const clientMessage = questionList.length
+    ? "Hi! Before we begin, could you please confirm a few details?\n\n" +
+      questionList.map((q, idx) => `${idx + 1}. ${q}`).join("\n")
+    : "";
   function editor(title: string, base: string) {
     const key = title + base;
     const draft = edits[key] ?? base;
     return (
-      <article>
-        <h3>{title}</h3>
+      <article className="briefCard">
+        <div className="line briefCardHead">
+          <h3>{title}</h3>
+          <CopyText
+            secondary
+            title={title.toLowerCase()}
+            text={
+              draft === base ? base : "Reviewer draft — verify changes\n" + draft
+            }
+          />
+        </div>
         <textarea
           className="long"
           aria-label={title}
@@ -380,23 +492,18 @@ export function Review({
           }
         />
         {draft !== base && (
-          <>
-            <p>
+          <div className="line briefEdited">
+            <small>
               Edited by you. Check new wording against the client’s message.
-            </p>
+            </small>
             <button
+              className="outline"
               onClick={() => dispatch({ edits: { ...edits, [key]: base } })}
             >
               Restore generated text
             </button>
-          </>
+          </div>
         )}
-        <CopyText
-          title={title.toLowerCase()}
-          text={
-            draft === base ? base : "Reviewer draft — verify changes\n" + draft
-          }
-        />
       </article>
     );
   }
@@ -405,9 +512,16 @@ export function Review({
       <dialog
         className="answerDialog"
         ref={requestDialog}
-        aria-label="Edit request"
+        aria-labelledby="editRequestTitle"
+        onClick={(e) =>
+          closeOnBackdrop(e, () => requestDialog.current?.close())
+        }
       >
-        <h2>Edit request</h2>
+        <DialogHeader
+          title="Edit request"
+          titleId="editRequestTitle"
+          onClose={() => requestDialog.current?.close()}
+        />
         <p>
           Recheck this project. Review changes to scope before copying. You can
           undo this update.
@@ -419,27 +533,36 @@ export function Review({
           onChange={(e) => setReplacement(e.target.value)}
         />
         <p>{replacement.length} / 10,000</p>
-        <button
-          disabled={!replacement.trim() || replacement.length > 10000}
-          className="primary"
-          onClick={() => {
-            requestDialog.current?.close();
-            setPreview(ai);
-            rerun((n) => n + 1);
-            dispatch({
-              source: replacement,
-              rows: reconcile(rows, replacement),
-            });
-            show("Review");
-            setFilter("All");
-            select(-1);
-            setReading(false);
-          }}
-        >
-          Reanalyse
-        </button>
-        <button onClick={() => requestDialog.current?.close()}>Cancel</button>
-        <button onClick={back}>Start over</button>
+        <div className="answerButtons">
+          <button type="button" onClick={back}>
+            Start over
+          </button>
+          <button
+            type="button"
+            onClick={() => requestDialog.current?.close()}
+          >
+            Cancel
+          </button>
+          <button
+            disabled={!replacement.trim() || replacement.length > 10000}
+            className="primary"
+            onClick={() => {
+              requestDialog.current?.close();
+              setPreview(ai);
+              rerun((n) => n + 1);
+              dispatch({
+                source: replacement,
+                rows: reconcile(rows, replacement),
+              });
+              show("Review");
+              setFilter("All");
+              select(-1);
+              setReading(false);
+            }}
+          >
+            Reanalyse
+          </button>
+        </div>
       </dialog>
       {current && (
         <AnswerDialog
@@ -465,13 +588,13 @@ export function Review({
           onClick={() => {
             setReading(true);
             requestAnimationFrame(() =>
-              ref.current
+              ref.current?.parentElement
                 ?.querySelector("section.readiness")
                 ?.scrollIntoView({ block: "nearest" }),
             );
           }}
         >
-          {Math.round((100 * closed.length) / 6)}% ready
+          {percent}% ready
         </button>
         <button
           onClick={() => {
@@ -482,6 +605,19 @@ export function Review({
           <Pencil />
           Edit request
         </button>
+        {cloudReady && !aiActive && (
+          <button
+            type="button"
+            className="geminiBtn"
+            onClick={() => {
+              setAiActive(true);
+              setPreview(true);
+            }}
+          >
+            <Sparkles />
+            Review with Gemini AI
+          </button>
+        )}
         <button
           aria-label="Undo"
           disabled={!h.past.length}
@@ -497,14 +633,15 @@ export function Review({
           <Redo2 />
         </button>
       </div>
-      {ai && (
+      {aiActive && (
         <AiReview
           checkPhrases={autoNlp}
-          key={JSON.stringify([run, source, rows])}
+          key={run + ":" + source}
           preview={preview}
           close={() => setPreview(false)}
           source={source}
           rows={rows}
+          onPending={setPendingAi}
           save={(updated) => dispatch({ rows: updated })}
         />
       )}
@@ -542,54 +679,92 @@ export function Review({
             <h3>
               <FileText /> Client request
             </h3>
-            <Source source={source} rows={rows} focus={focus} select={jump} />
+            <Source
+              source={source}
+              rows={rows}
+              focus={focus}
+              select={jump}
+              onPick={setPicked}
+            />
+            {picked && (
+              <div className="line selectionBar">
+                <small>
+                  Selected: “
+                  {picked.quote.length > 42
+                    ? picked.quote.slice(0, 42) + "…"
+                    : picked.quote}
+                  ”
+                </small>
+                <button
+                  type="button"
+                  className="outline"
+                  onClick={() => {
+                    setQuote(picked.quote);
+                    setQuoteAt(picked.start);
+                    setKind("Confirmed");
+                    setTask(true);
+                    setReading(false);
+                    show("Review");
+                    setAdding(true);
+                  }}
+                >
+                  Tag selection
+                </button>
+              </div>
+            )}
             <LocalReview
-              cloud={ai}
+              cloud={aiActive}
               key={run}
               autoNlp={autoNlp}
               report={report}
               source={source}
               rows={rows}
-              accept={(item) =>
-                dispatch({
-                  rows: [
-                    ...rows.filter((i) => !(i.task && i.status === "Missing")),
-                    item,
-                  ],
-                })
-              }
+              setQuotes={setNlpQuotes}
             />
           </section>
-          <Readiness
-            closed={closed}
-            go={(category) => {
-              const row =
-                rows.find(
-                  (i) =>
-                    !i.optional &&
-                    i.category === category &&
-                    i.status !== "Confirmed",
-                ) ?? rows.find((i) => !i.optional && i.category === category);
-              if (row) jump(row.id);
-              else {
-                show("Review");
-                setReading(false);
-                setFilter("All");
-              }
-            }}
-          />
-          <small>Temporary review · Copy your work before refreshing.</small>
         </aside>
         <section className="panel results">
+          {nlpStatus && <small role="status">{nlpStatus}</small>}
+          {aiActive && pendingAi > 0 && (
+            <div className="line aiPendingBanner">
+              <small>
+                <strong>Gemini AI</strong> found {pendingAi} new{" "}
+                {pendingAi === 1 ? "suggestion" : "suggestions"} above ready to
+                review and apply.
+              </small>
+              <button
+                type="button"
+                className="outline"
+                onClick={() =>
+                  document
+                    .getElementById("ai-review-panel")
+                    ?.scrollIntoView({ behavior: "smooth", block: "nearest" })
+                }
+              >
+                Review AI suggestions
+              </button>
+            </div>
+          )}
           {tab === "Review" ? (
             <>
-              {nlpStatus && <small role="status">{nlpStatus}</small>}
               <Findings
                 rows={rows.filter((i) => !i.optional)}
                 focus={focus}
                 filter={filter}
                 setFilter={setFilter}
                 showSource={showSource}
+                adding={adding}
+                setAdding={setAdding}
+                ai={aiActive}
+                pendingAi={pendingAi}
+                onEnableAi={
+                  cloudReady && !aiActive
+                    ? () => {
+                        setAiActive(true);
+                        setPreview(true);
+                      }
+                    : undefined
+                }
                 ask={(id) => {
                   setSuggested("");
                   ask(id);
@@ -602,25 +777,40 @@ export function Review({
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
-                    const start = source.indexOf(quote);
+                    const trimmed = quote.trim();
+                    const start =
+                      quoteAt !== undefined &&
+                      source.slice(quoteAt, quoteAt + quote.length) === quote
+                        ? quoteAt
+                        : source.indexOf(quote);
+                    const unique =
+                      quoteAt !== undefined ||
+                      source.lastIndexOf(quote) === start;
                     if (
                       start < 0 ||
-                      !quote.trim() ||
-                      source.lastIndexOf(quote) !== start ||
-                      !eligibleQuote(source, quote, rows)
-                    )
-                      return alert(
-                        "Use a unique client phrase for new work. Resolve any uncertainty or exclusions in Findings first.",
+                      !trimmed ||
+                      !unique ||
+                      (kind === "Confirmed" &&
+                        !eligibleQuote(source, quote, rows, quoteAt))
+                    ) {
+                      setAddingError(
+                        "Select text from the request or paste a unique client phrase. Resolve any uncertainty or exclusions in Findings first.",
                       );
+                      return;
+                    }
+                    setAddingError("");
+                    const isExclusion = kind === "Exclusion";
+                    const isUnclear = kind === "Unclear";
+                    const asTask = kind === "Confirmed" && task;
                     dispatch({
                       rows: [
                         ...rows.filter(
-                          (i) => !(task && i.task && i.status === "Missing"),
+                          (i) => !(asTask && i.task && i.status === "Missing"),
                         ),
                         {
                           speaker: "client",
                           method: "reviewer",
-                          polarity: "include",
+                          polarity: isExclusion ? "exclude" : "include",
                           evidence: [
                             {
                               sourceId: "request",
@@ -630,21 +820,48 @@ export function Review({
                             },
                           ],
                           id: Math.max(-1, ...rows.map((i) => i.id)) + 1,
-                          category: "Scope",
+                          category: isUnclear ? "Details" : "Scope",
                           quote,
                           start,
-                          label: label.trim() || "Additional scope",
-                          status: "Confirmed",
-                          question: "",
-                          task,
+                          label:
+                            label.trim() ||
+                            (isExclusion
+                              ? "Exclusion"
+                              : isUnclear
+                                ? "Needs clarification"
+                                : "Additional scope"),
+                          status: isUnclear ? "Unclear" : "Confirmed",
+                          question: isUnclear
+                            ? "Could you clarify “" + quote + "”?"
+                            : "",
+                          task: asTask,
                         },
                       ],
                     });
                     setQuote("");
+                    setQuoteAt(undefined);
+                    setPicked(null);
                     setLabel("");
+                    setAddingError("");
+                    setFilter("All");
+                    setAdding(false);
                   }}
                 >
                   <h3>Add verified evidence</h3>
+                  <select
+                    aria-label="Classification"
+                    value={kind}
+                    onChange={(e) => {
+                      setKind(
+                        e.target.value as "Confirmed" | "Unclear" | "Exclusion",
+                      );
+                      setAddingError("");
+                    }}
+                  >
+                    <option value="Confirmed">Confirmed requirement</option>
+                    <option value="Unclear">Unclear — needs clarification</option>
+                    <option value="Exclusion">Confirmed exclusion</option>
+                  </select>
                   <input
                     aria-label="Finding label"
                     placeholder="Label"
@@ -654,19 +871,43 @@ export function Review({
                   <input
                     required
                     aria-label="Exact quote"
-                    placeholder="Exact quote"
+                    placeholder="Exact quote (or select text on the left)"
                     value={quote}
-                    onChange={(e) => setQuote(e.target.value)}
+                    onChange={(e) => {
+                      setQuote(e.target.value);
+                      setQuoteAt(undefined);
+                      setAddingError("");
+                    }}
                   />
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={task}
-                      onChange={() => setTask(!task)}
-                    />
-                    Add as task
-                  </label>
-                  <button className="outline">Add finding</button>
+                  {kind === "Confirmed" && (
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={task}
+                        onChange={() => setTask(!task)}
+                      />
+                      Add as task
+                    </label>
+                  )}
+                  {addingError && (
+                    <small className="formError" role="alert">
+                      {addingError}
+                    </small>
+                  )}
+                  <div className="addingActions">
+                    <button type="submit" className="outline">
+                      Add finding
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAddingError("");
+                        setAdding(false);
+                      }}
+                    >
+                      Cancel
+                    </button>
+                  </div>
                 </form>
               </Findings>
               {(suggestions.length > 0 || rows.some((i) => i.optional)) && (
@@ -717,64 +958,134 @@ export function Review({
             </>
           ) : tab === "Questions" ? (
             <>
-              <div className="line">
-                <h2>Client questions</h2>
-                <CopyText title="questions" text={questions} />
+              <div className="line questionsHeader">
+                <div>
+                  <h2>Client questions</h2>
+                  <p className="questionsSub">
+                    Ordered by readiness impact · Confirm answers here or copy
+                    to send.
+                  </p>
+                </div>
+                <div className="copyGroup">
+                  <CopyText secondary title="questions" text={questions} />
+                  <CopyText title="client message" text={clientMessage} />
+                </div>
               </div>
-              <QuestionReview
-                cloud={ai}
-                source={source}
-                rows={rows}
-                apply={(updated) => dispatch({ rows: updated })}
-              />
-              {!open.length && <p>All questions resolved.</p>}
-              {open.length > 0 && (
-                <ClientReplies
-                  key={source}
+              <div className="questionTools">
+                <QuestionReview
+                  cloud={aiActive}
+                  source={source}
                   rows={rows}
-                  review={(id, value) => {
-                    setSuggested(value);
-                    ask(id);
-                  }}
+                  apply={(updated) => dispatch({ rows: updated })}
                 />
-              )}
-              {open.length > 5 && (
-                <button onClick={() => expand(!all)}>
-                  {all
-                    ? "Show top five"
-                    : "Show all " + open.length + " questions"}
-                </button>
-              )}
-              {(all ? open : open.slice(0, 5)).map((i) => (
-                <article key={i.id}>
-                  <div className="line">
-                    <b>{i.label}</b>
-                    <button aria-label="Move up" onClick={() => move(i, -1)}>
-                      <ArrowUp />
-                    </button>
-                    <button aria-label="Move down" onClick={() => move(i, 1)}>
-                      <ArrowDown />
-                    </button>
-                    <button onClick={() => change({ ...i, skip: !i.skip })}>
-                      {i.skip ? "Include" : "Skip"}
-                    </button>
-                  </div>
-                  {i.quote && <p>{citedWork(i)}</p>}
-                  <textarea
-                    aria-label={"Question for " + i.label}
-                    value={i.question}
-                    onChange={(e) => change({ ...i, question: e.target.value })}
+                {open.length > 0 && (
+                  <ClientReplies
+                    key={source}
+                    rows={rows}
+                    review={(id, value) => {
+                      setSuggested(value);
+                      ask(id);
+                    }}
                   />
+                )}
+              </div>
+              {!open.length && (
+                <p className="questionsEmpty">All questions resolved.</p>
+              )}
+              {open.length > 0 && (
+                <div className="line questionsBar">
+                  <small>
+                    Showing all {open.length} open{" "}
+                    {open.length === 1 ? "question" : "questions"}
+                  </small>
+                </div>
+              )}
+              {open.map((i, idx) => (
+                <article
+                  key={i.id}
+                  className={
+                    "questionCard " +
+                    (i.status === "Missing"
+                      ? "questionMissing"
+                      : "questionUnclear") +
+                    (i.skip ? " questionSkipped" : "")
+                  }
+                >
+                  <div className="line questionHead">
+                    <div className="questionBadges">
+                      <span className="questionOrder">#{idx + 1}</span>
+                      <span className="questionCat">{i.category}</span>
+                      <span className={i.status}>{i.status}</span>
+                      {i.method === "model" && (
+                        <span className="aiTag">Gemini AI</span>
+                      )}
+                      {i.skip && <span className="skippedTag">Skipped</span>}
+                    </div>
+                    <div className="questionControls">
+                      <button
+                        type="button"
+                        aria-label="Move up"
+                        disabled={idx === 0}
+                        onClick={() => move(i, -1)}
+                      >
+                        <ArrowUp />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Move down"
+                        disabled={idx === open.length - 1}
+                        onClick={() => move(i, 1)}
+                      >
+                        <ArrowDown />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => change({ ...i, skip: !i.skip })}
+                      >
+                        {i.skip ? "Include" : "Skip"}
+                      </button>
+                    </div>
+                  </div>
+                  <div className="questionContext">
+                    <b className="questionTitle">{i.label}</b>
+                    <p className="questionWhy">{riskReason(i)}</p>
+                    {i.quote && (
+                      <button
+                        type="button"
+                        className="questionEvidence"
+                        onClick={() => showSource(i.id)}
+                      >
+                        <FileText />
+                        <span>From request: {citedWork(i)}</span>
+                      </button>
+                    )}
+                  </div>
+                  <div className="questionPrompt">
+                    <span className="fieldLabel">Question to ask client</span>
+                    <textarea
+                      rows={2}
+                      aria-label={"Question for " + i.label}
+                      value={i.question}
+                      onChange={(e) =>
+                        change({ ...i, question: e.target.value })
+                      }
+                    />
+                  </div>
                   <AnswerForm item={i} save={saveAnswer} />
                 </article>
               ))}
 
-              <h3>Private proposals</h3>
-              <textarea
-                value={notes}
-                placeholder="Ideas to discuss, excluded from client copy"
-                onChange={(e) => dispatch({ notes: e.target.value })}
-              />
+              <section className="proposalsBox">
+                <h3>Private proposals</h3>
+                <small>
+                  Notes for your own planning — excluded from client messages.
+                </small>
+                <textarea
+                  value={notes}
+                  placeholder="Ideas to discuss, excluded from client copy"
+                  onChange={(e) => dispatch({ notes: e.target.value })}
+                />
+              </section>
             </>
           ) : (
             <>
@@ -793,44 +1104,74 @@ export function Review({
                 </details>
               )}
               {editor("Project brief", generated)}
-              <h3>Deliverables</h3>
-              {!tasks.length && <p>No confirmed deliverables yet.</p>}
-              {tasks.map((i) => (
-                <div className="line" key={i.id}>
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={!!i.done}
-                      onChange={() => change({ ...i, done: !i.done })}
-                    />
-                    {fact(i)}
-                  </label>
-                  <button aria-label="Move task up" onClick={() => move(i, -1)}>
-                    <ArrowUp />
-                  </button>
-                  <button
-                    aria-label="Move task down"
-                    onClick={() => move(i, 1)}
-                  >
-                    <ArrowDown />
-                  </button>
+              <section className="briefCard deliverablesCard">
+                <div className="line briefCardHead">
+                  <h3>
+                    Deliverables
+                    {tasks.some((t) => t.method === "model") && (
+                      <span className="aiTag">
+                        {tasks.filter((t) => t.method === "model").length} via
+                        Gemini AI
+                      </span>
+                    )}
+                  </h3>
+                  <small>{tasks.length} confirmed</small>
                 </div>
-              ))}
+                {!tasks.length && <p>No confirmed deliverables yet.</p>}
+                {tasks.map((i, idx) => (
+                  <div className="line deliverableRow" key={i.id}>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={!!i.done}
+                        onChange={() => change({ ...i, done: !i.done })}
+                      />
+                      <span>{fact(i)}</span>
+                      {i.method === "model" && (
+                        <span className="aiTag">Gemini AI</span>
+                      )}
+                      {i.method === "spacy" && (
+                        <span className="nlpTag">spaCy</span>
+                      )}
+                    </label>
+                    <div className="deliverableControls">
+                      <button
+                        type="button"
+                        aria-label="Move task up"
+                        disabled={idx === 0}
+                        onClick={() => move(i, -1)}
+                      >
+                        <ArrowUp />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Move task down"
+                        disabled={idx === tasks.length - 1}
+                        onClick={() => move(i, 1)}
+                      >
+                        <ArrowDown />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </section>
               {editor("Checklist", checklist)}
-              <CopyText
-                title="all"
-                text={[
-                  edits["Project brief" + generated] !== undefined ||
-                  edits["Checklist" + checklist] !== undefined
-                    ? "Reviewer draft — verify changes"
-                    : "Project brief",
-                  edits["Project brief" + generated] ?? generated,
-                  "Checklist",
-                  edits["Checklist" + checklist] ?? checklist,
-                  "Questions",
-                  questions,
-                ].join("\n\n")}
-              />
+              <div className="briefFooter">
+                <CopyText
+                  title="all"
+                  text={[
+                    edits["Project brief" + generated] !== undefined ||
+                    edits["Checklist" + checklist] !== undefined
+                      ? "Reviewer draft — verify changes"
+                      : "Project brief",
+                    edits["Project brief" + generated] ?? generated,
+                    "Checklist",
+                    edits["Checklist" + checklist] ?? checklist,
+                    "Questions",
+                    questions,
+                  ].join("\n\n")}
+                />
+              </div>
               {Object.entries(edits)
                 .filter(
                   ([key]) =>
@@ -848,7 +1189,54 @@ export function Review({
             </>
           )}
         </section>
+        <div className="rightRail">
+          <Readiness
+            closed={closed}
+            excluded={notApplicable}
+            onToggleNA={(category, reason) => {
+              const next = { ...notApplicable };
+              if (reason) next[category] = reason;
+              else delete next[category];
+              dispatch({ notApplicable: next });
+            }}
+            go={(category) => {
+              const row =
+                rows.find(
+                  (i) =>
+                    !i.optional &&
+                    i.category === category &&
+                    i.status !== "Confirmed",
+                ) ?? rows.find((i) => !i.optional && i.category === category);
+              if (row) jump(row.id);
+              else {
+                show("Review");
+                setReading(false);
+                setFilter("All");
+              }
+            }}
+          />
+          <NlpSuggestions
+            quotes={nlpQuotes}
+            source={source}
+            rows={rows}
+            accept={(item) =>
+              dispatch({
+                rows: [
+                  ...rows.filter((i) => !(i.task && i.status === "Missing")),
+                  item,
+                ],
+              })
+            }
+            dismiss={(q) => {
+              if (nlpQuotes.length === 1) report("");
+              setNlpQuotes((prev) => prev.filter((v) => v.quote !== q));
+            }}
+          />
+        </div>
       </div>
+      <small className="tempNote">
+        Temporary review · Copy your work before refreshing.
+      </small>
     </main>
   );
 }

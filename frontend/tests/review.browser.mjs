@@ -335,7 +335,7 @@ test("question refinement needs consent, selection and one undo", async (t) => {
   assert.equal(await pages.inputValue(), before);
   await btn("Preview Gemini review").click();
   await btn("Send once to Google").click();
-  await p.getByText(/invalid result/).waitFor();
+  await p.getByText(/invalid review/).waitFor();
   assert.equal(await pages.inputValue(), before);
   assert.ok(
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
@@ -424,7 +424,7 @@ test("dynamic Gemini wording and new topic require opt-in and cannot create task
   await picks.last().check();
   await btn("Apply selected wording").click();
   assert.match(await pages.inputValue(), /share a page/);
-  await btn("Show all 8 questions").click();
+  assert.equal(await p.locator(".questionCard").count(), 8);
   await p.getByLabel("Question for Product grouping").waitFor();
   await btn("Brief").click();
   assert.equal(
@@ -671,4 +671,115 @@ test("multi-line source evidence wraps as text and keeps keyboard navigation", a
     await page.locator("#row" + id + ":focus").waitFor();
     await page.close();
   }
+});
+
+test("pre-send security guard masks secrets and PII before sending to AI", async (t) => {
+  const server = await preview({
+    preview: { host: "127.0.0.1", port: 0, open: false },
+  });
+  t.after(() => server.close());
+  const browser = await chromium.launch({
+    channel: process.env.CHROME_CHANNEL || "chrome",
+  });
+  t.after(() => browser.close());
+  const p = await browser.newPage({ viewport: { width: 1120, height: 760 } });
+  p.setDefaultTimeout(5000);
+  const sent = [];
+  await p.route("**/api/capabilities", (r) =>
+    r.fulfill({ json: { gemini: true, parser: false } }),
+  );
+  await p.route("**/api/analyse**", (r) => {
+    const body = r.request().postDataJSON();
+    sent.push(body);
+    return r.fulfill({
+      json: {
+        ok: true,
+        version: 1,
+        runId: body.runId,
+        tasks: ["seat allocation"],
+        ambiguities: [],
+        drafts: [],
+      },
+    });
+  });
+  const btn = (name) => p.getByRole("button", { name, exact: true });
+  await p.goto(server.resolvedUrls.local[0]);
+  await btn("AI mode").click();
+  await p
+    .locator("#request")
+    .fill(
+      "Build a booking portal. Implement seat allocation. Contact me at owner@clinic.org or +91 98765 43210. Key api_key=AIzaSyDummyKeyValue1234567890123",
+    );
+  await btn("Analyse request").click();
+  const dialog = p.getByRole("dialog", { name: "AI review preview" });
+  await dialog.waitFor();
+  await dialog.getByText(/Sensitive data detected before sending to AI/).waitFor();
+  const maskBox = dialog.getByLabel(/Mask sensitive data before sending/);
+  assert.equal(await maskBox.isChecked(), true);
+  const previewJson = await dialog.getByLabel("AI review data").inputValue();
+  assert.match(previewJson, /\[REDACTED_EMAIL\]/);
+  assert.match(previewJson, /\[REDACTED_PHONE\]/);
+  assert.match(previewJson, /\[REDACTED_SECRET\]/);
+  assert.doesNotMatch(previewJson, /owner@clinic\.org|98765 43210|AIzaSy/);
+  const sendBtn = dialog.getByRole("button", { name: "Send once to Google" });
+  assert.equal(await sendBtn.isDisabled(), false);
+  await maskBox.uncheck();
+  assert.equal(await sendBtn.isDisabled(), true);
+  await dialog.getByLabel(/I reviewed the preview and approve/).check();
+  assert.equal(await sendBtn.isDisabled(), false);
+  await maskBox.check();
+  await sendBtn.click();
+  await p.locator("#ai-review-panel .aiChoice").getByText(/seat allocation/).waitFor();
+  assert.equal(sent.length, 1);
+  assert.doesNotMatch(sent[0].text, /owner@clinic\.org|98765 43210|AIzaSy/);
+  assert.match(sent[0].text, /\[REDACTED_EMAIL\]/);
+});
+
+test("dialogs close via button and backdrop and inline forms validate cleanly", async (t) => {
+  const server = await preview({
+    preview: { host: "127.0.0.1", port: 0, open: false },
+  });
+  t.after(() => server.close());
+  const browser = await chromium.launch({
+    channel: process.env.CHROME_CHANNEL || "chrome",
+  });
+  t.after(() => browser.close());
+  const p = await browser.newPage({ viewport: { width: 1120, height: 780 } });
+  p.setDefaultTimeout(5000);
+  const btn = (name) => p.getByRole("button", { name, exact: true });
+  await p.goto(server.resolvedUrls.local[0]);
+
+  await btn("How it works").click();
+  const help = p.locator("dialog[open]");
+  await help.waitFor();
+  await help.getByRole("button", { name: "Close", exact: true }).click();
+  assert.equal(await p.locator("dialog[open]").count(), 0);
+
+  await btn("How it works").click();
+  await help.waitFor();
+  await p.mouse.click(10, 10);
+  assert.equal(await p.locator("dialog[open]").count(), 0);
+
+  await btn("Website redesign").click();
+  await btn("Analyse request").click();
+
+  await btn("Edit request").click();
+  const edit = p.locator("dialog[open]");
+  await edit.waitFor();
+  await p.mouse.click(10, 10);
+  assert.equal(await p.locator("dialog[open]").count(), 0);
+
+  await btn("Add finding").click();
+  const adding = p.locator(".adding");
+  await adding.getByLabel("Exact quote").fill("not in source");
+  await adding.getByRole("button", { name: "Add finding", exact: true }).click();
+  await adding.getByRole("alert").waitFor();
+  await adding.getByRole("button", { name: "Cancel", exact: true }).click();
+  assert.equal(await adding.count(), 0);
+
+  await p.locator(".naToggle").first().click();
+  const naForm = p.locator(".naForm");
+  await naForm.waitFor();
+  await naForm.getByRole("button", { name: "Cancel", exact: true }).click();
+  assert.equal(await naForm.count(), 0);
 });

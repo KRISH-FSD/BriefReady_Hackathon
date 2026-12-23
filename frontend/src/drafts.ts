@@ -42,7 +42,7 @@ export function verifiedDrafts(
   drafts: Draft[],
   rows: Item[],
 ): Proposal[] {
-  if (!Array.isArray(drafts) || drafts.length > 5) throw Error();
+  if (!Array.isArray(drafts) || drafts.length > 8) throw Error();
   const parts = [...clauses(source)];
   const result: Proposal[] = [];
   const taken = new Set<number>();
@@ -186,7 +186,7 @@ export function applyQuestions(rows: Item[], chosen: Proposal[]) {
       i.status !== "Confirmed" &&
       !i.skip &&
       i.question === p.target.options[0]
-      ? { ...i, question: p.wording }
+      ? { ...i, question: p.wording, method: "model" as const }
       : i;
   });
   const extra = changes.get(-1);
@@ -199,8 +199,8 @@ export function applyQuestions(rows: Item[], chosen: Proposal[]) {
       start: -1,
       quote: "",
       question: extra.wording,
-      reason: "Reviewer accepted a suggested clarification.",
-      method: "reviewer",
+      reason: "Gemini AI suggested clarification.",
+      method: "model",
     });
   return updated;
 }
