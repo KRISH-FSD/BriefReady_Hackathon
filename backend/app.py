@@ -556,10 +556,29 @@ def failure(status, code, run=None):
     return JSONResponse({"ok": False, "code": code, "runId": run, "version": 1}, status)
 
 
+def allowed_request_origin(request: Request) -> bool:
+    """Allow loopback hosts locally plus configured deployment hosts (e.g., Railway) with matching Origin."""
+    host = request.headers.get("host", "").strip()
+    if not host:
+        return False
+    is_local = bool(re.fullmatch(r"(127\.0\.0\.1|localhost)(:\d+)?", host))
+    configured_hosts = {
+        h.strip().lower()
+        for h in (os.getenv("ALLOWED_HOSTS", "") + "," + os.getenv("RAILWAY_PUBLIC_DOMAIN", "")).split(",")
+        if h.strip()
+    }
+    host_only = host.split(":", 1)[0].lower()
+    if not is_local and host_only not in configured_hosts and host.lower() not in configured_hosts:
+        return False
+    origin = request.headers.get("origin")
+    if origin is None:
+        return True
+    return origin in {f"http://{host}", f"https://{host}"}
+
+
 @app.post("/api/analyse")
 async def analyse(request: Request, engine: Literal["patterns", "ollama", "gemini", "questions", "review"] = "patterns"):
-    host = request.headers.get("host", "")
-    if not re.fullmatch(r"(127\.0\.0\.1|localhost)(:\d+)?", host) or request.headers.get("origin", f"http://{host}") != f"http://{host}":
+    if not allowed_request_origin(request):
         return failure(403, "INVALID")
     if request.headers.get("content-type", "").split(";")[0] != "application/json":
         return failure(400, "INVALID")

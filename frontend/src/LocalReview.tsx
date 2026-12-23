@@ -186,7 +186,12 @@ export function LocalReview({
       report("");
     };
   }, [source, rows, initial, report, setQuotes]);
-  if (!["127.0.0.1", "localhost"].includes(location.hostname)) return null;
+  if (
+    !["127.0.0.1", "localhost"].includes(location.hostname) &&
+    !autoNlp &&
+    !cloud
+  )
+    return null;
   async function run(engine: Engine) {
     if (engine === "gemini" && !cloud) return;
     const client = new AbortController();

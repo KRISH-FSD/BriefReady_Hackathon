@@ -313,3 +313,32 @@ def test_cloud_blocks_raw_secrets(monkeypatch):
     )
     assert res.status_code == 400
     assert res.json()["code"] == "INVALID"
+
+
+def test_railway_domain_origin_validation(monkeypatch):
+    monkeypatch.setenv("RAILWAY_PUBLIC_DOMAIN", "briefready.up.railway.app")
+    app.recent.clear()
+    ok = client.post(
+        url,
+        json=body,
+        headers={
+            "host": "briefready.up.railway.app",
+            "origin": "https://briefready.up.railway.app",
+        },
+    )
+    assert ok.status_code == 200
+    bad_origin = client.post(
+        url,
+        json=body,
+        headers={
+            "host": "briefready.up.railway.app",
+            "origin": "https://evil.example",
+        },
+    )
+    assert bad_origin.status_code == 403
+    bad_host = client.post(
+        url,
+        json=body,
+        headers={"host": "unlisted.example", "origin": "https://unlisted.example"},
+    )
+    assert bad_host.status_code == 403
