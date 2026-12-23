@@ -1,0 +1,202 @@
+=== BriefReady Test Prompts ===
+Source: https://www.freelancer.in/jobs/web-development (Pages 1 & 2)
+Total prompts: 40 (complete, untruncated client descriptions)
+
+======================================================================
+[1] Website Content and Graphic Design
+======================================================================
+I need website content and graphic design that work together to create a clear, polished online presence. The copy should be engaging, easy to understand, and aligned with the website’s purpose, while the graphics should support the content with a cohesive visual look. Please provide well-written website copy along with suitable visual assets or graphic designs for the required pages. The final work should be professional, original, and ready to use on the website.
+
+======================================================================
+[2] Build an AI Cloning Website
+======================================================================
+I need a website for AI cloning. The site should provide a clear, user-friendly experience for creating and managing AI-based clones, with a polished interface and reliable functionality. Please build the complete website, including the front end and back end, with a scalable structure that can support future AI integrations and feature expansion. I will share further requirements, branding, and the specific cloning capabilities during the project.
+
+======================================================================
+[3] WordPress Industrial Fan Website -- 2
+======================================================================
+I need a WordPress website that closely matches the layout and style of the Longwell Fan website, adapted for my company branding and content. The site should include: - A product catalog with fan categories and detailed product pages - A company profile covering our factory, certifications, and contact information - A product inquiry form so customers can request quotes I already have product photos, product details, and company information ready to use. The finished website should be responsive, easy to navigate, and simple for me to update through WordPress.
+
+======================================================================
+[4] Marketplace Website and Flutter MVP
+======================================================================
+I need a responsive marketplace website and a Flutter mobile MVP with a clean, intuitive UI for selling physical products from sellers. Customers must be able to browse listings or services smoothly across web and mobile. The project should include user authentication, database integration, API setup, and a basic admin panel for managing the platform. Please also carry out QA testing and provide clear deployment notes for both the website and mobile app. I expect a functional MVP with responsive layouts, reliable core flows, and clean, maintainable code. Please share your proposed timeline, relevant past work links, and milestone-based pricing in your proposal.
+
+======================================================================
+[5] Build a Curated Website Directory
+======================================================================
+I want to create a website directory where people can discover the best websites across any subject or category. Registered users should be able to submit new website listings, while visitors can rate and review the websites already listed. Every new submission must be reviewed and approved by an admin before it becomes publicly visible. The finished website should provide an easy-to-use directory experience, with clear website listing pages, user registration, submission functionality, ratings and reviews, and an admin approval process for managing new listings.
+
+======================================================================
+[6] Custom 3D Print Ordering Website
+======================================================================
+I'm seeking an experienced web developer to create a user-friendly website that allows customers to order custom 3D prints. Key Features: - Custom Order Submission: Customers should be able to send photos or sketches for design. - Fixed-Price Options: Pricing should be based on fixed options like size and material. Ideal Skills and Experience: - Proficiency in web development (HTML, CSS, JavaScript) - Experience with e-commerce platforms - Strong UI/UX design skills - Familiarity with 3D printing processes and requirements Please provide a portfolio showcasing similar projects. Looking forward to your bids!
+
+======================================================================
+[7] Business Website Design Needed
+======================================================================
+I need a professional business or company website designed to clearly present our services and company information. The design should be modern, easy to navigate, and suitable for building trust with visitors. Please create designs for these core pages: - Home - About Us - Services The final deliverable should include polished, responsive website designs that are ready for development.
+
+======================================================================
+[8] Service Selling Web App Development
+======================================================================
+I need a website or web app built to sell services such as consulting, design, or repairs online. The app should make it easy for customers to explore available services, understand what is included, and purchase or request the service through a clear, user-friendly flow. Please create a professional, responsive web app that works smoothly across desktop and mobile browsers. The final deliverable should be a functional web application ready for customers to use to discover and buy services online.
+
+======================================================================
+[9] Engineering Conflict Resolution Website
+======================================================================
+I'm looking to create a specialized website aimed at helping technical coordinators and engineers resolve conflicts between engineering systems, such as plumbing, electrical, and structural elements. Key Features: - Report and track conflicts - View and discuss conflict reports - Manage and assign resolution tasks Ideal Skills and Experience: - Experience in web development - Familiarity with conflict resolution processes - Understanding of engineering systems
+
+======================================================================
+[10] VPS Hosting Reseller Website
+======================================================================
+I need a professional reseller hosting website focused on selling VPS and dedicated server plans to customers. The website should clearly present the available hosting plans, their features, and relevant service information in a user-friendly layout. Customers should be able to select a plan and submit a request for an invoice rather than making an instant online payment. Please build a responsive, easy-to-manage website with a polished hosting-provider look and a clear enquiry or order flow that captures the details needed for manual invoicing.
+
+======================================================================
+[11] Convert HTML Sites to Laravel
+======================================================================
+I need to convert two existing HTML websites to Laravel. Before work begins, we will have a meeting to review the current websites and the changes needed. The work may include fixing errors and improving speed, updating the design and pages, and adding features such as forms, login, or payments. Please be comfortable working with Laravel, HTML, CSS, JavaScript, database integration, and responsive web design. The final deliverable should be two functional Laravel websites with the agreed updates completed and tested.
+
+======================================================================
+[12] AI Remote Job Matching Platform
+======================================================================
+I need an AI-powered career support service focused on helping people starting their careers find suitable remote jobs. The platform should provide relevant remote job suggestions tailored to early-career job seekers. The experience should be clear, supportive, and easy to use, helping users identify opportunities that align with their profile and career direction. Please build a practical, reliable solution with an intuitive user journey and a scalable foundation for future career-support features.
+
+======================================================================
+[13] Business Website for Services
+======================================================================
+I need a business website that clearly presents my services and makes it easy for visitors to find my contact details. The site should be professional, easy to navigate, and suitable for sharing key business information online.
+
+======================================================================
+[14] Online Estate Object Sales Platform
+======================================================================
+I'm looking to create an online platform for selling estate objects. The site should be user-friendly and visually appealing, allowing shoppers to easily browse and view listings. Requirements: - Item Listings: Each listing should include photos, price, location, and detailed descriptions. - Item Organization: Items should be organized by type (e.g., furniture, dishes, novelty items). Ideal Skills and Experience: - Web development expertise - UI/UX design experience - Familiarity with e-commerce platforms and property listing sites - Strong attention to detail and organization Looking for a developer who can bring this vision to life efficiently and effectively.
+
+======================================================================
+[15] BigCommerce Design and Product Improvements
+======================================================================
+I have multiple BigCommerce websites that need ongoing improvement work, with individual project details shared through PMB. The main focus is on design and layout updates, particularly for product pages, categories, and search functionality. Each website may require improvements such as: - Making product and category layouts clearer and more attractive - Improving filters, sorting, and search results - Updating product details, images, and category organization - Fixing issues affecting product pages, categories, or search Please bid only if you can complete each website task within or below the stated $100 per website budget.
+
+======================================================================
+[16] Ongoing WordPress Business Websites
+======================================================================
+I need WordPress business or service websites created regularly for my agency. Each site should be professional, responsive, easy to manage, and tailored to the client’s branding and basic business details. Most websites will include: - Home, About, Services and Contact pages - Contact form, map and social media links I will provide the logo and basic details for each project, so you will need to create most of the website content and source suitable visuals where needed. Please use clean layouts, strong calls to action, and reliable WordPress practices so each completed site is ready for client review and launch.
+
+======================================================================
+[17] EveryThingz
+======================================================================
+I have a simple static website built with HTML, CSS, and JavaScript, and the code is currently saved in a folder on my computer. I need it published on a free hosting service that provides a web address, with no domain purchase required. Please upload and configure the site so all pages, images, styling, and basic JavaScript work correctly, then provide the working live link. As I am a beginner, please explain the process simply and clearly, including how I can update the website later.
+
+======================================================================
+[18] Build a Simple Car Racing Game
+======================================================================
+I want to create a beginner-friendly car racing game using HTML, CSS, and JavaScript. The player’s car should move left and right using keyboard arrow keys while avoiding incoming traffic cars. The game should include a live score counter, start and restart buttons, and simple, attractive graphics. When the player’s car collides with a traffic car, the game should end and display the final score. Please provide clean, well-organized code that I can review and learn from, with all HTML, CSS, and JavaScript files needed to run the game in a browser.
+
+======================================================================
+[19] AI-Powered Website Recreation
+======================================================================
+I need a new website created using an existing website link as the main reference. The new site should closely match the reference’s look and page layout, features and user actions, and overall content structure. While the reference will guide the build, the finished website must use my own brand, logo, text, images, and new content. Please create a polished, functional website that captures the same user experience without reusing the reference site’s branding or materials.
+
+======================================================================
+[20] Complete Business Website Development
+======================================================================
+I need a complete website built from start to finish to showcase my business and services. The site should present a professional, easy-to-navigate online presence and include About us, services, and contact details, along with service prices, customer reviews, and a photo gallery. I also need online booking, an enquiry form, and map location integrated so visitors can easily contact or find the business. I have some logo, photos, and written content available, but I need help completing the remaining content and visuals where needed. The final website should be responsive, polished, and ready to launch across desktop and mobile devices.
+
+======================================================================
+[21] Build a Website or App
+======================================================================
+I need help building a website or app. Please share your relevant experience, recommended approach, and examples of similar work you have completed.
+
+======================================================================
+[22] Modern IVF Center Website Redesign
+======================================================================
+I need a complete redesign of my IVF center website. The goal is to modernize its look and build trust with potential patients. Key Requirements: - Update treatment information, process steps, and FAQs to be clearer and more comprehensive - Redesign site with a modern and premium aesthetic using elegant visuals Ideal Skills and Experience: - Strong portfolio in healthcare or medical website design - Expertise in creating user-friendly, informative content - Ability to craft a modern, premium visual identity
+
+======================================================================
+[23] CO2 Air Pistol Sales Website
+======================================================================
+I need a professional, easy-to-navigate website to showcase and sell my CO2 air pistols. Visitors should be able to browse the available products, view their details, and contact me directly to place an order rather than completing payment on the website. The site should have a clean product catalogue layout that makes each air pistol easy to find and review. It should be mobile-friendly, visually polished, and simple for me to update with new products, photos, and information as needed.
+
+======================================================================
+[24] E-Commerce App and Website
+======================================================================
+I need a responsive app and website for selling physical products that require delivery. Customers should be able to browse products, view product details, and add items to a shopping cart. The final solution should provide a smooth, user-friendly shopping experience across web and mobile devices, with an easy way for me to manage products and product information.
+
+======================================================================
+[25] Simplify Odoo Sales and Rental UI
+======================================================================
+I need to customize the appearance and user interface of Odoo, with no functionality changes. The initial focus will be on the Sales and Rental areas, and the simplified screens should apply to all users. The goal is to make daily workflows easier through simpler forms with fewer fields, clearer menus and navigation, and improved list views and dashboards. I want the interface to feel clean, practical, and easy to use while preserving existing Odoo functionality. This is expected to be a one-month project. Please share your resume, examples of previous Odoo projects, and your hourly rate.
+
+======================================================================
+[26] Redesign Travel Websites for Bookings
+======================================================================
+I need to redesign the current websites, and , with a stronger focus on helping visitors book trips or contact us quickly and easily. The redesigned sites should provide clear, user-friendly ways for visitors to: - Send a booking or enquiry form - Message us on WhatsApp - Call us directly from the website The experience should work smoothly across desktop and mobile devices, with prominent calls to action that guide visitors toward making an enquiry or booking.
+
+======================================================================
+[27] Modern Responsive Business Website
+======================================================================
+I need a professional, modern website for my business that presents my services clearly and makes it easy for potential customers to get in touch. The website should have a clean, attractive design, simple navigation, contact buttons, and enquiry forms. It must be fully responsive and work smoothly across desktop and mobile devices. I value attention to detail, strong user experience, and a polished final website that matches my business needs.
+
+======================================================================
+[28] Luxury Cinematic Home Care Store
+======================================================================
+I need an ecommerce website for my cleaning and home care product range, designed to sell products online with a luxury and cinematic look. Customers should be able to explore and shop across these product sections: - Cleaning sprays and floor wash - Dishwashing and soap - Candles and diffusers Must be able to buy products online The website should present the products in a polished, premium way while keeping the shopping experience clear and easy to use. It should include product pages, cart and checkout functionality, and a responsive design that works smoothly across desktop and mobile devices. Budget is low many used AI liek Claude $3aud per hour no fix costs If you have themes cinematic that great
+
+======================================================================
+[29] Add Website Text Editor
+======================================================================
+I need a text editor added to a website page for creating and updating text and documents. It should support basic typing, formatting, and saving, with a simple and reliable user experience. Please integrate the editor cleanly into the existing page and ensure users can enter, format, and save their content successfully.
+
+======================================================================
+[30] M.R. Hair Studio - Family Salon -- 2
+======================================================================
+I need a professional, easy-to-navigate website for my salon that clearly presents our services, prices, and key salon information. Each service should display its name and price in a clean, attractive layout that is easy for clients to browse. The website should also include our address, phone number, and opening hours. The finished site should be visually polished, mobile-friendly, and simple for visitors to use.
+
+======================================================================
+[31] Build Shopify Store and Products
+======================================================================
+I need a Shopify website set up for selling physical products that will be shipped to customers. I need support creating the main webpages and adding products, including help creating most of the product information. The scope includes: - Homepage and product pages - Product listings with photos, prices, and descriptions - Payments, shipping, and checkout settings Please create a clean, easy-to-use Shopify store that is ready for customers to browse products, place orders, and complete checkout.
+
+======================================================================
+[32] Maintainance of Physical Products E-commerce Website
+======================================================================
+I need an e-commerce website where customers can browse and buy physical products online, with shipping available for their orders. The initial store will include approximately 21 to 100 products. The website should provide a smooth shopping experience, including product pages, a shopping cart, secure checkout, and order handling suitable for shipped items.
+
+======================================================================
+[33] Software Download Store Website
+======================================================================
+I need a sales website for digital software, apps, or online tools. Customers should be able to browse the products, complete a secure purchase, and download the purchased file or app after payment. The website should have a clear, professional storefront, product pages with relevant details, and a smooth checkout and download delivery process. Please ensure the download access works reliably after a successful order.
+
+======================================================================
+[34] Trucking Website and Customer Dashboard
+======================================================================
+I need to develop a modern website for focused on generating more trucking and freight quote requests. The project also includes a customer dashboard where customers can track shipment location and delivery status, create new shipment requests, and upload required documents. Shipment tracking information should integrate with an existing trucking or GPS tracking system. The finished solution should be easy to use on desktop and mobile, present our trucking services professionally, and provide a clear path for customers to request freight quotes and manage their shipments.
+
+======================================================================
+[35] Shopify Shampoo Store Design
+======================================================================
+I need a Shopify website designed and built for a shampoo brand selling a single SKU. Please customise the Horizon theme into an attractive, conversion-focused storefront that encourages visitors to buy the shampoo straight away. The visual direction should feel natural and calming, with an feel while still presenting the product as high quality and trustworthy. The product page should clearly support purchase decisions by featuring: - Before-and-after results and customer reviews - Ingredients and benefits for different hair types - Clear price, delivery details, and a strong buy button The finished site should be polished, mobile responsive, easy to navigate, and ready for customers to purchase directly through Shopify.
+
+======================================================================
+[36] Digital Services Sales Website
+======================================================================
+I need a customer-focused website for promoting and selling my digital services online. The website should be designed to attract visitors, clearly present the available services, and guide customers through a smooth purchase process. Customers must be able to buy a service directly on the website and pay the full price online through a secure payment checkout. The final site should be professional, mobile-friendly, easy to navigate, and built to support conversions.
+
+======================================================================
+[37] Personal Birth Chart Website
+======================================================================
+I want to build an astrology website focused on personal birth chart readings. Visitors should be able to enter their date, time, and place of birth to generate an automatic birth chart. The site should also support astrologer-written readings alongside the automated chart results, creating a mix of instant chart generation and personalised interpretation. I need a clear, user-friendly experience for submitting birth details, viewing the chart, and accessing the written reading.
+
+======================================================================
+[38] Modern Responsive Portfolio Website -- 2
+======================================================================
+I need a modern, professional portfolio website that presents my work and resume clearly across mobile and desktop devices. The design should be minimalist, with dark and blue accents, polished UI/UX inspired by Apple and Stripe, clean navigation, smooth animations, and interactive hover effects. The website should include: - Home, Portfolio, About, and Contact pages - Project and case study displays - A downloadable resume or CV - A contact form so visitors can send me a message - A dark and light mode toggle Please build the site with a fully responsive layout, fast loading performance, and well-structured HTML, CSS, and JavaScript. The finished website should feel refined, intuitive, and fully functional on all screen sizes.
+
+======================================================================
+[39] Community Marketplace Platform Development
+======================================================================
+I need a subscription-based community platform with marketplace features. The platform will allow members to join discussions, access exclusive content, buy and sell products/services, and connect with one another. BID ONLY IF YOU CAN DO THIS WITHOUT THE USE OF AI. Key Requirements: - Multi-tiered subscription plans with varying benefits - Marketplace where select members can sell; others can only view - Robust discussion forums and member-only content access Ideal Skills: - Experience in developing subscription-based platforms - Strong knowledge of marketplace functionalities - UI/UX design skills for an engaging user experience - Familiarity with community-building features Looking for a freelancer who can bring this vision to life within budget.
+
+======================================================================
+[40] AI Stock Market Paper Trading Platform
+======================================================================

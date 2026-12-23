@@ -133,8 +133,10 @@
     overflow: hidden;
   }
   .workspace .rightRail {
-    overflow: hidden;
-    gap: 12px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    gap: 14px;
+    justify-content: flex-start;
   }
   .workspace aside .panel.original {
     flex: 1;
@@ -164,28 +166,22 @@
     padding: 18px 20px;
   }
   .workspace .rightRail .panel.readiness {
-    flex: 1 1 auto;
-    min-height: 0;
+    flex: none;
     align-self: stretch;
     position: static;
-    overflow-y: auto;
-    scrollbar-width: thin;
-    padding: 14px 18px;
+    overflow: visible;
+    padding: 16px 18px;
   }
   .workspace .rightRail .score {
     gap: 14px;
-    padding-bottom: 10px;
+    padding-bottom: 0;
   }
   .workspace .rightRail .ring {
-    width: 72px;
-    height: 72px;
+    width: 78px;
+    height: 78px;
   }
   .workspace .rightRail .ring b {
-    font-size: 18px;
-  }
-  .workspace .rightRail .panel.readiness .category {
-    padding: 7px 4px;
-    font-size: 13.5px;
+    font-size: 19px;
   }
 }
 @media (min-width: 761px) and (max-width: 1020px) {
@@ -244,8 +240,8 @@
   font-weight: 600;
 }
 .score {
-  gap: 18px;
-  padding-bottom: 17px;
+  gap: 16px;
+  padding-bottom: 0;
 }
 .score p {
   margin: 3px 0;
@@ -267,6 +263,44 @@
   border-radius: 50%;
   font-size: 21px;
 }
+.readinessTrigger {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border-radius: 14px;
+  text-align: left;
+  color: inherit;
+  background: transparent;
+}
+.readinessTrigger:hover {
+  background: transparent;
+}
+.readinessTrigger:hover h3,
+.readinessTrigger:hover .readinessHint {
+  color: var(--accent);
+}
+.readinessHint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.readinessHint svg {
+  width: 14px;
+  height: 14px;
+}
+.readinessDialog {
+  width: min(500px, 92vw);
+}
+.readinessSummary {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.readinessDialog .category,
 .panel .category {
   color: var(--ink);
   width: 100%;
@@ -695,7 +729,8 @@
   .category span {
     font-size: 12px;
   }
-  .panel .category {
+  .readinessDialog .category,
+.panel .category {
     padding: 11px 4px;
     font-size: 14.5px;
   }

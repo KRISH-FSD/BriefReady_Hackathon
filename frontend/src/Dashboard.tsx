@@ -1,5 +1,6 @@
 import { citedWork } from "./outputs.ts";
 import { riskReason } from "./context.ts";
+import { DialogHeader, closeOnBackdrop } from "./dialog";
 import {
   Check,
   CircleHelp,
@@ -8,7 +9,7 @@ import {
   Plus,
   FileText,
 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { applicableCategories, categories, type Item } from "./analysis";
 
 export function Readiness({
@@ -24,107 +25,145 @@ export function Readiness({
 }) {
   const [editing, setEditing] = useState<string | null>(null);
   const [reason, setReason] = useState("");
+  const dialog = useRef<HTMLDialogElement>(null);
   const applicable = applicableCategories(excluded);
   const percent = applicable.length
     ? Math.round((100 * closed.length) / applicable.length)
     : 0;
   return (
     <section className="panel readiness">
-      <div className="score" aria-live="polite">
-        <div
-          className="ring"
-          style={{
-            background:
-              "conic-gradient(var(--accent) " + percent + "%, var(--wash) 0)",
-          }}
-        >
-          <b>{percent}%</b>
+      <button
+        type="button"
+        className="readinessTrigger"
+        aria-haspopup="dialog"
+        onClick={() => dialog.current?.showModal()}
+      >
+        <div className="score" aria-live="polite">
+          <div
+            className="ring"
+            style={{
+              background:
+                "conic-gradient(var(--accent) " + percent + "%, var(--wash) 0)",
+            }}
+          >
+            <b>{percent}%</b>
+          </div>
+          <div>
+            <h3>Project readiness</h3>
+            <p>
+              {closed.length} of {applicable.length} resolved
+            </p>
+            <span className="readinessHint">
+              View categories <ChevronRight aria-hidden="true" />
+            </span>
+          </div>
         </div>
-        <div>
-          <h3>Project readiness</h3>
-          <p>
-            {closed.length} of {applicable.length} resolved
-          </p>
-        </div>
-      </div>
-      {categories.map((c) => {
-        const na = c !== "Scope" && !!excluded[c]?.trim();
-        const ok = !na && closed.includes(c);
-        return (
-          <div key={c} className="categoryBlock">
-            <div className="categoryRow">
-              <button onClick={() => go(c)} className="category">
-                {c}
-                <span className={na ? "Missing" : ok ? "Confirmed" : "Unclear"}>
-                  {na ? (
-                    <CircleMinus />
-                  ) : ok ? (
-                    <Check />
-                  ) : (
-                    <CircleHelp />
-                  )}
-                  {na ? "N/A" : ok ? "Resolved" : "Open"}
-                </span>
-              </button>
-              {onToggleNA && c !== "Scope" && (
+      </button>
+      <dialog
+        ref={dialog}
+        className="answerDialog readinessDialog"
+        aria-labelledby="readinessTitle"
+        onClick={(e) => closeOnBackdrop(e, () => dialog.current?.close())}
+      >
+        <DialogHeader
+          title="Project readiness"
+          titleId="readinessTitle"
+          onClose={() => dialog.current?.close()}
+        />
+        <p className="readinessSummary">
+          {percent}% ready · {closed.length} of {applicable.length} applicable
+          categories resolved
+        </p>
+        {categories.map((c) => {
+          const na = c !== "Scope" && !!excluded[c]?.trim();
+          const ok = !na && closed.includes(c);
+          return (
+            <div key={c} className="categoryBlock">
+              <div className="categoryRow">
                 <button
                   type="button"
-                  className="naToggle"
-                  aria-label={
-                    na ? `Restore ${c}` : `Mark ${c} not applicable`
-                  }
                   onClick={() => {
-                    if (na) {
-                      onToggleNA(c);
-                      if (editing === c) setEditing(null);
-                    } else {
-                      setEditing(editing === c ? null : c);
-                      setReason("");
-                    }
+                    dialog.current?.close();
+                    go(c);
                   }}
+                  className="category"
                 >
-                  {na ? "Restore" : "N/A"}
+                  {c}
+                  <span
+                    className={na ? "Missing" : ok ? "Confirmed" : "Unclear"}
+                  >
+                    {na ? (
+                      <CircleMinus />
+                    ) : ok ? (
+                      <Check />
+                    ) : (
+                      <CircleHelp />
+                    )}
+                    {na ? "N/A" : ok ? "Resolved" : "Open"}
+                  </span>
                 </button>
-              )}
-            </div>
-            {na && <small className="naReason">Excluded — {excluded[c]}</small>}
-            {editing === c && onToggleNA && (
-              <form
-                className="naForm"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (!reason.trim()) return;
-                  onToggleNA(c, reason.trim());
-                  setEditing(null);
-                  setReason("");
-                }}
-              >
-                <input
-                  required
-                  aria-label={`Reason ${c} is not applicable`}
-                  placeholder="Why is this not applicable?"
-                  value={reason}
-                  onChange={(e) => setReason(e.target.value)}
-                />
-                <div className="naActions">
-                  <button type="submit" className="outline">
-                    Confirm N/A
-                  </button>
+                {onToggleNA && c !== "Scope" && (
                   <button
                     type="button"
+                    className="naToggle"
+                    aria-label={
+                      na ? `Restore ${c}` : `Mark ${c} not applicable`
+                    }
                     onClick={() => {
-                      setEditing(null);
-                      setReason("");
+                      if (na) {
+                        onToggleNA(c);
+                        if (editing === c) setEditing(null);
+                      } else {
+                        setEditing(editing === c ? null : c);
+                        setReason("");
+                      }
                     }}
                   >
-                    Cancel
+                    {na ? "Restore" : "N/A"}
                   </button>
-                </div>
-              </form>
-            )}
-          </div>
-        );
-      })}
+                )}
+              </div>
+              {na && (
+                <small className="naReason">Excluded — {excluded[c]}</small>
+              )}
+              {editing === c && onToggleNA && (
+                <form
+                  className="naForm"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (!reason.trim()) return;
+                    onToggleNA(c, reason.trim());
+                    setEditing(null);
+                    setReason("");
+                  }}
+                >
+                  <input
+                    required
+                    aria-label={`Reason ${c} is not applicable`}
+                    placeholder="Why is this not applicable?"
+                    value={reason}
+                    onChange={(e) => setReason(e.target.value)}
+                  />
+                  <div className="naActions">
+                    <button type="submit" className="outline">
+                      Confirm N/A
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditing(null);
+                        setReason("");
+                      }}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
+          );
+        })}
+      </dialog>
     </section>
   );
 }

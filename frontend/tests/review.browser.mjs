@@ -244,13 +244,18 @@ test("long findings keep source accessible and reflow across the breakpoint", as
         box.y >= 0 && box.y + box.height <= 780,
         width + " sticky sidebar",
       );
-      await p.locator(".category").last().focus();
+      const trigger = p.locator(".readinessTrigger");
+      await trigger.click();
+      const rd = p.locator("dialog.readinessDialog[open]");
+      await rd.waitFor();
+      await rd.locator(".category").last().focus();
       assert.ok(
-        await p
+        await rd
           .locator(".category")
           .last()
           .evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight),
       );
+      await rd.getByRole("button", { name: "Close", exact: true }).click();
     } else {
       await btn("Source").click();
       await check(width);
@@ -777,9 +782,13 @@ test("dialogs close via button and backdrop and inline forms validate cleanly", 
   await adding.getByRole("button", { name: "Cancel", exact: true }).click();
   assert.equal(await adding.count(), 0);
 
-  await p.locator(".naToggle").first().click();
-  const naForm = p.locator(".naForm");
+  await p.locator(".readinessTrigger").click();
+  const rd = p.locator("dialog.readinessDialog[open]");
+  await rd.waitFor();
+  await rd.locator(".naToggle").first().click();
+  const naForm = rd.locator(".naForm");
   await naForm.waitFor();
   await naForm.getByRole("button", { name: "Cancel", exact: true }).click();
   assert.equal(await naForm.count(), 0);
+  await rd.getByRole("button", { name: "Close", exact: true }).click();
 });
