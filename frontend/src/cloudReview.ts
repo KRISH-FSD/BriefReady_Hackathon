@@ -1,3 +1,4 @@
+import { checkReview } from "./aiErrors.ts";
 import { metadataOnly } from "./provider.ts";
 import type { Item } from "./analysis.ts";
 import { clauses } from "./clauses.ts";
@@ -50,7 +51,16 @@ export function reviewInput(
     .map((r) => ({
       id: r.id,
       quote: r.quote,
-      role: r.polarity === "exclude" ? "exclusion" : r.task ? "task" : "detail",
+      role:
+        r.polarity === "exclude"
+          ? "exclusion"
+          : r.task
+            ? "task"
+            : r.label === "Business objective"
+              ? "objective"
+              : r.label === "Device support" || r.label === "Constraint"
+                ? "constraint"
+                : "detail",
     }));
   return { text, targets, findings, checkPhrases };
 }
@@ -107,7 +117,10 @@ function validSpans(source: string, values: unknown, limit: number) {
       return false;
     return parts.some(
       (p) =>
-        p.speaker === "client" && p.s.includes(q) && !isBackground.test(p.s),
+        p.speaker === "client" &&
+        !p.qualification &&
+        p.s.includes(q) &&
+        !isBackground.test(p.s),
     );
   });
 }
@@ -136,7 +149,7 @@ export async function requestReview(
       ...input,
     }),
   });
-  if (!res.ok) throw Error();
+  await checkReview(res, runId);
   const data = await res.json();
   if (data?.ok !== true || data.runId !== runId || data.version !== 1)
     throw Error();

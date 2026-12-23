@@ -204,6 +204,32 @@ export function questionOptions(item: Item, rows: Item[]): string[] {
           name +
           "?",
       );
+    case "Possible device requirement":
+      return option(
+        "You mentioned " +
+          cited +
+          " under skills. Should " +
+          name +
+          " meet that requirement, and on which devices?",
+        "Do you want device compatibility tested for " +
+          name +
+          ", or is " +
+          cited +
+          " only a hiring preference?",
+      );
+    case "Possible quality expectation":
+      return option(
+        "Should " +
+          name +
+          " also be " +
+          cited +
+          ", and what example would meet that expectation?",
+        "Is " +
+          cited +
+          " a requirement for " +
+          name +
+          " or a preference for the freelancer’s experience?",
+      );
     case "Design or quality": {
       const performance =
         /fast|quick|reliable|scalable|secure|accessible|performant/i.test(

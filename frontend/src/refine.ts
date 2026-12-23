@@ -1,3 +1,4 @@
+import { checkReview } from "./aiErrors.ts";
 import { verifiedDrafts } from "./drafts.ts";
 import type { Item } from "./analysis.ts";
 import { questionOptions } from "./questions.ts";
@@ -64,7 +65,7 @@ export async function refine(
       targets,
     }),
   });
-  if (!response.ok) throw Error();
+  await checkReview(response, runId);
   const data = await response.json();
   if (data.version !== 1 || data.runId !== runId || data.ok !== true)
     throw Error();

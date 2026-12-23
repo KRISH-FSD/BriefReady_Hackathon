@@ -191,7 +191,10 @@ function Source({
       i.evidence?.length ? i.evidence.map((e) => ({ ...i, ...e })) : [i],
     )
     .sort(
-      (a, b) => Number(b.id === selected?.id) - Number(a.id === selected?.id),
+      (a, b) =>
+        Number(b.id === selected?.id) - Number(a.id === selected?.id) ||
+        Number(b.status === "Unclear") - Number(a.status === "Unclear") ||
+        a.quote.length - b.quote.length,
     );
   const points = [
     ...new Set([
@@ -210,7 +213,15 @@ function Source({
         return !matches.length ? (
           word
         ) : (
-          <button
+          <span
+            role="button"
+            tabIndex={0}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                if (!event.repeat) event.currentTarget.click();
+              }
+            }}
             key={p}
             data-source={matches[0].id}
             aria-label={word + " — " + matches[0].status}
@@ -227,7 +238,7 @@ function Source({
             }
           >
             {word}
-          </button>
+          </span>
         );
       })}
     </p>
@@ -335,7 +346,7 @@ export function Review({
     select(id);
     setReading(window.matchMedia("(max-width:760px)").matches);
     requestAnimationFrame(() => {
-      const target = ref.current?.querySelector<HTMLButtonElement>(
+      const target = ref.current?.querySelector<HTMLElement>(
         '[data-source="' + id + '"]',
       );
       target?.focus({ preventScroll: true });

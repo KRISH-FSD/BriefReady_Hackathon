@@ -298,7 +298,7 @@ type AnalysisResponse =
   | { version: 1; runId: ID; ok: true; candidates: Candidate[]; warnings: string[] }
   | { version: 1; runId: ID | null; ok: false; code:
       "INVALID" | "TOO_LARGE" | "RATE_LIMIT" | "UNAVAILABLE" |
-      "INVALID_OUTPUT" | "TIMEOUT" }
+      "INVALID_OUTPUT" | "TIMEOUT" | "AI_REQUEST" | "AI_ACCESS" | "AI_MODEL" | "AI_LIMIT" }
 ```
 
 | HTTP | Behaviour |
@@ -417,3 +417,10 @@ Provider contract extension — GET /api/capabilities exposes availability only.
 The configured loopback companion advertises initialNlp alongside parser. On this origin the visible spaCy option starts enabled. Analyse and Reanalyse run browser rules first and request local patterns only when enabled. Standalone builds keep rules alone. Cloud processing still requires explicit consent.
 
 AI mode is off for each new session. When available, enabling it opens a consent preview on analysis and reanalysis. POST /api/analyse?engine=review uses the same version, limits, loopback guard and per-run consent as question review. Send text and zero to five question targets. Return candidate task quotes, ambiguity quotes and drafts. Revalidate against the current revision before a single undoable selection. No automatic retry or cloud fallback.
+
+
+## Recognition across sections and inline evidence
+
+The optional combined review now accepts objective and constraint alongside task, detail and exclusion in the local finding role field. Both additional roles reference exact request quotes. A hiring preference can inform a clarification but cannot automatically become a deliverable. Browser validation and user selection still control accepted changes.
+
+Gemini review errors extend the version 1 code union with AI_REQUEST (502), AI_ACCESS and AI_MODEL (503), and AI_LIMIT (429). Provider details stay private.

@@ -122,6 +122,8 @@ def parallel_objects(doc):
 
 def grammatical_work(doc):
     """Only explicit obligations. Keep verb/object pairs and passive subjects intact."""
+    if not len(doc):
+        return
     root = doc[:].root
     if not any(t.lower_ in {"must", "shall", "should"} for t in doc):
         return
@@ -152,9 +154,43 @@ def grammatical_work(doc):
                 yield span.text
 
 
+hiring_heading = re.compile(
+    r"\b(?:(?:ideal|preferred|desired|required|relevant)\s+)?(?:skills(?: and experience)?|experience|qualifications|(?:candidate|applicant) requirements)\s*:", re.I)
+project_heading = re.compile(
+    r"^(?:(?:main|project|key|core|design|technical|functional)\s+)?(?:requirements|scope|features|deliverables|client|timeline|deadline|budget|objectives?|goals?)\s*:",re.I)
+fragment = re.compile(
+    r"^(?:(?:the|a|an)\s+)?(?:fields?|attributes?|columns?|properties|requirements?|features?|objectives?)$|\b(?:for|to|of|with|including|and|via|from|into|on|as|the|a|an)\s*$",re.I)
+
+
+def project_clauses(text):
+    """Scan by section before syntactic matching. Never promote hiring criteria."""
+    hiring = False
+    for piece in re.split(r"(?<=[.!?;])\s+|\n", text):
+        clause = piece.strip()
+        if not clause:
+            continue
+        if project_heading.match(clause) or re.match(r"^(?:we |i |(?:the |our )?(?:[\w-]+ ){1,3}(?:must|shall|should|needs? to) )",clause,re.I):
+            hiring = False
+        heading = hiring_heading.search(clause)
+        if heading:
+            hiring = True
+            clause = clause[:heading.start()].strip()
+        elif hiring:
+            continue
+        if not clause or re.match(r"^(?:[-*•]\s*)?(?:proficiency (?:in|with)|experience (?:in|with|of)|expertise in|(?:(?:the|our|my) )?(?:(?:primary|main|business) )?(?:goal|purpose|objective)\b)",clause,re.I):
+            continue
+        yield clause
+
+
 def phrases(text):
+    for quote in extract_phrases(text):
+        if not fragment.search(quote):
+            yield quote
+
+
+def extract_phrases(text):
     # Match complete request objects. Keep source spelling and punctuation offsets.
-    for clause in re.split(r"(?<=[.!?;])\s+|\n", text):
+    for clause in project_clauses(text):
         if uncertain.search(clause) or non_delivery.search(clause):
             continue
         doc = nlp(clause)
@@ -199,6 +235,10 @@ def phrases(text):
                             start -= 1
                         if start and doc[start-1].text in {"-", "‐", "‑"}:
                             start = noun.left_edge.i
+                        # A plural group followed by examples is a container,
+                        # not a separate deliverable in addition to its members.
+                        if noun.tag_ == "NNS" and doc[noun.i+1:noun.i+3].text.lower() == "such as":
+                            continue
                         yield doc[start:noun.i+1].text
         for rule, start, end in matcher(doc):
             if nlp.vocab.strings[rule] == "required":
@@ -207,8 +247,14 @@ def phrases(text):
                 start += 1
             if end < len(doc) and doc[end].is_alpha and doc[end].lower_ != "required":
                 continue
-            if doc.has_annotation("DEP") and any(t.dep_=="conj" for t in doc[start:end]):
-                continue
+            if doc.has_annotation("DEP"):
+                span = doc[start:end]
+                if any(t.dep_ == "conj" for t in span):
+                    continue
+                # A greedy token match can stop at punctuation before the head
+                # noun. Do not offer its modifier as an independent task.
+                if span.root.dep_ in {"amod", "advmod", "det", "nummod", "compound"} and not start <= span.root.head.i < end:
+                    continue
             yield doc[start:end].text
 
 
@@ -257,7 +303,7 @@ class LocalFinding(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid")
     id: int = Field(ge=0, le=100000)
     quote: str = Field(min_length=2, max_length=150)
-    role: Literal["task", "exclusion", "detail"]
+    role: Literal["task", "exclusion", "detail","objective","constraint"]
 
 
 class ReviewPayload(Payload):
@@ -383,6 +429,11 @@ async def write_questions(payload, prompt):
         "Never turn an estimate, exclusion, doubtful statement, example or someone else's work into a task. "
         "Findings are local rule observations. candidateSpans are unverified spaCy suggestions as "
         "zero-based [start, end) Unicode character ranges in text. Check each against the whole request. "
+        "Use objective findings to understand WHY a client wants the work. Never promote an outcome "
+        "or a technical constraint into a task. Inspect each clause for both work and unclear qualities. "
+        "Treat field lists as attributes, not independent deliverables. Hiring qualifications are not "
+        "scope. When a product expectation appears only in a hiring section, use its existing question "
+        "target to ask whether it applies. Never mark it agreed. Do not re-ask for stated fields or goals. "
         "Separate requested actions from assets already owned, supplier duties and hiring requirements. "
         "Read list headings, references and later corrections across sentences. Split coordinated work only "
         "when each action retains its object and qualifiers. Suggest only tasks missing from findings. "
@@ -408,13 +459,14 @@ async def write_questions(payload, prompt):
     drafts = validate_drafts(payload, result.drafts)
     if not combined:
         return drafts
+    eligible_contexts = list(project_clauses(payload.text))
     def quotes(values, limit, task):
         found = []
         for q in dict.fromkeys(values):
             if not 2 <= len(q) <= 150 or q.strip() != q or payload.text.count(q) != 1:
                 continue
-            context = next((c for c in re.split(r"(?<=[.!?;])\s+|\n", payload.text) if q in c), "")
-            if not context or (task and not safe_context(context)):
+            context = next((c for c in eligible_contexts if q in c), "")
+            if not context or (task and (fragment.search(q) or not safe_context(context))):
                 continue
             found.append(q)
             if len(found) == limit:
@@ -459,11 +511,11 @@ async def question_review(payload):
 
 async def generate(text, schema, instruction):
     options = types.HttpOptions(base_url="https://generativelanguage.googleapis.com",
-                                timeout=8000, retry_options=types.HttpRetryOptions(attempts=1))
+                                timeout=14000, retry_options=types.HttpRetryOptions(attempts=1))
     config = types.GenerateContentConfig(
         system_instruction=instruction,
         response_mime_type="application/json",
-        response_schema=schema,
+        response_json_schema=schema.model_json_schema(),
         max_output_tokens=2048,
     )
     client = genai.Client(vertexai=False, api_key=os.environ["GEMINI_API_KEY"], http_options=options)
@@ -472,8 +524,6 @@ async def generate(text, schema, instruction):
             response = await provider.models.generate_content(
                 model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"), contents=text, config=config)
             return schema.model_validate_json(response.text or "")
-    except errors.APIError as exc:
-        raise httpx.RequestError("Provider unavailable") from exc
     finally:
         client.close()
 
@@ -531,28 +581,43 @@ async def analyse(request: Request, engine: Literal["patterns", "ollama", "gemin
             return failure(413, "TOO_LARGE", payload.runId)
         try:
             if engine == "review":
-                review = await asyncio.wait_for(question_review(payload), timeout=10)
+                review = await asyncio.wait_for(question_review(payload), timeout=15)
                 return dict(ok=True, version=1, runId=payload.runId, **review)
             if engine == "questions":
-                picks = await asyncio.wait_for(question_review(payload), timeout=10)
+                picks = await asyncio.wait_for(question_review(payload), timeout=15)
                 return {"ok": True, "version": 1, "runId": payload.runId, ("drafts" if payload.dynamic else "picks"): picks}
             quotes = await asyncio.to_thread(lambda: list(phrases(text)))
             local = set(quotes)
             if engine == "gemini":
-                quotes.extend(await asyncio.wait_for(gemini(text), timeout=8))
+                quotes.extend(await asyncio.wait_for(gemini(text), timeout=15))
             if engine == "ollama":
                 quotes.extend(await asyncio.wait_for(ollama(text), timeout=15))
         except (asyncio.TimeoutError, httpx.TimeoutException):
             return failure(504, "TIMEOUT", payload.runId)
+        except errors.APIError as exc:
+            status, code = {
+                400: (502, "AI_REQUEST"),
+                401: (503, "AI_ACCESS"),
+                403: (503, "AI_ACCESS"),
+                404: (503, "AI_MODEL"),
+                429: (429, "AI_LIMIT"),
+                504: (504, "TIMEOUT"),
+            }.get(exc.code, (503, "UNAVAILABLE"))
+            if exc.code == 400 and "API_KEY_INVALID" in str(exc.details):
+                code, status = "AI_ACCESS", 503
+            return failure(status, code, payload.runId)
         except httpx.HTTPError:
             return failure(503, "UNAVAILABLE", payload.runId)
         except (ValueError, TypeError, KeyError):
             return failure(502, "INVALID_OUTPUT", payload.runId)
         candidates = []
+        eligible_contexts = list(project_clauses(text))
         for quote in dict.fromkeys(quotes):
             if not quote.strip() or len(quote) > 180 or text.count(quote) != 1:
                 continue
-            context = next((s for s in re.split(r"(?<=[.!?;])\s+|\n", text) if quote in s), "")
+            context = next((s for s in eligible_contexts if quote in s), "")
+            if fragment.search(quote):
+                continue
             if quote in local and quote.split() and quote.split()[0].lower() in unclear_modifiers:
                 continue
             if context and safe_context(context):

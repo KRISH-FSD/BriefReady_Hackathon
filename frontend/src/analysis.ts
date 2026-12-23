@@ -14,7 +14,8 @@ import {
   linkContext,
 } from "./context.ts";
 import { checkConflicts, consolidate } from "./decisions.ts";
-import { clauses, vagueTerms, type Speaker } from "./clauses.ts";
+import { readIntent } from "./intent.ts";
+import { clauses, type Speaker } from "./clauses.ts";
 export type Status = "Confirmed" | "Unclear" | "Missing";
 export type Item = {
   id: number;
@@ -94,7 +95,7 @@ export function analyse(text: string) {
       task,
     });
   }
-  for (const { s, offset, speaker, question } of clauses(text)) {
+  for (const { s, offset, speaker, question, qualification } of clauses(text)) {
     owner = speaker;
     if (owner !== "client") {
       add(
@@ -104,6 +105,11 @@ export function analyse(text: string) {
         offset,
         "Did the client confirm this statement?",
       );
+      continue;
+    }
+    if (qualification) {
+      if (!question && !mixedLanguage.test(s))
+        readIntent(s, offset, true, add, []);
       continue;
     }
     if (mixedLanguage.test(s)) {
@@ -168,6 +174,17 @@ export function analyse(text: string) {
         offset + issue.index,
         issue.question,
       );
+    if (
+      !question &&
+      readIntent(
+        s,
+        offset,
+        false,
+        add,
+        issues.map((i) => i.index),
+      )
+    )
+      continue;
     // Keep informal negation out of all affirmative fast paths.
     if (/\b(?:dont|doesnt|wont|cant|shouldnt|mustnt)\b/i.test(s)) {
       const clear =
@@ -533,20 +550,6 @@ export function analyse(text: string) {
         offset + mention.start,
         explicit ? "" : "Should this be part of the agreed scope?",
         explicit,
-      );
-    }
-    for (const vague of s.matchAll(vagueTerms)) {
-      if (
-        issues.some((issue) => issue.index === vague.index) ||
-        /^\p{Lu}[\p{L}-]+ \p{Lu}[\p{L}-]+ \p{Lu}/u.test(s.slice(vague.index))
-      )
-        continue;
-      add(
-        "Details",
-        "Design or quality",
-        vague[0],
-        offset + vague.index,
-        "What would “" + vague[0] + "” look like? Can you share an example?",
       );
     }
     if (/must use|built (?:in|with)|using /i.test(s))

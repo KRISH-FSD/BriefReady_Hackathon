@@ -107,3 +107,10 @@ Codex inspected local ARTA, DS1 evaluation, PURE and UD English EWT data, implem
 ## 23 December 2026 — AI mode review
 
 Codex implemented the private settings loader, Gemini context and conflict extension, review controls, tests and guides. Consulted the Google model catalogue and structured-output documentation. Tested the installed Google Gen AI SDK with simulated HTTP responses and synthetic input. No live Google inference or accuracy measurement.
+
+
+## Recognition across sections and inline evidence
+
+Codex adapted the existing pending changes, implemented contextual evidence, source navigation, parser and Gemini review updates, and tested them locally. The public request audit used Freelancer excerpts from web search. See bench/RECOGNITION.md for links and method. No client text was submitted to Google.
+
+Codex diagnosed Gemini schema and deadline errors with a synthetic bakery request sent to Google, updated error handling and tested the local application.

@@ -70,7 +70,22 @@ export function verifiedDrafts(
     )
       continue;
     if (
-      !parts.some((p) => p.speaker === "client" && p.s.includes(quote)) ||
+      !parts.some(
+        (p) =>
+          p.speaker === "client" &&
+          p.s.includes(quote) &&
+          (!p.qualification ||
+            (rows.some(
+              (r) =>
+                r.id === d.id &&
+                r.quote === quote &&
+                [
+                  "Possible quality expectation",
+                  "Possible device requirement",
+                ].includes(r.label),
+            ) &&
+              /\b(?:should|does|apply|preference)\b/i.test(q))),
+      ) ||
       parts.some((p) => p.speaker !== "client" && p.s.includes(quote))
     )
       continue;

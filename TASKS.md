@@ -75,3 +75,9 @@ Compared task extraction with 8495200 using four new synthetic batches. Recovere
 
 - [x] Optional Gemini hybrid review now handles quoted conflict pairs with preview, deliberate selection and undo. Private backend configuration and local fallback verified.
 - [ ] Test a permitted anonymised sample with live Gemini and compare accepted results, cost and latency before reporting provider gains.
+
+
+## Recognition across sections and inline evidence
+
+- [x] Reviewed the reported landing-page request and implemented objective, qualification, constraint and inline evidence handling. See [recognition results](bench/RECOGNITION.md).
+- [ ] Validate broader goal wording, duplicate checklist entries and missed tasks on independently labeled client briefs.

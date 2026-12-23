@@ -1,3 +1,4 @@
+import { reviewMessage } from "./aiErrors";
 import { useRef, useEffect, useState } from "react";
 import type { Item } from "./analysis";
 import { targetsFor } from "./refine";
@@ -39,7 +40,7 @@ export function AiReview({
     dialog.current.close();
     const client = new AbortController();
     active.current = client;
-    const timer = setTimeout(() => client.abort(), 13000);
+    const timer = setTimeout(() => client.abort(), 18000);
     wait(true);
     say("Checking the request with Gemini…");
     set([]);
@@ -59,10 +60,11 @@ export function AiReview({
           ? "Check each suggestion against the original request. Only confirm work explicitly requested by the client."
           : "No additional suggestions passed the evidence checks.",
       );
-    } catch {
-      say(
-        "Gemini review cancelled or unavailable. Your local results are unchanged.",
-      );
+    } catch (error) {
+      const reason = client.signal.aborted
+        ? "Review cancelled or timed out."
+        : reviewMessage(error);
+      say(`${reason} Your local results are unchanged.`);
     } finally {
       active.current = null;
       clearTimeout(timer);

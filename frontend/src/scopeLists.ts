@@ -153,13 +153,50 @@ export function bulletScope(s: string, offset: number, text: string, add: Add) {
     return true;
   }
   if (
-    /^(?:[\w-]+ )?(?:fields|attributes|columns|properties) (?:including|include|are):/i.test(
+    (/^(?:[\w-]+ )?(?:fields|attributes|columns|properties) (?:including|include|are):/i.test(
       item,
-    ) &&
+    ) ||
+      /\b(?:fields|attributes|columns|properties)(?: (?:including|include|are|for))?:$/i.test(
+        item,
+      )) &&
     !negative.test(item) &&
     !modality.test(item)
   ) {
     add("Details", "Fields", item, offset);
+    return true;
+  }
+  const priorBullets = text
+    .slice(0, offset)
+    .split(/\n\s*\n/)
+    .at(-1)!
+    .split(/\r?\n/);
+  let prev = priorBullets.length - 1;
+  while (
+    prev >= 0 &&
+    /^\s*(?:[-*]|\d+[.)])\s+/.test(priorBullets[prev]) &&
+    !/:$/.test(priorBullets[prev].trim()) &&
+    priorBullets[prev]
+      .replace(/^\s*(?:[-*]|\d+[.)])\s+/, "")
+      .trim()
+      .split(/\s+/).length <= 4
+  )
+    prev--;
+  const subFieldIntro =
+    prev >= 0 &&
+    /^\s*(?:[-*]|\d+[.)])\s+.*?\b(?:fields|attributes|columns|properties)(?: (?:including|include|are|for))?:$/i.test(
+      priorBullets[prev].trim(),
+    );
+  if (
+    subFieldIntro &&
+    !negative.test(item) &&
+    !modality.test(item) &&
+    !hedged.test(item) &&
+    !/^(?:add|build|create|implement|design|enable|support|include|integrate|should|must)\b/i.test(
+      item,
+    ) &&
+    item.split(/\s+/).length <= 4
+  ) {
+    add("Details", "Field", item, offset);
     return true;
   }
   const editable = item.match(

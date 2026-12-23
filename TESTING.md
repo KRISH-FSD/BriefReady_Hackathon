@@ -154,3 +154,10 @@ See bench/PIPELINE.md for separate automatic and assisted metrics. Run bench/aud
 ## 23 December 2026 — AI mode review
 
 Passed 84 frontend tests, 15 API tests, lint, both production builds, eight standard browser tests, one static browser journey, 41 intelligence and 20 question checks. The loopback spaCy flow passed at widths 390 and 1300. A separate local Chrome smoke check at both widths used the real frontend, parser, API and SDK with the provider transport simulated. It verified preview, single send, conflict selection, checklist removal and undo. Dependency warnings remain. No live key, provider accuracy, latency or billing verification.
+
+
+## Recognition across sections and inline evidence
+
+See [the recognition audit](bench/RECOGNITION.md) for results. The new intent and backend tests exercise section changes, multiple findings, uncertain goals, form fragments, isolated modifiers and simulated Gemini proposals. The Chrome review suite also verifies wrapping and keyboard return to evidence.
+
+Verify safe Gemini error mapping and simulated quota feedback in the AI mode browser test. Live checks require consent and synthetic text.

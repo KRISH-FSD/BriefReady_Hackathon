@@ -26,7 +26,7 @@ Run from the project root in Windows PowerShell with Python 3.10 and Node 24.
 
 Open http://127.0.0.1:8010. The loopback service advertises initialNlp and parser when English parser weights are available. The checked spaCy option sends the original request once per analysis to the same-origin patterns endpoint. No cloud consent or LLM is involved. Check phrases remains a manual retry. The static Vite preview works with browser rules alone.
 
-Optional Gemini — set GEMINI_ENABLED=true and GEMINI_API_KEY in the server process environment before starting. GEMINI_MODEL defaults to gemini-3.5-flash-lite. The separate task-only request sends just the previewed source with explicit per-request consent, an eight-second timeout and no automatic retries. Never put keys in frontend variables. Use anonymised data. Unpaid services can use submissions to improve products.
+Optional Gemini — set GEMINI_ENABLED=true and GEMINI_API_KEY in the server process environment before starting. GEMINI_MODEL defaults to gemini-3.5-flash-lite. The separate task-only request sends just the previewed source with explicit per-request consent, a 14-second timeout and no automatic retries. Never put keys in frontend variables. Use anonymised data. Unpaid services can use submissions to improve products.
 
 The questions engine uses the same restricted POST endpoint and per-request Gemini consent header. It accepts at most five targets and sends the previewed request and wording choices with spaCy dependency positions. With dynamic set to true, return up to five drafts with target ID, topic, question and source evidence. Reserve ID -1 for at most one new topic. Legacy requests still receive choice IDs and reason codes. With no parser it uses empty syntax hints. Never include credentials in browser code.
 
@@ -40,3 +40,10 @@ Use parallel multiword nominal spans for coordinated direct requests where depen
 ## 23 December 2026 — Rules and grammar review
 
 Local analysis also reads frontend/src/qualityTerms.json. Keep both generated vocabulary and lexicon beside the backend when running locally. The grammar path recognises explicit role predicates and passive obligations. Suggestions require review. Run bench/local_browser.py with the backend interpreter after building the normal frontend to exercise Chrome and the real parser.
+
+
+## Recognition across sections and inline evidence
+
+The parser excludes hiring sections, dangling prepositions and modifiers whose heads lie beyond a match. The same section guard protects cloud task and ambiguity suggestions. Review finding roles now include objective and constraint. Rebuild and restart both sides together. The review prompt treats goals as context and eligibility remains subject to local validation.
+
+Gemini uses response_json_schema with strict local validation. The SDK deadline is 14 seconds and the server limit is 15 seconds. No automatic retries.

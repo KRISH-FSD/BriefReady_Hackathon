@@ -47,3 +47,10 @@ Analysis retains original quote offsets including Unicode punctuation. Short bri
 ## 23 December 2026 — AI mode review
 
 AI mode starts off. Inspect the exact source, selected rule findings and question options in the preview. Sending is a separate action. Each possible conflict shows both quotes, explains checklist impact and defaults to unchecked. Applying reopens both findings and undo restores them. The static build cannot use Gemini.
+
+
+## Recognition across sections and inline evidence
+
+Source evidence uses inline spans with button semantics, keyboard activation and visible focus. Unclear and shorter quotes take priority within overlapping evidence unless a specific finding is selected. Verify source text equality, line wrapping, Enter, Space and focus return at mobile and desktop widths.
+
+Gemini reviews allow 18 seconds in the browser. Only predefined error messages are shown. Local results survive failures.

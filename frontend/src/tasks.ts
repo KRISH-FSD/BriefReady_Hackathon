@@ -172,7 +172,9 @@ export function scopeRole(s: string, start: number, end: number) {
   if (
     (!chartView &&
       destination.test(before) &&
-      !/\b(?:looking for|need to|want to) (?:a |an )?$/i.test(before)) ||
+      !/\b(?:looking for|need to|want to) (?:(?:a|an|the) )?(?:(?!to\b|for\b|on\b|in\b|from\b|existing\b|current\b|old\b)[\w'-]+ ){0,3}$/i.test(
+        before,
+      )) ||
     (/\b(?:for|on|into|via|from|using|in|to) $/i.test(before) &&
       !/\blooking for $/i.test(before)) ||
     (/\b(?:old|legacy|existing|current|previous)\s+$/i.test(before) &&

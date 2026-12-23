@@ -600,10 +600,75 @@ test("AI mode gates a single combined review and applies only reviewed evidence"
     );
     await btn("Undo").click();
     assert.doesNotMatch(await checklist.inputValue(), /seat allocation/);
+    await btn("Review").click();
+    await p.route("**/api/analyse?engine=review", (r) =>
+      r.fulfill({ status: 429, json: { version: 1, ok: false,
+        runId: r.request().postDataJSON().runId, code: "AI_LIMIT" } }));
+    await btn("Preview AI review").click();
+    await dialog.getByText("Send once to Google").click();
+    await panel.getByText(/Gemini usage limit reached.*local results are unchanged/).waitFor();
     assert.ok(
       await p.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
+  }
+});
+
+test("multi-line source evidence wraps as text and keeps keyboard navigation", async (t) => {
+  const server = await preview({
+    preview: { host: "127.0.0.1", port: 0, open: false },
+  });
+  t.after(() => server.close());
+  const browser = await chromium.launch({
+    channel: process.env.CHROME_CHANNEL || "chrome",
+  });
+  t.after(() => browser.close());
+  const text =
+    "Create a portal.\n\nKey requirements:\n- Should have a registration form as the main way for new members to request access.\n\nPreferred skills:\n- Experience with user-friendly forms";
+  for (const width of [360, 1320]) {
+    const page = await browser.newPage({ viewport: { width, height: 770 } });
+    page.setDefaultTimeout(5000);
+    await page.goto(server.resolvedUrls.local[0]);
+    await page.locator("#request").fill(text);
+    const btn = (name) => page.getByRole("button", { name, exact: true });
+    await btn("Analyse request").click();
+    if (width < 760) await btn("Source").click();
+    const source = page.locator("p.source");
+    assert.equal(await source.textContent(), text);
+    const long = source
+      .locator("[data-source]")
+      .filter({ hasText: "Should have" });
+    const rects = await long.evaluate((e) => {
+      const y = (node, index) => {
+        const range = document.createRange();
+        range.setStart(node, index);
+        range.setEnd(node, index + 1);
+        return range.getBoundingClientRect().top;
+      };
+      return [
+        e.getClientRects().length,
+        Math.abs(
+          y(e.previousSibling, e.previousSibling.length - 2) -
+            y(e.firstChild, 0),
+        ),
+        Math.abs(
+          y(e.nextSibling, 0) - y(e.firstChild, e.firstChild.length - 1),
+        ),
+        document.documentElement.scrollWidth - innerWidth,
+      ];
+    });
+    assert.ok(
+      rects[0] > 1 && rects[1] < 4 && rects[2] < 4 && rects[3] <= 0,
+      JSON.stringify(rects),
+    );
+    const id = await long.getAttribute("data-source");
+    await long.press("Enter");
+    await page.locator("#row" + id + ":focus").waitFor();
+    await page.locator("details[open] .evidence").first().click();
+    await source.locator('[data-source="' + id + '"]:focus').waitFor();
+    await long.press("Space");
+    await page.locator("#row" + id + ":focus").waitFor();
+    await page.close();
   }
 });

@@ -233,8 +233,13 @@ export function additional(items: Item[]) {
     .map((i) => i.quote)
     .join(" ");
   return catalog.filter(
-    ([kind, covered]) =>
-      kind.test(work) && !context.some((i) => covered.test(i.quote)),
+    ([kind, covered, label]) =>
+      !(
+        label === "Goal" &&
+        context.some((i) => i.label === "Business objective")
+      ) &&
+      kind.test(work) &&
+      !context.some((i) => covered.test(i.quote)),
   );
 }
 const numbers = [

@@ -1,11 +1,12 @@
 export type Speaker = "client" | "reviewer" | "unknown";
 const headings =
-  /^(?:(?:here(?: is|['’]s) )?what (?:i|we)(?:['’]m|['’]re| am| are) looking for|(?:here is )?what (?:i|we) (?:need|want|expect)(?: (?:delivered|created|provided|completed|built|designed|implemented))?|[\w -]+ (?:must|should|shall) (?:allow|enable|let) [\w -]+|(?:the |main |key |required )?(?:[a-z-]+ ){0,2}(?:pages|screens|sections|features|reports?|workbooks?|dashboards?|deliverables|requirements|modules|app|platform|system|website|site|portal) (?:must|should|will|shall) (?:include|contain|cover|have|support|show)|(?:issue|publication|submission|start|completion|target|due) date|(?:project|estimated|total|client|maximum|target) (?:budget|deadline|description|overview|goals|scope|requirements|deliverables)|scope of work|(?:customer|admin|user|client|vendor|seller|staff|manager|driver|merchant|restaurant|provider) (?:portal|app|panel|dashboard|console|area)|(?:(?:key|core|main|required|essential|project|primary) )?(?:features|requirements|deliverables|objectives|tasks|modules|outputs|goals|functionality|must[- ]haves?)|features?|deadline|scope|pages?|budget|design|requirements?|content|notes?|delivery|timeline|acceptance criteria|https?|deliverables?|goal|constraints?|contact|phone|email|date|revisions?|milestones?)$/i;
+  /^(?:(?:here(?: is|['’]s) )?what (?:i|we)(?:['’]m|['’]re| am| are) looking for|(?:here is )?what (?:i|we) (?:need|want|expect)(?: (?:delivered|created|provided|completed|built|designed|implemented))?|[\w -]+ (?:must|should|shall) (?:allow|enable|let) [\w -]+|(?:the |main |key |required )?(?:[a-z-]+ ){0,2}(?:pages|screens|sections|features|reports?|workbooks?|dashboards?|deliverables|requirements|modules|app|platform|system|website|site|portal) (?:must|should|will|shall) (?:include|contain|cover|have|support|show)|(?:ideal|required|preferred|desired)?\s*(?:skills(?: and experience)?|experience|qualifications)|(?:business |project |main |primary )?(?:objectives?|goals?|purpose)|(?:applicant|candidate) requirements|(?:issue|publication|submission|start|completion|target|due) date|(?:project|estimated|total|client|maximum|target) (?:budget|deadline|description|overview|goals|scope|requirements|deliverables)|scope of work|(?:customer|admin|user|client|vendor|seller|staff|manager|driver|merchant|restaurant|provider) (?:portal|app|panel|dashboard|console|area)|(?:(?:key|core|main|required|essential|project|primary) )?(?:features|requirements|deliverables|objectives|tasks|modules|outputs|goals|functionality|must[- ]haves?)|features?|deadline|scope|pages?|budget|design|requirements?|content|notes?|delivery|timeline|acceptance criteria|https?|deliverables?|goal|constraints?|contact|phone|email|date|revisions?|milestones?)$/i;
 
 // Maintain a same-length segmentation view. All quotes come from the original.
 export function* clauses(text: string) {
   let speaker: Speaker = "client";
   let forwarded = false;
+  let hiring = false;
   for (const row of text.matchAll(/[^\r\n]+/g)) {
     // One UTF-16 unit in, one out. Only the segmentation view is normalized.
     const line = row[0]
@@ -19,6 +20,7 @@ export function* clauses(text: string) {
     );
     let from = 0;
     if (header && !headings.test(header[1]) && !/\bhttps?$/i.test(header[1])) {
+      hiring = false;
       speaker = /^(client|customer)$/i.test(header[1])
         ? "client"
         : /^(me|freelancer|builder)$/i.test(header[1])
@@ -26,6 +28,13 @@ export function* clauses(text: string) {
           : "unknown";
       from = header[0].length;
     }
+    if (
+      hiring &&
+      /^\s*(?:(?:key|main|project|core|technical|functional|design) )?(?:requirements|deliverables|features|scope|timeline|budget|deadline|acceptance criteria|responsibilities|project description|objectives?|goals?)\s*:/i.test(
+        line,
+      )
+    )
+      hiring = false;
     const owner = forwarded || /^\s*>/.test(line) ? "unknown" : speaker;
     const mask = line
       .slice(from)
@@ -89,8 +98,28 @@ export function* clauses(text: string) {
         if (!clean) continue;
         const start =
           row.index + from + part.index + pos + piece.indexOf(clean);
+        const s = text.slice(start, start + clean.length);
+        if (
+          /^(?:(?:ideal|required|preferred|desired|relevant) )?(?:skills(?: and experience)?|experience|qualifications|candidate requirements|applicant requirements)\s*:/i.test(
+            s,
+          )
+        )
+          hiring = true;
+        else if (
+          /^(?:i |we |(?:the |our )?(?:[\w-]+ ){1,3}(?:must|should|shall|needs? to) )/i.test(
+            s,
+          ) &&
+          !/^\s*(?:[-*•]|\d+[.)])\s/.test(line)
+        )
+          hiring = false;
+        const qualification =
+          hiring ||
+          /^(?:proficiency (?:in|with)|experience (?:in|with|of)|expertise in|(?:the |a )?(?:candidate|freelancer|applicant|bidder) (?:must|should|shall))\b/i.test(
+            s,
+          );
         yield {
-          s: text.slice(start, start + clean.length),
+          s,
+          qualification,
           offset: start,
           speaker: owner,
           question,
@@ -101,4 +130,4 @@ export function* clauses(text: string) {
 }
 
 export const vagueTerms =
-  /\b(?:modern|simple(?! interest)|clean(?! energy)|nice|beautiful|professional|intuitive|sleek|easy(?: to use)?|user-friendly|premium|fast(?! food)|minimalist|elegant|stylish|attractive|fresh|minimal|catchy|eye-catching|classy|trendy|futuristic|unique|creative|fancy|decent|good-looking|pretty|awesome|amazing|polished|vibrant|luxurious|aesthetic|quick|smooth|secure|safe(?! deposit)|reliable|scalable|robust|efficient|optimi[sz]ed|SEO friendly|high quality|seamless|lightweight|stable|powerful|flexible|interactive|dynamic|advanced|smart|accessible|performant)\b/gi;
+  /\b(?:modern|simple(?! interest)|clean(?! energy)|straightforward|visually appealing|nice|beautiful|professional|intuitive|sleek|easy(?: to use)?|user[- ]friendly|premium|fast(?! food)|minimalist|elegant|stylish|attractive|fresh|minimal|catchy|eye-catching|classy|trendy|futuristic|unique|creative|fancy|decent|good-looking|pretty|awesome|amazing|polished|vibrant|luxurious|aesthetic|quick|smooth|secure|safe(?! deposit)|reliable|scalable|robust|efficient|optimi[sz]ed|SEO friendly|high quality|seamless|lightweight|stable|powerful|flexible|interactive|dynamic|advanced|smart|accessible|performant)\b/gi;

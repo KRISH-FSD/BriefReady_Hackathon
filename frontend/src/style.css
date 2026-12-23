@@ -299,13 +299,22 @@ hr {
   text-align: left;
 }
 .source,
-.source button {
+.source [data-source] {
   white-space: pre-wrap;
   font-size: 17px;
   line-height: 1.9;
   color: var(--ink);
 }
-.source button {
+.source [data-source]:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.source [data-source] {
+  cursor: pointer;
+  text-align: inherit;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
   display: inline;
   padding: 0;
   border-radius: 3px;
@@ -436,7 +445,7 @@ hr {
     width: 18px;
   }
 }
-.workspace .source button {
+.workspace .source [data-source] {
   padding: 0;
   font-size: inherit;
 }

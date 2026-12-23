@@ -72,3 +72,8 @@ The loopback parser shares the generated terms and uses dependency structure to 
 ## 23 December 2026 — AI mode review
 
 The combined review pairs browser rule evidence with local grammar hints, optional proposed task positions and question targets. Gemini reviews the whole request for overlooked scope, missing decisions, ambiguity and semantic contradictions. It can propose up to one new question topic. Only the user can apply suggestions. Contradictions require two distinct existing rule findings, with their original quotes preserved. Unknown or overlapping IDs are ignored. Readiness uses the same local categories in both modes.
+
+
+## Recognition across sections and inline evidence
+
+Scan explicit goals, quality language and device constraints before structural extraction can finish a clause. Goal quotes describe intent and never create work by themselves. Qualification sections can suggest product expectations as Unclear, with separate questions about applicability. Generic skill requirements remain outside the checklist. Client speakers, exclusions, contingencies and original offsets still govern evidence. See bench/RECOGNITION.md for limits.

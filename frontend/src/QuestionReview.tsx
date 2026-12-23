@@ -1,3 +1,4 @@
+import { reviewMessage } from "./aiErrors";
 import { applyQuestions } from "./drafts.ts";
 import { useRef, useState, useEffect } from "react";
 import type { Item } from "./analysis";
@@ -53,7 +54,7 @@ function ReviewOptions({
     dialog.current?.close();
     const client = new AbortController();
     active.current = client;
-    const timeout = setTimeout(() => client.abort(), 13000);
+    const timeout = setTimeout(() => client.abort(), 18000);
     setBusy(true);
     say("Reviewing questions with Gemini…");
     set([]);
@@ -67,12 +68,11 @@ function ReviewOptions({
           ? "Check each Gemini draft against the source before applying it."
           : "No new wording passed the review checks.",
       );
-    } catch {
-      say(
-        client.signal.aborted
-          ? "Review cancelled or timed out. Your questions are unchanged."
-          : "Gemini was unavailable or returned an invalid result. Your questions are unchanged.",
-      );
+    } catch (error) {
+      const reason = client.signal.aborted
+        ? "Review cancelled or timed out."
+        : reviewMessage(error);
+      say(`${reason} Your questions are unchanged.`);
     } finally {
       clearTimeout(timeout);
       setBusy(false);

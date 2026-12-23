@@ -79,7 +79,7 @@
   line-height: 2;
   font-size: 16px;
 }
-.workspace .source button {
+.workspace .source [data-source] {
   font-weight: 500;
 }
 .original details {
@@ -333,7 +333,7 @@
 .workspace .panel button {
   overflow-wrap: anywhere;
 }
-.workspace .source button {
+.workspace .source [data-source] {
   max-width: 100%;
 }
 @media (min-width: 1300px) {

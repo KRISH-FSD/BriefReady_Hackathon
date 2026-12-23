@@ -146,3 +146,37 @@ test("a whole obligation is reviewable, never a bare object or freelancer qualif
   assert.equal(allowed("Inspectors must not be able to " + q + "."), false);
   assert.deepEqual(tasks(s), []);
 });
+
+test("job post headings, nested form fields, and adjective-modified deliverables", () => {
+  const post = [
+    "I'm looking for a straightforward landing page to facilitate contact. The main purpose of this page is to get people to reach out to me.",
+    "",
+    "Key requirements:",
+    "- Should have a contact form as the primary means for visitors to get in touch.",
+    "- The contact form must include fields for:",
+    "- Name",
+    "- Email",
+    "- Phone number",
+    "- Message",
+    "",
+    "Ideal skills and experience:",
+    "- Proficiency in web design and development",
+    "- Experience with creating user-friendly contact forms",
+    "- Ability to ensure the page is responsive and visually appealing",
+    "",
+    "I look forward to your proposals!",
+  ].join("\n");
+  const rows = analyse(post);
+  assert.deepEqual(tasks(post), [
+    "landing page",
+    "Should have a contact form as the primary means for visitors to get in touch",
+  ]);
+  assert.ok(
+    rows.some((i) => i.quote === "straightforward" && i.status === "Unclear"),
+  );
+  assert.ok(!rows.some((i) => i.label === "Speaker"));
+  assert.ok(rows.some((i) => i.label === "Field" && i.quote === "Name"));
+  for (const i of rows)
+    for (const e of i.evidence ?? [])
+      assert.equal(post.slice(e.start, e.end), e.quote);
+});

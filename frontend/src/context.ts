@@ -135,6 +135,7 @@ export function eligibleQuote(source: string, quote: string, rows: Item[]) {
     !part ||
     part.speaker !== "client" ||
     part.question ||
+    part.qualification ||
     /\b(?:applicants?|candidates?|bidders?|freelancers?|developers?|contractors?|designers?) (?:must|should|shall|need to)\b/i.test(
       part.s,
     ) ||
@@ -161,6 +162,9 @@ export function eligibleQuote(source: string, quote: string, rows: Item[]) {
         e.start < end &&
         e.start + e.quote.length > start &&
         (i.task ||
+          ["Fields", "Field", "Business objective", "Device support"].includes(
+            i.label,
+          ) ||
           i.polarity === "exclude" ||
           i.status === "Unclear" ||
           i.category === "Inputs"),

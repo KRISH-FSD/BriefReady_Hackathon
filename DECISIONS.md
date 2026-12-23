@@ -46,3 +46,10 @@ Use reviewed vocabulary and bounded grammar patterns without retraining. DS1 eva
 ## 23 December 2026 — AI mode review
 
 Extend the existing single combined Gemini review. Keep question and phrase reviews separately consented and hide all three outside AI mode. Use IDs for conflict suggestions so the model cannot supply replacement facts. Keep the existing model default and the deterministic score. Use the ignored backend settings file with a three-name allowlist and no shell expansion.
+
+
+## Recognition across sections and inline evidence
+
+Separate goals and quality signals from structural task extraction, retain candidate qualifications as context and use inline keyboard-accessible source controls. Preserve original text even when a quote exceeds a line. Public goal coverage and checklist performance are reported separately.
+
+Use JSON Schema for Gemini because the older schema adapter serialized unsupported additional_properties fields. The provider also rejected the earlier eight-second deadline.

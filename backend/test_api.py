@@ -242,3 +242,60 @@ def test_hybrid_sdk_boundary(monkeypatch):
     assert response.json()["conflicts"]==[dict(first=2,second=4)]
     assert response.json()["tasks"]==["archive manifests"]
     assert "fake-key" not in response.text
+
+
+def test_blank_lines_do_not_crash_spacy(monkeypatch):
+    monkeypatch.setattr(app, "recent", app.deque())
+    text = (
+        "I'm looking for a straightforward landing page.\n\n"
+        "Key requirements:\n"
+        "- Should have a contact form.\n\n"
+        "Ideal skills and experience:\n"
+        "- Proficiency in web design\n"
+    )
+    response = client.post(url + "?engine=patterns", json={**body, "text": text})
+    assert response.status_code == 200
+    assert "candidates" in response.json()
+
+
+def test_section_aware_candidate_guard(monkeypatch):
+    monkeypatch.setattr(app, "recent", app.deque())
+    s = ("Implement visitor logging.\n- The form must include fields for:\n- Department\n"
+         "Ideal skills and experience:\n- Build an archive portal\n- Experience creating user-friendly forms\n"
+         "Key requirements:\nImplement batch reconciliation.")
+    quotes = list(app.phrases(s))
+    assert "visitor logging" in quotes and "batch reconciliation" in quotes
+    assert not {"fields", "fields for", "archive portal","user-friendly forms"}.intersection(quotes)
+    monkeypatch.setenv("GEMINI_ENABLED","true")
+    monkeypatch.setenv("GEMINI_API_KEY","mock")
+    async def fake(prompt,schema,instruction):
+        assert "objective findings" in instruction
+        return schema(tasks=["archive portal","fields for","batch reconciliation"],ambiguities=["user-friendly"],drafts=[])
+    monkeypatch.setattr(app,"generate",fake)
+    response=client.post(url+"?engine=review",json={**body,"text":s,"targets":[]},headers={"X-BriefReady-Consent":"test"})
+    assert response.status_code==200
+    assert response.json()["tasks"]==["batch reconciliation"]
+    assert response.json()["ambiguities"]==[]
+
+
+def test_modifier_before_comma_requires_its_head():
+    text="I need a flexible, accessible directory of volunteers."
+    spans=list(app.phrases(text))
+    assert "a flexible" not in spans
+    assert any("directory" in s for s in spans)
+    assert "a very small" not in list(app.phrases("I need a very small, printable order summary."))
+
+
+def test_gemini_safe_errors(monkeypatch):
+    monkeypatch.setattr(app, "cloud_available", lambda: True)
+    async def reject(payload):
+        raise app.errors.APIError(code, {"error": {"message": "private diagnostic"}})
+    monkeypatch.setattr(app, "question_review", reject)
+    for code, status, label in [(400,502,"AI_REQUEST"), (403,503,"AI_ACCESS"),
+                                (404,503,"AI_MODEL"), (429,429,"AI_LIMIT"),
+                                (503,503,"UNAVAILABLE"), (504,504,"TIMEOUT")]:
+        app.recent.clear()
+        res = client.post(url+"?engine=review", json={**body,"targets":[]},
+                          headers={"X-BriefReady-Consent":"test"})
+        assert res.status_code == status
+        assert res.json() == dict(ok=False, version=1, runId="test", code=label)
