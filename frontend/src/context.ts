@@ -34,6 +34,10 @@ export function linkContext(source: string, items: Item[]) {
         i.label === "Possible scope",
     );
     const reference = current.find((i) => i.label === "Reference");
+    if (reference && subjects.length > 1 && /\b(it|that|this)\b/i.test(s)) {
+      reference.question =
+        "Which earlier requirement does “" + s + "” refer to?";
+    }
     if (reference && subjects.length === 1 && /\b(it|that|this)\b/i.test(s)) {
       reference.related = [subjects[0].id];
       reference.question =
@@ -131,6 +135,9 @@ export function eligibleQuote(source: string, quote: string, rows: Item[]) {
     !part ||
     part.speaker !== "client" ||
     part.question ||
+    /\b(?:applicants?|candidates?|bidders?|freelancers?|developers?|contractors?|designers?) (?:must|should|shall|need to)\b/i.test(
+      part.s,
+    ) ||
     scopeRole(part.s, start - part.offset, end - part.offset) === "context" ||
     mixedLanguage.test(part.s) ||
     isBackground.test(part.s) ||
@@ -139,11 +146,15 @@ export function eligibleQuote(source: string, quote: string, rows: Item[]) {
   )
     return false;
   if (
-    /\b(no|not|never|without|avoid|remove|exclude|skip|except|unless|if|later|might|optional|or|may|ignore)\b|n['’]t\b/i.test(
+    /\b(dont|doesnt|wont|cant|shouldnt|mustnt|no|not|never|without|avoid|remove|exclude|skip|except|unless|if|later|might|optional|or|may|ignore)\b|n['’]t\b/i.test(
       part.s,
     )
   )
     return false;
+  const obligation = part.s.match(
+    /^(?:[\w-]+ ){1,4}(?:must|should|shall) be able to ([\w-]+(?: [\w-]+){1,8})$/i,
+  );
+  if (obligation && quote !== part.s && quote !== obligation[1]) return false;
   return !rows.some((i) =>
     (i.evidence?.length ? i.evidence : [i]).some(
       (e) =>

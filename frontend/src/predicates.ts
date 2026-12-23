@@ -11,7 +11,7 @@ export const modality =
 export const negative =
   /\b(?:no|not|never|without|avoid|exclude|remove|skip|except|ignore|drop|rather than|instead of)\b|n['’]t\b/i;
 export const action =
-  /^(?:scan|explore|place|set|close|transfer|follow|stay in touch|see|use|browse|manage|create|publish|change|update|modify|view|review|request|submit|track|send|deliver|save|store|upload|download|edit|delete|add|remove|search|filter|sort|choose|select|pay|complete|contact|export|import|schedule|book|cancel|approve|reject|assign|monitor|receive|share|print|register|post|order|compare|access|generate|display|list|highlight|show|forward|notify|route|sync|collect|capture|process|validate|calculate|refresh|read|write|respond|sign in|log in|check out)\b/i;
+  /^(?:call|text|message|invite|rate|reorder|reserve|categorize|categorise|classify|hide|unhide|archive|restore|sign|rename|enable|disable|scan|explore|place|set|close|transfer|follow|stay in touch|see|use|browse|manage|create|publish|change|update|modify|view|review|request|submit|track|send|deliver|save|store|upload|download|edit|delete|add|remove|search|filter|sort|choose|select|pay|complete|contact|export|import|schedule|book|cancel|approve|reject|assign|monitor|receive|share|print|register|post|order|compare|access|generate|display|list|highlight|show|forward|notify|route|sync|collect|capture|process|validate|calculate|refresh|read|write|respond|sign in|log in|check out)\b/i;
 export const surface =
   /\b(?:pages?|homepage|directory|website|site|app|application|dashboard|portal|platform|store|form|system|tool|workbook|report|screen|interface|service|module|integration|button|menu|it|they)$/i;
 export const people =

@@ -93,3 +93,17 @@ Codex traced spaCy parse errors and ownership mistakes, revised structural rules
 ## 22 December 2026 — Brief analysis and evaluation
 
 Codex assisted with browser rule design, TypeScript implementation, synthetic regressions, local Chrome and spaCy checks and manual task and question scoring. Public Freelancer project descriptions were retrieved via web search for local evaluation. TESTING.md links the sampled comparison. The supplied private request was processed locally. No provider model was trained or invoked for analysis, and no client message was sent.
+
+## 23 December 2026 — Round 3 preparation
+
+Codex assisted with the original-miss review, browser domain logic, tests, release packaging and documentation. Public Freelancer descriptions were retrieved through web search for manual capability scoring and local browser testing. The [audit](bench/ROUND3.md) links the cases. These are public examples, with no implied contact with the posters. The descriptions were not added to application logic or the deployment package. Scores were assessed by Codex and lack independent human verification. No Gemini invocation, local model training, outbound client message or public deployment was performed.
+
+
+## 23 December 2026 — Rules and grammar review
+
+Codex inspected local ARTA, DS1 evaluation, PURE and UD English EWT data, implemented TypeScript and Python changes, wrote tests and manually scored public request excerpts from Freelancer and PeoplePerHour. Source links and fingerprints are in bench/public-audit.json. No private requests, external inference or new training data were uploaded. Data redistribution rights for local spreadsheets and XML remain unverified. UD English EWT carries CC BY-SA 4.0 in its local licence. Do not redistribute raw corpora with the app.
+
+
+## 23 December 2026 — AI mode review
+
+Codex implemented the private settings loader, Gemini context and conflict extension, review controls, tests and guides. Consulted the Google model catalogue and structured-output documentation. Tested the installed Google Gen AI SDK with simulated HTTP responses and synthetic input. No live Google inference or accuracy measurement.

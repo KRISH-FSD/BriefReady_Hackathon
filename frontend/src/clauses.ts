@@ -1,13 +1,18 @@
 export type Speaker = "client" | "reviewer" | "unknown";
 const headings =
-  /^(?:[\w -]+ (?:must|should|shall) (?:allow|enable|let) [\w -]+|(?:the |main |key |required )?(?:[a-z-]+ ){0,2}(?:pages|screens|sections|features|reports?|workbooks?|dashboards?|deliverables|requirements|modules|app|platform|system|website|site|portal) (?:must|should|will|shall) (?:include|contain|cover|have|support|show)|(?:issue|publication|submission|start|completion|target|due) date|(?:key|core|main|required) (?:features|requirements|deliverables|objectives|tasks)|features?|deadline|scope|pages?|budget|design|requirements?|content|notes?|delivery|timeline|acceptance criteria|https?|deliverables?|goal|constraints?|contact|phone|email|date|revisions?|milestones?)$/i;
+  /^(?:(?:here(?: is|['’]s) )?what (?:i|we)(?:['’]m|['’]re| am| are) looking for|(?:here is )?what (?:i|we) (?:need|want|expect)(?: (?:delivered|created|provided|completed|built|designed|implemented))?|[\w -]+ (?:must|should|shall) (?:allow|enable|let) [\w -]+|(?:the |main |key |required )?(?:[a-z-]+ ){0,2}(?:pages|screens|sections|features|reports?|workbooks?|dashboards?|deliverables|requirements|modules|app|platform|system|website|site|portal) (?:must|should|will|shall) (?:include|contain|cover|have|support|show)|(?:issue|publication|submission|start|completion|target|due) date|(?:project|estimated|total|client|maximum|target) (?:budget|deadline|description|overview|goals|scope|requirements|deliverables)|scope of work|(?:customer|admin|user|client|vendor|seller|staff|manager|driver|merchant|restaurant|provider) (?:portal|app|panel|dashboard|console|area)|(?:(?:key|core|main|required|essential|project|primary) )?(?:features|requirements|deliverables|objectives|tasks|modules|outputs|goals|functionality|must[- ]haves?)|features?|deadline|scope|pages?|budget|design|requirements?|content|notes?|delivery|timeline|acceptance criteria|https?|deliverables?|goal|constraints?|contact|phone|email|date|revisions?|milestones?)$/i;
 
 // Maintain a same-length segmentation view. All quotes come from the original.
 export function* clauses(text: string) {
   let speaker: Speaker = "client";
   let forwarded = false;
   for (const row of text.matchAll(/[^\r\n]+/g)) {
-    const line = row[0];
+    // One UTF-16 unit in, one out. Only the segmentation view is normalized.
+    const line = row[0]
+      .replace(/[\t\u00a0\u202f]/g, " ")
+      .replace(/[！；？。]/g, (mark) =>
+        mark === "！" ? "!" : mark === "？" ? "?" : mark === "；" ? ";" : ".",
+      );
     if (/forwarded message/i.test(line)) forwarded = true;
     const header = line.match(
       /^\s*(?:(?:\[[^\]]{1,45}\]|\d[\d/:., -]*(?:am|pm)?)\s*(?:-\s*)?)?([\p{L}][\p{L} ._-]{0,32}):\s*/iu,
@@ -24,6 +29,7 @@ export function* clauses(text: string) {
     const owner = forwarded || /^\s*>/.test(line) ? "unknown" : speaker;
     const mask = line
       .slice(from)
+      .replace(/^(\s*)(?:[-*]|\d+[.)])(?=\s)/, (p) => " ".repeat(p.length))
       .replace(
         /(?:https?:\/\/|www\.)[^\s]+|[\w.+-]+@[\w.-]+|\b(?:e\.g|i\.e|a\.s\.a\.p)\.|\d+\.\d+/gi,
         (m) =>
@@ -39,23 +45,42 @@ export function* clauses(text: string) {
       const segments =
         mask[part.index - 1] === "\u2022"
           ? part[0].split(
-              /(?<=[a-z)])\s+(?=(?:(?:I|We) (?:want|need|have|expect|require|will)\b|(?:A|An|The) [a-z][\w-]*(?: [\w-]+){0,9} (?:will|must|should)\b|(?:Users|Clients|Customers|Members|Staff) (?:must|should)\b))/,
+              /(?<=[a-z)])\s+(?=(?:(?:I|We) (?:want|need|have|expect|require|will)\b|(?:A|An|The) [a-z][\w-]*(?: [\w-]+){0,9} (?:will|must|should)\b|(?:Users|Clients|Customers|Members|Staff|Visitors|Guests|Sellers|Buyers) (?:must|should)\b))/,
             )
           : [part[0]];
-      const sections = segments.flatMap((segment) =>
-        /\b(?:bid|proposal|application) (?:submission )?deadline\b/i.test(
-          segment,
+      const fields = segments
+        .flatMap((seg) =>
+          seg.split(
+            /\s+(?=(?:Project (?:Description|Overview|Scope|Budget)|(?:Main|Core|Key) Features Required|Skills Required|Additional Notes|Deliverables|Tech Stack)\s+[A-Z0-9])/,
+          ),
         )
-          ? segment.split(
-              /\s+(?=(?:target |project )?(?:completion|delivery|launch) date:)/i,
-            )
-          : segment.split(
-              /\s+(?=(?:Additionally|Further(?:more)?|Separately), (?:it|the|we|I) |(?:Ideal|Required|Preferred) (?:skills|experience|qualifications)\b)/i,
-            ),
-      );
+        .flatMap((seg) =>
+          /^(?:requirements|deliverables|features|scope):\s*-\s*pages:/i.test(
+            seg.trim(),
+          )
+            ? seg.split(/\s+-\s+(?!pages:)(?=[a-z])/i)
+            : [seg],
+        );
+      const sections = fields
+        .flatMap((part) =>
+          part.split(
+            /(?<=[a-z)])\s+(?=(?:Users|Clients|Customers|Members|Staff|Visitors|Guests|Sellers|Buyers) (?:must|should|shall) (?:be able|have|receive)\b)/,
+          ),
+        )
+        .flatMap((segment) =>
+          /\b(?:bid|proposal|application) (?:submission )?deadline\b/i.test(
+            segment,
+          )
+            ? segment.split(
+                /\s+(?=(?:target |project )?(?:completion|delivery|launch) date:)/i,
+              )
+            : segment.split(
+                /,?\s+(?=then (?:I|we) (?:want|need|would like) to be able to |(?:Additionally|Further(?:more)?|Separately), (?:it|the|we|I) |If (?:this|that) (?:fits|matches|sounds|aligns)\b|(?:Ideal|Required|Preferred) (?:skills|experience|qualifications)\b|(?:I|we)(?:[\x27\u2019]m|[\x27\u2019]re| am| are) looking for (?:a|an) (?:developer|designer|freelancer|professional)\b|If you(?:[\x27\u2019]ve| have) (?:built|done|worked|designed|created)\b)/i,
+              ),
+        );
       for (const piece of sections.flatMap((segment) =>
         segment.split(
-          /(?:,\s*|\s+)(?:but|however|although|though|whereas|with(?= no\b)|and(?= (?:maybe\b|possibly\b|perhaps\b|no\b|we\b|I\b|don't|do not)))\s+|,\s+(?=(?:maybe|perhaps|possibly)\b|(?:a |an )?[\w -]{1,35} would be nice\b)|(?<=\b(?:needed|required|necessary))[, ]+?(?=just\b|only\b)|,\s*(?=no (?:online |card )?payments?\b)|\s+(?=without\b|except\b)/i,
+          /(?:,\s*|\s+)(?:but|however|although|though|whereas|with(?= no\b)|and(?= (?:don[’']?t\b|maybe\b|possibly\b|perhaps\b|no\b|we\b|I\b|don't|do not)))\s+|,\s+(?=(?:maybe|perhaps|possibly)\b|(?:a |an )?[\w -]{1,35} would be nice\b)|(?<=\b(?:needed|required|necessary))[, ]+?(?=just\b|only\b)|,\s*(?=no (?:online |card )?payments?\b)|\s+(?=without\b|except\b)/i,
         ),
       )) {
         const pos = part[0].indexOf(piece, cursor);

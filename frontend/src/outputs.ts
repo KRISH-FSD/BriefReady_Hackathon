@@ -1,4 +1,13 @@
 import { analyse, type Item } from "./analysis.ts";
+export function citedWork(i: Item) {
+  const quoted = (v: string) => "\u201c" + v + "\u201d";
+  const extra = i.evidence?.[1]?.quote;
+  if (extra && i.label === "Shared subject")
+    return quoted(extra) + " " + quoted(i.quote);
+  if (extra && i.label === "Shared action")
+    return quoted(i.quote) + " " + quoted(extra);
+  return quoted(i.quote);
+}
 export function outputs(rows: Item[]) {
   const facts = rows.filter((i) => !i.optional);
   const tasks = facts.filter(
@@ -11,7 +20,7 @@ export function outputs(rows: Item[]) {
           ? i.quote + " "
           : "") +
         i.answer
-      : "“" + i.quote + "”";
+      : citedWork(i);
   const lines = facts.map(
     (i) =>
       i.label +

@@ -148,6 +148,17 @@ export function scopeRole(s: string, start: number, end: number) {
     /^(?:download|request|submit) /i.test(s.slice(start, end))
   )
     return "requested";
+  // Let the reviewer inspect a whole role predicate. An object fragment
+  // inside it still fails the destination check below. This never auto-confirms.
+  if (
+    /^(?:[\w-]+ ){1,4}(?:must|should|shall) be able to $/i.test(before) &&
+    !/\b(?:you|we|i|team|agency|designer|developer|freelancer|candidate|vendor|applicant|bidder|contractor|supplier|partner|consultant|company|provider|they|it|project)\b/i.test(
+      before,
+    ) &&
+    /^[a-z][\w-]*(?: [\w-]+){1,8}$/i.test(s.slice(start, end)) &&
+    !after.trim()
+  )
+    return "ambiguous";
   if (
     /^(?:please )?supply $/i.test(before) &&
     /files?$/i.test(s.slice(start, end))

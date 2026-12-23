@@ -9,7 +9,11 @@ ROOT = Path(__file__).resolve().parents[1] / "DATASETS"
 
 
 def sheet(name):
-    with zipfile.ZipFile(ROOT / "Datasets" / (name + ".xlsx")) as z:
+    yield from workbook(ROOT / "Datasets" / (name + ".xlsx"))
+
+
+def workbook(path):
+    with zipfile.ZipFile(path) as z:
         strings = ["".join(s.itertext()) for s in ET.fromstring(z.read("xl/sharedStrings.xml"))]
         rows = ET.fromstring(z.read("xl/worksheets/sheet1.xml")).findall(".//{*}row")
         for row in rows:

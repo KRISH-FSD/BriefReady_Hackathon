@@ -1,6 +1,8 @@
+import { readSection, readProse } from "./sections.ts";
+import { readExtended, refineWork } from "./workUnits.ts";
 import { readRequirement, alternativeQuestion } from "./meaning.ts";
 import { bulletScope } from "./scopeLists.ts";
-import { connectRequirements } from "./requirementLinks.ts";
+import { decisionGaps, connectRequirements } from "./requirementLinks.ts";
 import { qualityIssues } from "./quality.ts";
 import { personalise } from "./questions.ts";
 import { taskMentions } from "./tasks.ts";
@@ -55,6 +57,8 @@ export const categories = [
 export function analyse(text: string) {
   const items: Item[] = [];
   const retail: string[] = [];
+  const clientClauses: string[] = [];
+  const designFormats = /\b(?:svg|png|pdf|eps|psd|figma|file formats?)\b/i;
   let owner: Speaker = "client";
   const occurrences = new Map<string, number>();
   function add(
@@ -150,9 +154,43 @@ export function analyse(text: string) {
         "What limits or acceptance criteria should apply to this work?",
       );
     }
+    if (!question) clientClauses.push(s);
+    // Structural extractors may consume a whole clause. Check quality independently.
+    const issues =
+      !question && !isBackground.test(s) && !hedged.test(s)
+        ? [...qualityIssues(s)]
+        : [];
+    for (const issue of issues)
+      add(
+        "Details",
+        issue.label,
+        issue.quote,
+        offset + issue.index,
+        issue.question,
+      );
+    // Keep informal negation out of all affirmative fast paths.
+    if (/\b(?:dont|doesnt|wont|cant|shouldnt|mustnt)\b/i.test(s)) {
+      const clear =
+        /^(?:(?:i|we) )?dont (?:need|want|include|add|build|provide|use|require) /i.test(
+          s,
+        ) &&
+        !/\b(?:if|or|unless|yet|maybe|later|except|and|not|without)\b/i.test(s);
+      add(
+        "Scope",
+        clear ? "Exclusion" : "Scope boundary",
+        s,
+        offset,
+        clear ? "" : "Which parts of this request should we leave out?",
+      );
+      continue;
+    }
     if (
       !question &&
-      (bulletScope(s, offset, text, add) ||
+      (readSection(s, offset, text, add) ||
+        (!/[\u2022*-]\s*$/.test(text.slice(0, offset)) &&
+          readProse(s, offset, add)) ||
+        readExtended(s, offset, text, items, add) ||
+        bulletScope(s, offset, text, add) ||
         readRequirement(s, offset, items, add))
     ) {
       if (/\b(?:products?|product catalog(?:ue)?)\b/i.test(s)) retail.push(s);
@@ -383,6 +421,12 @@ export function analyse(text: string) {
       );
       continue;
     }
+    if (
+      designFormats.test(s) &&
+      /\b(?:deliver|format|export|in|as|files?)\b/i.test(s)
+    ) {
+      add("Details", "File format", s, offset);
+    }
     // Match aliases without rewriting the source or changing any evidence offsets.
     if (
       /\b(?:e[- ]?comm?er[cs]e|ecommers|online store|online shop|product catalog(?:ue)?|products?)\b/i.test(
@@ -449,6 +493,28 @@ export function analyse(text: string) {
     if (/\bstatic (?:website|site)\b/i.test(s))
       add("Details", "Constraint", s, offset);
     for (const mention of taskMentions(s)) {
+      // A distribution destination can contain ordinary product names.
+      const destination = [
+        ...s.matchAll(
+          /\b(?:on |to |via |in |both |and )?(?:the )?(?:ios |apple |google |android |windows |microsoft )?(?:app|play) store\b/gi,
+        ),
+      ].some(
+        (m) =>
+          mention.start >= m.index &&
+          mention.start + mention.quote.length <= m.index + m[0].length,
+      );
+      if (
+        destination &&
+        /\b(?:publish(?:ed|ing)?|release|distribution|download|submit|deploy)\b/i.test(
+          s,
+        )
+      ) {
+        if (
+          !items.some((i) => i.label === "Distribution" && i.start === offset)
+        )
+          add("Details", "Distribution", s, offset);
+        continue;
+      }
       // A compatibility adjective alone does not commission the underlying service.
       if (
         /^-(?:ready|compatible|friendly|enabled|like)\b/i.test(
@@ -469,15 +535,12 @@ export function analyse(text: string) {
         explicit,
       );
     }
-    for (const issue of qualityIssues(s))
-      add(
-        "Details",
-        issue.label,
-        issue.quote,
-        offset + issue.index,
-        issue.question,
-      );
     for (const vague of s.matchAll(vagueTerms)) {
+      if (
+        issues.some((issue) => issue.index === vague.index) ||
+        /^\p{Lu}[\p{L}-]+ \p{Lu}[\p{L}-]+ \p{Lu}/u.test(s.slice(vague.index))
+      )
+        continue;
       add(
         "Details",
         "Design or quality",
@@ -495,9 +558,11 @@ export function analyse(text: string) {
     )
       add("Acceptance", "Approval", s, offset);
   }
+  refineWork(items, add);
   connectRequirements(items, add);
   checkConflicts(items);
   linkContext(text, items);
+  decisionGaps(items, clientClauses.join("\n"), add);
   if (!items.some((i) => i.task))
     add("Scope", "Deliverable", "", -1, "What should we deliver?", true);
   const site = items.find(
@@ -583,13 +648,22 @@ export function analyse(text: string) {
       -1,
       "What should visitors be able to do on the site?",
     );
-  if (site && !/\b(home|homepage|about)\b/i.test(text))
+  if (
+    site &&
+    !clientClauses.some((s) =>
+      /\b(?:homepage|home page|about us|pages?(?=:)|home(?:,| and| &))\b/i.test(
+        s,
+      ),
+    )
+  )
     add("Details", "Pages", "", -1, "Which pages should the site include?");
   if (
     !items.some(
       (i) =>
         i.category === "Details" &&
-        !["Speaker", "Context or possible work"].includes(i.label),
+        !["Speaker", "Visual references", "Context or possible work"].includes(
+          i.label,
+        ),
     )
   )
     add(
@@ -630,6 +704,38 @@ export function analyse(text: string) {
   const result = consolidate(items);
   for (const i of result) {
     if (i.status === "Missing" && !i.reason) i.reason = i.question;
+  }
+  // A derived task still needs verifiable evidence in the immutable request.
+  for (const item of result) {
+    if (item.status === "Missing") {
+      if (item.quote || !item.reason || item.evidence?.length)
+        throw Error("Invalid missing decision");
+      continue;
+    }
+    if (
+      !item.quote ||
+      !item.evidence?.length ||
+      item.evidence.some(
+        (e) =>
+          e.sourceId !== "request" ||
+          !e.quote ||
+          e.start < 0 ||
+          e.end !== e.start + e.quote.length ||
+          text.slice(e.start, e.end) !== e.quote,
+      )
+    )
+      throw Error("Invalid linked evidence");
+    if (
+      item.task &&
+      item.status === "Confirmed" &&
+      (item.speaker !== "client" ||
+        item.conflict ||
+        item.polarity !== "include")
+    ) {
+      item.status = "Unclear";
+      item.question = "Can the client confirm this work is in scope?";
+      item.reason = item.question;
+    }
   }
   return personalise(result);
 }

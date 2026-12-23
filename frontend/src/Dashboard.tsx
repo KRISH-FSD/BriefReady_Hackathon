@@ -1,3 +1,4 @@
+import { citedWork } from "./outputs.ts";
 import { riskReason } from "./context.ts";
 import {
   Check,
@@ -138,7 +139,7 @@ export function Findings({
                   {i.answer
                     ? "Client answer — " + i.answer
                     : i.status === "Confirmed"
-                      ? "“" + i.quote + "”"
+                      ? citedWork(i)
                       : i.question}
                 </p>
               </div>
@@ -158,7 +159,8 @@ export function Findings({
               )}
               {i.quote && (
                 <button className="evidence" onClick={() => showSource(i.id)}>
-                  <FileText />“{i.quote}”
+                  <FileText />
+                  {citedWork(i)}
                 </button>
               )}
               {i.status !== "Confirmed" && (

@@ -1,5 +1,6 @@
 {
   "quantity": [
+    "limited",
     "many",
     "multiple",
     "several",
@@ -12,10 +13,45 @@
     "usually"
   ],
   "quality": [
+    "basic",
     "efficient",
     "good",
+    "high",
+    "large",
+    "low",
+    "relevant",
+    "small",
+    "standard",
     "strong",
+    "sufficient",
     "useful"
+  ],
+  "superlative": [
+    "best",
+    "greatest",
+    "highest",
+    "lowest",
+    "simplest"
+  ],
+  "comparison": [
+    "better",
+    "faster",
+    "greater",
+    "higher",
+    "less",
+    "longer",
+    "lower",
+    "more",
+    "shorter"
+  ],
+  "negation": [
+    "never",
+    "no",
+    "not"
+  ],
+  "extent": [
+    "full",
+    "possible"
   ],
   "criteria": [
     "adequate",

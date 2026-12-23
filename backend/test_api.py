@@ -180,3 +180,65 @@ def test_named_supplier_is_not_an_assignment():
     if app.nlp.has_pipe("parser"):
         assert not list(app.phrases("Operations will provide sample records."))
         assert not list(app.phrases("The sponsors will supply their logos."))
+
+
+def test_grammar_obligations():
+    assert "invoice generator" in list(app.phrases("The invoice generator must be implemented."))
+    assert "archive manifests" in list(app.phrases("Freight clerks must be able to archive manifests."))
+    for s in ["A developer must be able to archive manifests.",
+              "Clerks must not be able to archive manifests.",
+              "We dont need a generator."]:
+        assert not list(app.phrases(s))
+
+
+def test_private_settings(monkeypatch, tmp_path):
+    for name in ("GEMINI_ENABLED","GEMINI_API_KEY","UNRELATED_TEST_SETTING"):
+        monkeypatch.setenv(name,"")
+        monkeypatch.delenv(name)
+    monkeypatch.setenv("GEMINI_MODEL","from-process")
+    path=tmp_path/"settings"
+    path.write_text("GEMINI_ENABLED=true\nGEMINI_API_KEY=\n")
+    app.load_settings(path)
+    assert not app.cloud_available()
+    path.write_text("GEMINI_API_KEY='example-key'\nGEMINI_MODEL=from-file\nUNRELATED_TEST_SETTING=no\n")
+    app.load_settings(path)
+    assert app.cloud_available()
+    assert app.os.environ["GEMINI_MODEL"]=="from-process"
+    assert "UNRELATED_TEST_SETTING" not in app.os.environ
+    assert "example-key" not in str(app.capabilities())
+
+
+def test_hybrid_sdk_boundary(monkeypatch):
+    monkeypatch.setattr(app, "recent", app.deque())
+    monkeypatch.setenv("GEMINI_ENABLED","true")
+    monkeypatch.setenv("GEMINI_API_KEY","fake-key")
+    monkeypatch.setenv("GEMINI_MODEL","gemini-3.5-flash-lite")
+    requests=[]
+    async def simulated_google(self,request,**kwargs):
+        requests.append(request)
+        assert request.url.host=="generativelanguage.googleapis.com"
+        assert request.url.path.endswith("/gemini-3.5-flash-lite:generateContent")
+        data=json.loads(request.content)
+        assert data["generationConfig"]["responseMimeType"]=="application/json"
+        prompt=json.loads(data["contents"][0]["parts"][0]["text"])
+        assert prompt["findings"]==facts
+        assert prompt["dependencies"] and prompt["candidateSpans"]
+        assert "fake-key" not in str(prompt)
+        result=dict(drafts=[], tasks=["invented","payments","archive manifests"],
+                    ambiguities=[],conflicts=[dict(first=2,second=4),dict(first=4,second=2),dict(first=1,second=20)])
+        return app.httpx.Response(200,json={"candidates":[{"content":{"role":"model","parts":[{"text":json.dumps(result)}]},"finishReason":"STOP"}]},request=request)
+    monkeypatch.setattr(app.httpx.AsyncClient,"send",simulated_google)
+    text="Build a website. Add login. No accounts. Freight clerks must be able to archive manifests. No payments."
+    facts=[dict(id=2,quote="login",role="task"),dict(id=4,quote="No accounts",role="exclusion")]
+    data={**body,"text":text,"targets":[],"findings":facts,"checkPhrases":True}
+    assert client.post(url+"?engine=patterns",json={**body,"text":text}).status_code==200
+    headers={"X-BriefReady-Consent":"test"}
+    endpoint=url+"?engine=review"
+    assert client.post(endpoint,json=data).status_code==403
+    assert client.post(endpoint,headers=headers,json={**data,"findings":[dict(facts[0],quote="imaginary")]}).status_code==502
+    assert not requests
+    response=client.post(endpoint,json=data,headers=headers)
+    assert response.status_code==200 and len(requests)==1
+    assert response.json()["conflicts"]==[dict(first=2,second=4)]
+    assert response.json()["tasks"]==["archive manifests"]
+    assert "fake-key" not in response.text

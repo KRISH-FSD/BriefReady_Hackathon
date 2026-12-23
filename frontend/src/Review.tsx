@@ -1,3 +1,4 @@
+import { citedWork } from "./outputs.ts";
 import { AiReview } from "./AiReview";
 import { QuestionReview } from "./QuestionReview";
 import { eligibleQuote } from "./context.ts";
@@ -164,7 +165,7 @@ function AnswerDialog({
       }}
     >
       <h2 id="answerTitle">{item.label}</h2>
-      {item.quote && <blockquote>“{item.quote}”</blockquote>}
+      {item.quote && <blockquote>{citedWork(item)}</blockquote>}
       <p id="answerPrompt">
         {item.question || "What has the client confirmed?"}
       </p>
@@ -342,7 +343,7 @@ export function Review({
     });
   }
   const fact = (i: Item) =>
-    i.answer ? "Client answer — " + i.answer : "“" + i.quote + "”";
+    i.answer ? "Client answer — " + i.answer : citedWork(i);
   const rendered = outputs(rows);
   const generated = rendered["Project brief"].lines.join("\n");
   const checklist = rendered.Checklist.lines.join("\n");
@@ -487,6 +488,7 @@ export function Review({
       </div>
       {ai && (
         <AiReview
+          checkPhrases={autoNlp}
           key={JSON.stringify([run, source, rows])}
           preview={preview}
           close={() => setPreview(false)}
@@ -746,7 +748,7 @@ export function Review({
                       {i.skip ? "Include" : "Skip"}
                     </button>
                   </div>
-                  {i.quote && <p>“{i.quote}”</p>}
+                  {i.quote && <p>{citedWork(i)}</p>}
                   <textarea
                     aria-label={"Question for " + i.label}
                     value={i.question}

@@ -8,7 +8,80 @@ import { scopeRole } from "./tasks.ts";
 
 export type Choice =
   | { kind: "task" | "ambiguity"; quote: string }
-  | { kind: "question"; proposal: Proposal };
+  | { kind: "question"; proposal: Proposal }
+  | {
+      kind: "conflict";
+      first: number;
+      second: number;
+      quote: string;
+      other: string;
+    };
+
+// Share only unedited, unique local evidence from the previewed request.
+// IDs let Gemini point to existing findings without rewriting their content.
+export function reviewInput(
+  text: string,
+  targets: Target[],
+  rows: Item[],
+  checkPhrases: boolean,
+) {
+  const findings = rows
+    .filter(
+      (r) =>
+        r.method === "rules" &&
+        r.speaker === "client" &&
+        r.status === "Confirmed" &&
+        !r.answer &&
+        !r.answerEvidence &&
+        !r.conflict &&
+        !r.optional &&
+        r.quote.length >= 2 &&
+        r.quote.length <= 150 &&
+        r.quote === r.quote.trim() &&
+        r.start >= 0 &&
+        text.indexOf(r.quote) === r.start &&
+        text.lastIndexOf(r.quote) === r.start &&
+        r.evidence?.length === 1 &&
+        r.evidence[0].sourceId === "request" &&
+        r.evidence[0].quote === r.quote &&
+        r.evidence[0].start === r.start,
+    )
+    .slice(0, 40)
+    .map((r) => ({
+      id: r.id,
+      quote: r.quote,
+      role: r.polarity === "exclude" ? "exclusion" : r.task ? "task" : "detail",
+    }));
+  return { text, targets, findings, checkPhrases };
+}
+
+function conflicts(
+  input: ReturnType<typeof reviewInput>,
+  values: unknown,
+): Choice[] {
+  if (values === undefined) return [];
+  if (!Array.isArray(values) || values.length > 3) throw Error();
+  const seen = new Set<number>();
+  const result: Choice[] = [];
+  for (const pair of values) {
+    const a = input.findings.find((r) => r.id === pair?.first);
+    const b = input.findings.find((r) => r.id === pair?.second);
+    if (!a || !b || a === b || seen.has(a.id) || seen.has(b.id)) continue;
+    const i = input.text.indexOf(a.quote),
+      j = input.text.indexOf(b.quote);
+    if (i < j + b.quote.length && j < i + a.quote.length) continue;
+    seen.add(a.id);
+    seen.add(b.id);
+    result.push({
+      kind: "conflict",
+      first: a.id,
+      second: b.id,
+      quote: a.quote,
+      other: b.quote,
+    });
+  }
+  return result;
+}
 
 function validSpans(source: string, values: unknown, limit: number) {
   if (!Array.isArray(values) || values.length > limit) throw Error();
@@ -44,7 +117,9 @@ export async function requestReview(
   targets: Target[],
   rows: Item[],
   signal: AbortSignal,
+  checkPhrases = false,
 ): Promise<Choice[]> {
+  const input = reviewInput(source, targets, rows, checkPhrases);
   const runId = crypto.randomUUID();
   const res = await fetch("/api/analyse?engine=review", {
     method: "POST",
@@ -58,8 +133,7 @@ export async function requestReview(
       version: 1,
       runId,
       sourceId: "request",
-      text: source,
-      targets,
+      ...input,
     }),
   });
   if (!res.ok) throw Error();
@@ -67,7 +141,7 @@ export async function requestReview(
   if (data?.ok !== true || data.runId !== runId || data.version !== 1)
     throw Error();
   const drafts = verifiedDrafts(source, targets, data.drafts, rows);
-  const choices: Choice[] = [];
+  const choices: Choice[] = conflicts(input, data.conflicts);
   const parts = [...clauses(source)];
   const overlaps = (q: string) => {
     const start = source.indexOf(q),
@@ -121,9 +195,46 @@ export function applyReview(source: string, rows: Item[], selected: Choice[]) {
   let next = Math.max(-1, ...updated.map((i) => i.id)) + 1;
   for (const choice of selected) {
     if (choice.kind === "question") continue;
+    if (choice.kind === "conflict") {
+      const pair = conflicts(reviewInput(source, [], updated, false), [
+        choice,
+      ])[0];
+      if (
+        pair?.kind !== "conflict" ||
+        pair.quote !== choice.quote ||
+        pair.other !== choice.other
+      )
+        continue;
+      updated = updated.map((row) => {
+        if (row.id !== choice.first && row.id !== choice.second) return row;
+        const other = row.id === choice.first ? choice.second : choice.first;
+        return {
+          ...row,
+          status: "Unclear" as const,
+          conflict: "review-" + choice.first + "-" + choice.second,
+          related: [...new Set([...(row.related ?? []), other])],
+          done: false,
+          skip: false,
+          reason: "Reviewer flagged potentially incompatible instructions.",
+          question:
+            "How should we reconcile “" +
+            choice.quote +
+            "” and “" +
+            choice.other +
+            "”?",
+        };
+      });
+      continue;
+    }
     const task = choice.kind === "task",
       quote = choice.quote,
       start = source.indexOf(quote);
+    if (
+      start < 0 ||
+      source.lastIndexOf(quote) !== start ||
+      (task && !eligibleQuote(source, quote, updated))
+    )
+      continue;
     if (task)
       updated = updated.filter((i) => !(i.task && i.status === "Missing"));
     updated.push({

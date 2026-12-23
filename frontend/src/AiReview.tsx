@@ -1,16 +1,23 @@
 import { useRef, useEffect, useState } from "react";
 import type { Item } from "./analysis";
 import { targetsFor } from "./refine";
-import { requestReview, applyReview, type Choice } from "./cloudReview";
+import {
+  reviewInput,
+  requestReview,
+  applyReview,
+  type Choice,
+} from "./cloudReview";
 
 export function AiReview({
   source,
+  checkPhrases,
   rows,
   preview,
   close,
   save,
 }: {
   source: string;
+  checkPhrases: boolean;
   rows: Item[];
   preview: boolean;
   close: () => void;
@@ -28,7 +35,8 @@ export function AiReview({
   }, [preview]);
   useEffect(() => () => active.current?.abort(), []);
   async function run() {
-    dialog.current?.close();
+    if (active.current || !dialog.current?.open) return;
+    dialog.current.close();
     const client = new AbortController();
     active.current = client;
     const timer = setTimeout(() => client.abort(), 13000);
@@ -37,7 +45,13 @@ export function AiReview({
     set([]);
     select([]);
     try {
-      const results = await requestReview(source, targets, rows, client.signal);
+      const results = await requestReview(
+        source,
+        targets,
+        rows,
+        client.signal,
+        checkPhrases,
+      );
       if (client.signal.aborted) throw Error();
       set(results);
       say(
@@ -50,6 +64,7 @@ export function AiReview({
         "Gemini review cancelled or unavailable. Your local results are unchanged.",
       );
     } finally {
+      active.current = null;
       clearTimeout(timer);
       wait(false);
     }
@@ -76,16 +91,22 @@ export function AiReview({
       >
         <h3>Review with Google Gemini?</h3>
         <p>
-          Gemini can suggest missed tasks, flag ambiguous wording and draft
-          questions. Google receives the request and question options below,
-          plus grammatical tags and token positions. Use anonymised data. Unpaid
-          services may use submissions for training and human review.
+          Gemini checks for missed tasks, ambiguity, missing decisions and
+          conflicts. Google receives the request, quoted findings and question
+          options below, plus grammatical tags and positions
+          {checkPhrases ? " of possible tasks from spaCy" : ""}. You decide what
+          to apply. Readiness stays local. Use anonymised data. Unpaid services
+          may use submissions for training and human review.
         </p>
         <textarea
           aria-label="AI review data"
           readOnly
           rows={7}
-          value={JSON.stringify({ text: source, targets }, null, 2)}
+          value={JSON.stringify(
+            reviewInput(source, targets, rows, checkPhrases),
+            null,
+            2,
+          )}
         />
         <div className="line">
           <button onClick={() => dialog.current?.close()}>
@@ -117,6 +138,15 @@ export function AiReview({
                 {choice.proposal.wording}
                 <br />
                 <small>Source · “{choice.proposal.evidence}”</small>
+              </>
+            ) : choice.kind === "conflict" ? (
+              <>
+                Flag possible conflict · “{choice.quote}” and “{choice.other}”
+                <br />
+                <small>
+                  Reopen both findings for clarification and remove their tasks
+                  from the checklist until resolved.
+                </small>
               </>
             ) : (
               <>

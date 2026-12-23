@@ -57,3 +57,21 @@ Compared task extraction with 8495200 using four new synthetic batches. Recovere
 - [x] Added role and action extraction, list parsing, contextual classification, linked references and prioritised questions. Compared public descriptions with the pre-change browser snapshot. See TESTING.md for the score breakdown.
 - [x] Verified the catalogue example in Chrome with local spaCy at widths of 360 and 1240 pixels. The initial five questions cover navigation, performance, handover format, form fields and product count.
 - [ ] Improve coverage of existing-system work, deduplication, nested deliverables and operational dates. Retest against independently labelled requests.
+
+## 23 December 2026 — Round 3 candidate
+
+- [x] Checkpoint 0145434 pushed to main before the release changes. Preserved the historical 12-brief baseline and audited 56 misses. See [the audit](bench/ROUND3.md).
+- [x] Codex implemented coordinated task extraction, role separation, list and heading handling, a standalone build and browser checks. [Round 3 report](ROUND3.md) includes steps for hosting and a demo.
+- [ ] New blind requests remain below 95% recall. Obtain independently reviewed labels, test in a target hosting environment and complete contributor details before submission. Public hosting remains with the user.
+
+
+## 23 December 2026 — Rules and grammar review
+
+- [x] Implemented the nine-stage Rules and spaCy iteration and compared public excerpts. See bench/PIPELINE.md.
+- [ ] Independently annotate more whole client briefs, verify dataset usage rights, address grouped deliverables and asset false positives, then retest on a new holdout. No claim of 95% real-world recall.
+
+
+## 23 December 2026 — AI mode review
+
+- [x] Optional Gemini hybrid review now handles quoted conflict pairs with preview, deliberate selection and undo. Private backend configuration and local fallback verified.
+- [ ] Test a permitted anonymised sample with live Gemini and compare accepted results, cost and latency before reporting provider gains.

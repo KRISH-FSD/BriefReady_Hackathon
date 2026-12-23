@@ -138,3 +138,19 @@ Pooled task precision rose from 75.0% to 88.5% and recall from 11.8% to 45.1%. T
 Separately the supplied B2B catalogue scenario matched 1/1 then 14/14 predictions against 14 labelled capabilities, with 1/5 then 5/5 useful questions. Count website, catalogue, browsing, form request, contact integration, service highlights, category access, product information display, email delivery, dashboard storage, management, creation, stock changes and case studies separately. This scenario guided development.
 
 Checks passed for 64 frontend tests, 8 Chrome journeys, type checking, lint, production build, 450 existing task requests, 41 intelligence cases and 20 context cases. Two additional Chrome runs against the loopback spaCy service verified the B2B checklist count, questions, exclusions, request destination and horizontal fit. No live Gemini test.
+
+## 23 December 2026 — Round 3 release checks
+
+Browser-only capability replay compared with 0145434. [Detailed scores and 56 missed tasks](bench/ROUND3.md). Node 24 lint, TypeScript checks, both production builds, 75 frontend tests, 450 exact regression cases, 41 intelligence checks, 20 context checks and 8 standard Chrome journeys passed. Use `npm run build:static` then `npm run test:static` from frontend for a separate Chrome check of a production subpath, keyboard activation, copy, storage, no API access and reload. Build logged lucide-react module directive warnings. No live Gemini request or public deployment.
+
+Replayed the 33 public requests and supplied catalogue example in the standalone browser build. Each request used one of five viewport widths. Review, questions and brief fit the tested widths with matching task counts, no console or page errors and no unexpected network requests. The separate synthetic static test covers copy. This does not establish accessibility conformance, latency on other hardware or real-user satisfaction.
+
+
+## 23 December 2026 — Rules and grammar review
+
+See bench/PIPELINE.md for separate automatic and assisted metrics. Run bench/audit_sources.py, bench/attachment.py, bench/external.py and bench/public-metrics.py with the backend Python interpreter from the repository root. Run bench/local_browser.py after the normal production build. The public summary aggregates manual judgements and cannot recreate the original texts from hashes.
+
+
+## 23 December 2026 — AI mode review
+
+Passed 84 frontend tests, 15 API tests, lint, both production builds, eight standard browser tests, one static browser journey, 41 intelligence and 20 question checks. The loopback spaCy flow passed at widths 390 and 1300. A separate local Chrome smoke check at both widths used the real frontend, parser, API and SDK with the provider transport simulated. It verified preview, single send, conflict selection, checklist removal and undo. Dependency warnings remain. No live key, provider accuracy, latency or billing verification.

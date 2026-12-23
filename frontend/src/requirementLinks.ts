@@ -143,7 +143,11 @@ export function connectRequirements(items: Item[], add: Add) {
     }
   }
   for (const context of items.filter(
-    (i) => i.label === "User role" && /\bor\b/i.test(i.quote),
+    (i) =>
+      i.label === "User role" &&
+      /\b(?:via|through|using|on)\b.+\bor\b.+\b(?:via|through|using|on)\b/i.test(
+        i.quote,
+      ),
   )) {
     const actions = items.filter(
       (i) => i.related?.includes(context.id) && i.task,
@@ -164,7 +168,6 @@ export function connectRequirements(items: Item[], add: Add) {
       }
     }
   }
-  askAboutFeatures(items, add);
   const forms = tasks.filter((i) =>
     /\b(?:enquiry|inquiry|quotation|quote|contact|registration|application|booking) form\b/i.test(
       i.quote,
@@ -197,7 +200,8 @@ export function connectRequirements(items: Item[], add: Add) {
 
 // Ask only about parameters of a requested capability. Evidence for an answer
 // anywhere in a client's findings suppresses the corresponding prompt.
-function askAboutFeatures(items: Item[], add: Add) {
+
+export function decisionGaps(items: Item[], clientText: string, add: Add) {
   const work = items.filter(
     (i) =>
       i.task &&
@@ -205,15 +209,33 @@ function askAboutFeatures(items: Item[], add: Add) {
       i.polarity === "include" &&
       i.status === "Confirmed",
   );
-  if (work.length < 3) return;
-  const clientText = items
-    .filter((i) => i.speaker === "client")
-    .map((i) => i.quote)
-    .join(" ");
+  if (!work.length) return;
+  // Keep generic discovery questions in the existing optional decisions panel
+  // while there are several explicit ambiguities to resolve first.
+  const clarifyFirst =
+    items.filter((i) => i.status === "Unclear" && !i.optional).length >= 3;
   const prompts: [RegExp, RegExp, string, string][] = [
     [
-      /\b(?:spreadsheet|workbook|excel file|macro|reports?)\b/i,
-      /\b(?:source (?:data|file)|csv|data source|export from|import from)\b/i,
+      /\bmobile app(?:lication)?\b/i,
+      /\b(?:ios|android|iphone|ipad|cross[- ]platform|both platforms)\b/i,
+      "Platforms",
+      "Which mobile platforms must the first release support?",
+    ],
+    [
+      /\b(?:automation|automated workflow)\b/i,
+      /\b(?:trigger|every|when|whenever|daily|weekly|schedule|on receipt)\b/i,
+      "Trigger",
+      "What event or schedule should start the automation?",
+    ],
+    [
+      /\b(?:logo|brand identity|illustration|brochure|flyer|poster|mockups?)\b/i,
+      /\b(?:file formats?|editable|vector|figma|pdf|eps|svg|png|jpe?g|psd|indd)\b/i,
+      "Handoff",
+      "Which file formats do you need at handoff?",
+    ],
+    [
+      /\b(?:dashboard|spreadsheet|workbook|excel file|macro|reports?)\b/i,
+      /\b(?:source (?:data|file)|csv|data source|api|database|google sheets|excel workbook|export from|import from)\b/i,
       "Data source",
       "Where will the source data come from, and can you share a sample?",
     ],
@@ -270,8 +292,19 @@ function askAboutFeatures(items: Item[], add: Add) {
     const feature = work.find((r) => trigger.test(r.quote));
     if (
       !feature ||
+      (clarifyFirst && ["Platforms", "Trigger", "Handoff"].includes(label)) ||
       answered.test(clientText) ||
       items.some((r) => r.label === label)
+    )
+      continue;
+    // Reuse the existing Requirements question for a standalone design.
+    if (
+      label === "Handoff" &&
+      !items.some(
+        (i) =>
+          i.category === "Details" &&
+          !["Speaker", "Context or possible work"].includes(i.label),
+      )
     )
       continue;
     add("Details", label, "", -1, question);

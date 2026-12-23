@@ -32,3 +32,17 @@ Use curated ARTA language for clarification only. Keep PURE as an external diagn
 ## 22 December 2026 — Role and requirement extraction
 
 Keep first-pass analysis deterministic and standalone. Use explicit subjects, actions, list headings, modality and linked evidence when refining scope and questions. Preserve choice points for review. Score the automatic checklist separately from optional candidates. Public briefs serve as manual evaluation data only. Do not use posting IDs, memorised prompts or site-specific results in application logic.
+
+## 23 December 2026 — Shared evidence and static release
+
+Retain original UTF-16 spans in the existing evidence array when a list shares an object or a subject. Distinguish tasks by related role and object when consolidating. Keep first-run and diagnostic replay results separate. Add a dedicated static build with relative asset paths and no network API capability. This release does not introduce a server, persistence, new model, public deployment or new runtime dependency.
+
+
+## 23 December 2026 — Rules and grammar review
+
+Use reviewed vocabulary and bounded grammar patterns without retraining. DS1 evaluation exports repeat the same inputs and PURE overlaps ARTA. Treat these as diagnostics. Count suggestions separately from automatic tasks and freeze public excerpt labels before scoring. Do not infer clinical, commercial or product scope from dataset vocabulary.
+
+
+## 23 December 2026 — AI mode review
+
+Extend the existing single combined Gemini review. Keep question and phrase reviews separately consented and hide all three outside AI mode. Use IDs for conflict suggestions so the model cannot supply replacement facts. Keep the existing model default and the deterministic score. Use the ignored backend settings file with a three-name allowlist and no shell expansion.

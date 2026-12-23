@@ -26,12 +26,17 @@ Run from the project root in Windows PowerShell with Python 3.10 and Node 24.
 
 Open http://127.0.0.1:8010. The loopback service advertises initialNlp and parser when English parser weights are available. The checked spaCy option sends the original request once per analysis to the same-origin patterns endpoint. No cloud consent or LLM is involved. Check phrases remains a manual retry. The static Vite preview works with browser rules alone.
 
-Optional Gemini — set GEMINI_ENABLED=true and GEMINI_API_KEY in the server process environment before starting. GEMINI_MODEL defaults to gemini-3.5-flash-lite. Only the previewed source is sent with explicit per-request consent, an eight-second timeout and no automatic retries. Never put keys in frontend variables. Use anonymised data. Unpaid services can use submissions to improve products.
+Optional Gemini — set GEMINI_ENABLED=true and GEMINI_API_KEY in the server process environment before starting. GEMINI_MODEL defaults to gemini-3.5-flash-lite. The separate task-only request sends just the previewed source with explicit per-request consent, an eight-second timeout and no automatic retries. Never put keys in frontend variables. Use anonymised data. Unpaid services can use submissions to improve products.
 
 The questions engine uses the same restricted POST endpoint and per-request Gemini consent header. It accepts at most five targets and sends the previewed request and wording choices with spaCy dependency positions. With dynamic set to true, return up to five drafts with target ID, topic, question and source evidence. Reserve ID -1 for at most one new topic. Legacy requests still receive choice IDs and reason codes. With no parser it uses empty syntax hints. Never include credentials in browser code.
 
-AI mode uses engine=review for one Gemini call with explicit per-run consent. It returns up to ten task quotes, five ambiguity quotes and five question drafts. The server adds local syntax hints. Without credentials only local workflows are offered.
+AI mode uses engine=review for one Gemini call with explicit per-run consent. It returns up to ten task quotes, five ambiguity quotes, up to three conflict pairs and five question drafts. The server adds local syntax hints and, when phrase checking is selected, up to 30 candidate positions. On startup the backend also reads the three Gemini settings from its own ignored .env file. Process settings take priority. Without credentials only local workflows are offered.
 
 Object suggestions follow the direct object and coordinated noun heads. Compare English UD obj to spaCy dobj/obj with python bench/attachment.py in the backend environment. Uses gold token boundaries, 150 object-bearing sentences per split. UD English EWT is CC BY-SA 4.0, see https://universaldependencies.org/treebanks/en_ewt/. No weights changed.
 
 Use parallel multiword nominal spans for coordinated direct requests where dependency attachments conflict. Keep ordinary dependency matching for other objects. Guard client-side supply commitments and discussion prompts. Return only review candidates.
+
+
+## 23 December 2026 — Rules and grammar review
+
+Local analysis also reads frontend/src/qualityTerms.json. Keep both generated vocabulary and lexicon beside the backend when running locally. The grammar path recognises explicit role predicates and passive obligations. Suggestions require review. Run bench/local_browser.py with the backend interpreter after building the normal frontend to exercise Chrome and the real parser.

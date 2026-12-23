@@ -131,25 +131,35 @@ function App() {
                 Paste
               </button>
             </div>
-            <div className="modeBar">
-              <button
-                type="button"
-                aria-label="AI mode"
-                aria-pressed={ai}
-                aria-describedby="modeHint"
-                disabled={!ready}
-                onClick={() => setAI(!ai)}
-              >
-                <Sparkles /> AI mode <span>{ai ? "On" : "Off"}</span>
-              </button>
-              <small id="modeHint">
-                {!ready
-                  ? "Gemini unavailable · Local analysis available"
-                  : ai
-                    ? "Check tasks, ambiguities and questions. Preview before sending to Google."
-                    : "Use Gemini for an optional second review."}
-              </small>
-            </div>
+            {import.meta.env.MODE === "standalone" ? (
+              <div className="modeBar">
+                <ShieldCheck aria-hidden="true" />
+                <small>
+                  Private review in this browser. Copy your work before
+                  refreshing.
+                </small>
+              </div>
+            ) : (
+              <div className="modeBar">
+                <button
+                  type="button"
+                  aria-label="AI mode"
+                  aria-pressed={ai}
+                  aria-describedby="modeHint"
+                  disabled={!ready}
+                  onClick={() => setAI(!ai)}
+                >
+                  <Sparkles /> AI mode <span>{ai ? "On" : "Off"}</span>
+                </button>
+                <small id="modeHint">
+                  {!ready
+                    ? "Gemini unavailable · Local analysis available"
+                    : ai
+                      ? "Review scope, conflicts and questions. Preview before sending to Google."
+                      : "Use Gemini for an optional second review."}
+                </small>
+              </div>
+            )}
             <textarea
               id="request"
               placeholder="Paste a client email, chat, or project description here…"

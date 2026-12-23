@@ -56,3 +56,19 @@ Preserve bounded noun modifiers on named artifacts. Defer ambiguous single keywo
 The browser reads explicit capability predicates, feature lists and requirements before falling back to keyword mentions. Quotes use original UTF-16 offsets. Keep shared objects together and attach role evidence when available. Coalesce a contact channel with its explicit placement only when the earlier use is unique and no other speaker intervenes. Ambiguous alternatives require review. Existing assets, supplier commitments, bid instructions, field lists and performance expectations have different roles from requested tasks. Missing decisions can reference confirmed work without manufacturing a quote.
 
 These are English heuristics. They require no remote model or new dependency. Review densely formatted lists, changes to existing systems, milestones and short repeated nouns against their source. See TESTING.md for manual public-brief results and limitations.
+
+## 23 December 2026 — Coordinated work
+
+Inspect explicit headings, grammatical roles and shared actions before falling back to simple keyword mentions. Only allow client clauses. Preserve a shared object or subject as an additional exact span and render separate quotes rather than manufacturing a contiguous phrase. Keep different roles separate when combining duplicates. User choices, acceptance constraints and bid sections need independent review. The [public evaluation](bench/ROUND3.md) shows substantial remaining gaps for other phrasing.
+
+
+## 23 December 2026 — Rules and grammar review
+
+The browser preserves the request and uses a same-length view for segmentation. Informal negative contractions cannot authorize work. Quality checks run before structured clause extraction, with reviewed ARTA terms scoped to noun and predicate patterns. Comparison, quantity and frequency questions reuse exact text. Page limits only conflict with incompatible counts. Short requests can open linked decisions after conflicts resolve. Three or more explicit ambiguities defer generic platform, trigger and format prompts to optional review.
+
+The loopback parser shares the generated terms and uses dependency structure to propose passive subjects and complete role actions. A client still needs to confirm every suggestion. The browser checks attributed scope, overlap, exclusions and exact evidence. No model weights, provider contract, new service or runtime dataset required. See bench/PIPELINE.md for evaluation limits.
+
+
+## 23 December 2026 — AI mode review
+
+The combined review pairs browser rule evidence with local grammar hints, optional proposed task positions and question targets. Gemini reviews the whole request for overlooked scope, missing decisions, ambiguity and semantic contradictions. It can propose up to one new question topic. Only the user can apply suggestions. Contradictions require two distinct existing rule findings, with their original quotes preserved. Unknown or overlapping IDs are ignored. Readiness uses the same local categories in both modes.

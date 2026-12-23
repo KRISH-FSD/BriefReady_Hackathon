@@ -70,21 +70,10 @@ export function listedScope(s: string, offset: number, add: Add) {
 
 // Carry an explicit heading only inside the current bullet list.
 export function bulletScope(s: string, offset: number, text: string, add: Add) {
-  const before = text.slice(0, offset);
-  if (numberedScope(s, offset, text, add)) return true;
-  if (!/•\s*$/.test(before)) return false;
-  const line = before.slice(before.lastIndexOf("\n") + 1);
-  const heading = [
-    ...line.matchAll(
-      /\b(core structure|pages|features|objectives|goals|tasks|work items|(?:core )?functionality|key requirements|project scope|deliverables|acceptance criteria|qualifications|ideal skills|experience|optional|examples)(?:\s+(?:are|are clear|i expect|we expect|must include|should include|include|includes))?\s*:?\s*•/gi,
-    ),
-  ].at(-1);
-  const header = heading?.[1];
-  if (!header || !heading) return false;
-  const intro = line
-    .slice(0, heading.index)
-    .split(/[.!?;•]/)
-    .at(-1)!;
+  const list = listHeader(text, offset);
+  if (!list) return numberedScope(s, offset, text, add);
+  const { header, intro } = list;
+  if (/qualifications|skills|experience/i.test(header)) return true;
   if (
     /qualifications|skills|experience|optional|examples/i.test(header) ||
     negative.test(intro) ||
@@ -122,6 +111,13 @@ export function bulletScope(s: string, offset: number, text: string, add: Add) {
       if (what !== s) add("Details", "Feature context", s, offset);
       return true;
     }
+  }
+  // When numbered sections have been flattened, the next section number
+  // can be attached to the last bullet before the sentence boundary.
+  if (/\s\d+$/.test(s) && /^\.\s+[A-Z]/.test(text.slice(offset + s.length))) {
+    const number = Number(s.slice(s.lastIndexOf(" ") + 1));
+    if (number > 1 && text.slice(0, offset).includes(" " + (number - 1) + ". "))
+      s = s.slice(0, s.lastIndexOf(" "));
   }
   const raw = s.split(
     /\s+(?:key requirements|core structure|project scope|deliverables|acceptance criteria|qualifications|ideal skills|experience)\b/i,
@@ -215,7 +211,7 @@ export function bulletScope(s: string, offset: number, text: string, add: Add) {
     /^(?:clean|modern|simple|easy|fast|professional|responsive|mobile-first|user-friendly)\b/i.test(
       item,
     ) &&
-    !/\b(?:editing|forms?|login|payments?|checkout|search|registration|menus?|documentation|guides?|tutorials?|websites?|dashboards?|apps?|portals?|reports?|pages?)\b/i.test(
+    !/\b(?:editing|forms?|login|payments?|checkout|search|registration|menus?|documentation|source code|sheets?|guides?|tutorials?|websites?|dashboards?|apps?|portals?|reports?|pages?)\b/i.test(
       item,
     )
   )
@@ -437,4 +433,61 @@ export function statedWork(s: string, offset: number, add: Add) {
   }
   add("Details", "User role", scope, offset);
   return true;
+}
+
+// Reuse the nearest list heading across line breaks, stopping at blank lines,
+// speaker changes or prose. Whitespace is only normalised in this heading view.
+export function listHeader(text: string, offset: number) {
+  const before = text.slice(0, offset);
+  const marker = before.match(
+    /(?:\u2022|(?:^|\n)[ \t]*(?:[-*]|\d+[.)]))[ \t]*$/,
+  );
+  if (!marker) return;
+  const lines = before.slice(0, marker.index).trimEnd().split(/\r?\n/);
+  let index = lines.length - 1;
+  while (index >= 0 && /^\s*(?:[-*\u2022]|\d+[.)])\s+/.test(lines[index]))
+    index--;
+  if (index < 0 || !lines[index].trim()) return;
+  const raw = lines[index];
+  // A new application or bidding section ends any earlier scope heading.
+  const nearestSection = raw
+    .split(/\u2022/)
+    .reverse()
+    .find((segment) => /:\s*$/.test(segment));
+  if (
+    nearestSection &&
+    /\b(?:proposal|bid|portfolio|application instructions|applying|your reply|you reply|your response|when responding|submit your|your qualifications)\b/i.test(
+      nearestSection.split(/[.!?;]/).at(-1)!,
+    )
+  )
+    return { header: "qualifications", intro: "" };
+  // A client can introduce a list with a relative clause rather than a
+  // noun heading. Keep the prefix for the same exclusion and hedge checks.
+  const conversational = nearestSection
+    ?.split(/[.!?;]/)
+    .at(-1)
+    ?.trim();
+  if (
+    conversational &&
+    !/\b(?:if|might|could|optional|instead|consider|example|later|maybe|not|no|avoid|without|would like to discuss|experience|skills|portfolio|proposal|bid|candidate|suggest|discuss|already)\b/i.test(
+      conversational,
+    )
+  ) {
+    const intro = conversational.match(
+      /^(?:(?:here(?: is|['’]s) )?what (?:i|we)(?:['’]m|['’]re| am| are) looking for|what (?:i|we) (?:need|want|expect) (?:you |the developer )?to (?:build|create|design|deliver|implement|add|develop)(?: (?:in|into|for|on|to) [\w -]{1,50})?)\s*:$/i,
+    );
+    if (intro) return { header: "deliverables", intro: "" };
+  }
+  const headings = [
+    ...raw.matchAll(
+      /\b((?:key |main |core |required |project |essential |primary )?(?:structure|pages|features|modules|functionality|requirements|scope(?: of work)?|objectives|goals|tasks|work items|deliverables|outputs|milestones|needs|qualifications|skills|experience|optional|examples)|acceptance criteria|must[- ]haves?|(?:i|we) (?:need|want|expect) (?:delivered|provided|included|built|completed|designed|created|implemented|developed|produced)|what (?:i|we) need|what you(?:[\x27\u2019]ll| will) (?:build|deliver|do))(?:\s+\([^()]{1,35}\))?(?:\s+(?:are|are clear|i expect|we expect|must include|should include|include|includes))?\s*:?[\t ]*(?=\u2022|$)/gi,
+    ),
+  ];
+  const heading = headings.at(-1);
+  if (!heading) return;
+  const intro = raw
+    .slice(0, heading.index)
+    .split(/[.!?;\u2022]/)
+    .at(-1)!;
+  return { header: heading[1], intro };
 }

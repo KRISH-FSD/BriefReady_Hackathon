@@ -153,6 +153,43 @@ export function questionOptions(item: Item, rows: Item[]): string[] {
       "How do you want product images and details to be kept up to date?",
     );
   switch (item.label) {
+    case "Comparison baseline":
+    case "Quality target":
+    case "Acceptance threshold":
+      return option(
+        "How should we measure " + cited + " for " + name + "?",
+        "What target would make " + cited + " acceptable to you?",
+      );
+    case "Unspecified quantity":
+      return option(
+        "You mentioned " + cited + ". What number or range should we plan for?",
+        "What minimum and maximum would you expect for " + cited + "?",
+      );
+    case "Unspecified frequency":
+      return option(
+        "What schedule should we follow for " + cited + "?",
+        "How often should this happen, and what should trigger it?",
+      );
+    case "Platforms":
+      return option(
+        "Which mobile platforms and versions must " + name + " support?",
+        "Which devices should we test " + name + " on before release?",
+      );
+    case "Data source":
+      return option(
+        "Where will the data for " + name + " come from?",
+        "Which source should we connect, and can you share sample data?",
+      );
+    case "Handoff":
+      return option(
+        "Which file formats do you need for " + name + "?",
+        "How will you use the finished files, and do you need editable originals?",
+      );
+    case "Trigger":
+      return option(
+        "What event or schedule should start " + name + "?",
+        "When should the workflow run, and what input starts it?",
+      );
     case "Pages":
       return option(
         "Which pages should we include in " + name + "?",
@@ -264,6 +301,19 @@ export function questionOptions(item: Item, rows: Item[]): string[] {
                 : "Which checks must " + name + " pass before you sign off?",
       );
     case "Requirements":
+      if (
+        visual &&
+        !rows.some(
+          (r) =>
+            r.label === "Handoff" ||
+            (r.speaker === "client" &&
+              /\b(?:svg|png|pdf|eps|psd|figma|file formats?)\b/i.test(r.quote)),
+        )
+      )
+        return option(
+          "Which sizes and file formats do you need for " + name + "?",
+          "How will the design be used, and what file formats do you need?",
+        );
       return option(
         "What specific requirements should " + name + " meet?",
         visual

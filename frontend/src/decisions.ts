@@ -251,7 +251,9 @@ const numbers = [
   "ten",
 ];
 function pageCount(value: string) {
-  if (/\b(up\s*to|at least|no more|about|roughly|around)\b/i.test(value))
+  if (
+    /\b(up\s*to|at least|at most|no more|about|roughly|around)\b/i.test(value)
+  )
     return;
   const count = value.match(
     /\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten)[ -]pages?\b/i,
@@ -273,6 +275,26 @@ export function checkConflicts(rows: Item[]) {
     list.push(row);
     members.set(value, list);
     groups.set(kind, members);
+  }
+  const pageRows = rows.filter(
+    (r) => r.label === "Page count" && r.status === "Confirmed",
+  );
+  for (const limit of pageRows) {
+    const cap = limit.quote.match(
+      /\b(?:up\s*to|at most|no more than)\s+(\d+) pages?\b/i,
+    );
+    if (!cap) continue;
+    const exceeded = pageRows.filter(
+      (r) => (pageCount(r.quote) ?? 0) > Number(cap[1]),
+    );
+    if (exceeded.length || pages.length > Number(cap[1])) {
+      for (const r of [limit, ...exceeded])
+        flag(
+          r,
+          "page_count",
+          "Which pages should fit within the stated limit?",
+        );
+    }
   }
   const staticSite = rows.find(
     (i) =>
@@ -331,7 +353,14 @@ export function checkConflicts(rows: Item[]) {
     const access = /my orders|account|profiles?/i.test(row.quote);
     const conflict = exclude.find(
       (i) =>
-        i.quote.toLowerCase().includes(subject) ||
+        (
+          " " +
+          i.quote
+            .toLowerCase()
+            .replace(/\bpayments\b/g, "payment")
+            .replace(/[^\p{L}\d-]+/gu, " ") +
+          " "
+        ).includes(" " + subject.replace(/[^\p{L}\d-]+/gu, " ") + " ") ||
         (object &&
           i.quote
             .toLowerCase()
@@ -384,9 +413,23 @@ export function consolidate(items: Item[]) {
   const kept: Item[] = [];
   const aliases = new Map<number, number>();
   const seen = new Map<string, Item>();
+  const roles = new Map(
+    items
+      .filter((i) => i.label === "User role")
+      .map((i) => [
+        i.id,
+        i.quote.split(/\s+(?:must|shall|should|need to)\s+/i)[0].toLowerCase(),
+      ]),
+  );
   for (const row of items) {
+    const role = row.related?.map((id) => roles.get(id)).find(Boolean);
+    if (role && row.key) row.key = JSON.stringify([row.key, role]);
     const key = [
+      role,
       row.label,
+      row.label.startsWith("Shared ")
+        ? row.evidence?.[1]?.quote.toLowerCase()
+        : "",
       row.quote.toLowerCase(),
       row.status,
       row.conflict,
@@ -416,6 +459,7 @@ export function consolidate(items: Item[]) {
             [
               "Alternative",
               "Performance target",
+              "Platforms",
               "Data source",
               "Gallery size",
               "Order changes",

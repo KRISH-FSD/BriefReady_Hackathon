@@ -312,6 +312,10 @@ Initial limits are 10,000 text units, 128 KiB request body, 100 candidates and 1
 
 Select a model only after comparing rules alone and assisted review on the same labelled examples. Measure incorrect commitments, missed requirements, quote accuracy, latency, cost and human correction time. Disclose the actual provider, model, retention terms and limitations if used.
 
+### Combined review extension
+
+The version 1 loopback review request optionally carries checkPhrases and up to 40 findings with a local ID, unique source quote and task, exclusion or detail role. The preview includes these findings and at most five wording targets. The server derives dependency hints and optional candidate positions from that same input. Only a user-confirmed send can initiate the cloud call. The response may add up to three disjoint pairs of finding IDs in conflicts. Reject unknown, overlapping, stale or edited pairs. Applying a selected pair reopens both decisions as Unclear in one undoable action. Scores and checklist membership are derived locally. No score or final decision comes from the provider.
+
 ## 10. Persistence, privacy and recovery
 
 - Temporary mode keeps the session in memory. Explain refresh loss. No raw content in URLs, analytics, crash reports, logs or persistent caches. Render source and output as inert text. Avoid HTML insertion.
