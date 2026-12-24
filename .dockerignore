@@ -6,7 +6,6 @@ backend/__pycache__
 frontend/node_modules
 frontend/dist
 frontend/dist-static
-frontend/gif
 dataset
 TEST_PROMPT.TXT
 bench
