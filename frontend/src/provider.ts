@@ -90,7 +90,6 @@ export async function suggest(
 
 export async function capabilities(signal: AbortSignal) {
   if (import.meta.env.MODE === "standalone") return;
-  if (!["localhost", "127.0.0.1"].includes(location.hostname)) return;
   const r = await fetch("/api/capabilities", {
     signal,
     redirect: "error",
