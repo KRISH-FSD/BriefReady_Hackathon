@@ -1,6 +1,7 @@
 import { reviewMessage } from "./aiErrors";
 import { useRef, useEffect, useState } from "react";
 import type { Item } from "./analysis";
+import thoughtfulRobotGif from "../gif/Thoughtful tiny robot mascot.gif";
 import { scanOutgoingText } from "./aiSecurity";
 import { SecurityCheck, useSecurityPreview } from "./SecurityCheck";
 import { DialogHeader, closeOnBackdrop } from "./dialog";
@@ -202,9 +203,18 @@ export function AiReview({
         </div>
       </dialog>
       {message && (
-        <small role="status" className="aiStatus">
-          {message}
-        </small>
+        <div className="aiStatusRow">
+          {busy && (
+            <img
+              src={thoughtfulRobotGif}
+              alt=""
+              className="mascotGif mascotThinking"
+            />
+          )}
+          <small role="status" className="aiStatus">
+            {message}
+          </small>
+        </div>
       )}
       {visible.length > 0 && (
         <div className="aiSummaryBadges">

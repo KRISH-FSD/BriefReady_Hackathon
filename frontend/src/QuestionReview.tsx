@@ -6,6 +6,7 @@ import { scanOutgoingText } from "./aiSecurity";
 import { SecurityCheck, useSecurityPreview } from "./SecurityCheck";
 import { DialogHeader, closeOnBackdrop } from "./dialog";
 import { refine, targetsFor, type Proposal, type Target } from "./refine";
+import thoughtfulRobotGif from "../gif/Thoughtful tiny robot mascot.gif";
 
 export function QuestionReview({
   cloud,
@@ -200,7 +201,18 @@ function ReviewOptions({
           </div>
         </dialog>
       )}
-      <p role="status">{message}</p>
+      {message && (
+        <div className="aiStatusRow">
+          {busy && (
+            <img
+              src={thoughtfulRobotGif}
+              alt=""
+              className="mascotGif mascotThinking"
+            />
+          )}
+          <p role="status">{message}</p>
+        </div>
+      )}
       {visibleProposals.map(({ target, wording, reason, evidence }) => (
         <article key={target.id}>
           <strong>{target.topic}</strong> · {reason}

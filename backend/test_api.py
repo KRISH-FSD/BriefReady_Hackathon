@@ -25,7 +25,7 @@ def test_examples():
 def test_boundaries():
     assert client.post(url, json=body, headers={"origin":"https://other.example"}).status_code == 403
     assert client.post(url, json={**body, "text":"   "}).status_code == 400
-    assert client.post(url, json={**body, "text":"a"*140000}).status_code == 413
+    assert client.post(url, json={**body, "text":"a"*530000}).status_code == 413
 
 
 def test_unsupported_and_failure(monkeypatch):

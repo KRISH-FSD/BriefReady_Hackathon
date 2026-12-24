@@ -69,7 +69,7 @@ class Payload(BaseModel):
     version: Literal[1]
     runId: str = Field(min_length=1, max_length=100)
     sourceId: str = Field(min_length=1, max_length=100)
-    text: str = Field(min_length=1, max_length=10000)
+    text: str = Field(min_length=1, max_length=50000)
 
 
 class Suggestions(BaseModel):
@@ -568,7 +568,8 @@ def allowed_request_origin(request: Request) -> bool:
         if h.strip()
     }
     host_only = host.split(":", 1)[0].lower()
-    if not is_local and host_only not in configured_hosts and host.lower() not in configured_hosts:
+    is_railway = bool(os.getenv("RAILWAY_ENVIRONMENT") or os.getenv("RAILWAY_SERVICE_ID")) and host_only.endswith(".up.railway.app")
+    if not is_local and not is_railway and host_only not in configured_hosts and host.lower() not in configured_hosts:
         return False
     origin = request.headers.get("origin")
     if origin is None:
@@ -591,12 +592,12 @@ async def analyse(request: Request, engine: Literal["patterns", "ollama", "gemin
         body = bytearray()
         async for chunk in request.stream():
             body.extend(chunk)
-            if len(body) > 131072:
+            if len(body) > 524288:
                 return failure(413, "TOO_LARGE")
         try:
             schema = {"questions": QuestionPayload, "review": ReviewPayload}.get(engine, Payload)
             payload = schema.model_validate_json(body)
-            if not payload.text.strip() or len(payload.text.encode("utf-16-le")) > 20000:
+            if not payload.text.strip() or len(payload.text.encode("utf-16-le")) > 100000:
                 raise ValueError()
         except (ValueError, ValidationError):
             return failure(400, "INVALID")

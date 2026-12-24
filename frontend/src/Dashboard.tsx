@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useRef, useState } from "react";
 import { applicableCategories, categories, type Item } from "./analysis";
+import celebrateRobotGif from "../gif/Tiny robot celebrates with a bounce.gif";
 
 export function Readiness({
   closed,
@@ -57,6 +58,13 @@ export function Readiness({
               View categories <ChevronRight aria-hidden="true" />
             </span>
           </div>
+          {percent === 100 && (
+            <img
+              src={celebrateRobotGif}
+              alt=""
+              className="mascotGif mascotCelebrate"
+            />
+          )}
         </div>
       </button>
       <dialog

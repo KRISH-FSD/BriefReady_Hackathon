@@ -20,7 +20,7 @@ export function ClientReplies({
       </p>
       <textarea
         aria-label="Paste client reply"
-        maxLength={10000}
+        maxLength={50000}
         rows={3}
         value={text}
         onChange={(e) => set(e.target.value)}

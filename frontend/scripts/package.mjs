@@ -37,7 +37,7 @@ for (const path of await readdir(root, { recursive: true })) {
   const name = path.replaceAll("\\", "/");
   assert.match(
     name,
-    /^(?:index\.html|licenses\.txt|assets(?:\/[\w.-]+\.(?:css|js|woff2))?)$/,
+    /^(?:index\.html|licenses\.txt|assets(?:\/[\w .-]+\.(?:css|js|woff2|gif))?)$/,
     "Unexpected file: " + name,
   );
 }

@@ -119,7 +119,7 @@ test("standalone review, edits, copy and undo follow the worked example", async 
   await p.reload();
   await p.setViewportSize({ width: 320, height: 640 });
   const input = p.locator("#request");
-  await input.fill("x".repeat(10001));
+  await input.fill("x".repeat(50001));
   await analyse.click();
   await p.getByRole("alert").waitFor();
   const long =

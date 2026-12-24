@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { createElement, useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Layers,
@@ -14,10 +14,14 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import "@fontsource-variable/inter";
+import "@fontsource-variable/space-grotesk";
+import gsap from "gsap";
 import "./style.css";
 import { capabilities } from "./provider";
 import { Review } from "./Review";
 import { DialogHeader, closeOnBackdrop } from "./dialog";
+import "./brief-robot.js";
+const heroPhrases = ["a clear brief.", "a verified scope.", "clear questions."];
 const examples = [
   {
     icon: Monitor,
@@ -43,6 +47,44 @@ function App() {
   const [ai, setAI] = useState(false);
   const [ready, setReady] = useState(false);
   const [parser, setParser] = useState<boolean | null>(null);
+  const [phraseIdx, setPhraseIdx] = useState(0);
+  const phraseRef = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = setInterval(() => {
+      const el = phraseRef.current;
+      if (!el) return;
+      gsap.killTweensOf(el);
+      gsap.to(el, {
+        y: "-78%",
+        opacity: 0,
+        filter: "blur(8px)",
+        duration: 0.22,
+        ease: "power3.in",
+        onComplete: () => {
+          setPhraseIdx((n) => (n + 1) % heroPhrases.length);
+          requestAnimationFrame(() => {
+            if (!phraseRef.current) return;
+            gsap.fromTo(
+              phraseRef.current,
+              { y: "85%", opacity: 0, filter: "blur(8px)" },
+              {
+                y: "0%",
+                opacity: 1,
+                filter: "blur(0px)",
+                duration: 0.34,
+                ease: "power3.out",
+              },
+            );
+          });
+        },
+      });
+    }, 2600);
+    return () => {
+      clearInterval(id);
+      if (phraseRef.current) gsap.killTweensOf(phraseRef.current);
+    };
+  }, []);
   useEffect(() => {
     const controller = new AbortController();
     capabilities(controller.signal)
@@ -66,8 +108,23 @@ function App() {
     <div className={dark ? "app dark" : "app"}>
       <header>
         <strong>
-          <Layers />
-          BriefReady
+          <button
+            type="button"
+            className="brandBtn"
+            onClick={() => {
+              if (
+                !source ||
+                confirm("Return to the request and discard this review?")
+              ) {
+                setAI(false);
+                start("");
+                window.scrollTo({ top: 0, behavior: "auto" });
+              }
+            }}
+          >
+            <Layers />
+            BriefReady
+          </button>
         </strong>
         <button type="button" onClick={() => help.current?.showModal()}>
           <CircleHelp />
@@ -128,16 +185,24 @@ function App() {
         <main className="entry">
           <div className="heroAura" aria-hidden="true" />
           <div className="heroGrid">
-            <div className="heroCopy">
-              <h1>
-                Turn a client request into a <span>clear brief.</span>
-              </h1>
-              <p>
-                Spot unclear details, uncover missing decisions, and draft your
-                project brief.
-              </p>
+            <div className="heroMascot">
+              {createElement("brief-robot", { className: "robotHero" })}
             </div>
             <div className="heroMain">
+              <div className="heroCopy">
+                <h1>
+                  Turn a client request into{" "}
+                  <span className="heroRotator">
+                    <span ref={phraseRef} className="heroOutline">
+                      {heroPhrases[phraseIdx]}
+                    </span>
+                  </span>
+                </h1>
+                <p>
+                  Spot unclear details, uncover missing decisions, and draft
+                  your project brief.
+                </p>
+              </div>
               <section className="editor">
                 <div className="line editorHead">
                   <label htmlFor="request">
@@ -171,7 +236,7 @@ function App() {
                   }}
                 />
                 <div className="countRow">
-                  <small>{input.length.toLocaleString("en-US")} / 10,000</small>
+                  <small>{input.length.toLocaleString("en-US")} / 50,000</small>
                 </div>
                 <div className="editorFoot">
                   <div className="editorControls">
@@ -223,9 +288,9 @@ function App() {
                     type="button"
                     className="primary analyseBtn"
                     onClick={() => {
-                      if (!input.trim() || input.length > 10000)
+                      if (!input.trim() || input.length > 50000)
                         warn(
-                          "Enter a request between 1 and 10,000 characters.",
+                          "Enter a request between 1 and 50,000 characters.",
                         );
                       else start(input);
                     }}

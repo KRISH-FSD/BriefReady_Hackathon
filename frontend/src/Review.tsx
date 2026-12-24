@@ -23,6 +23,7 @@ import {
 } from "./analysis";
 import { Undo2, Redo2, Copy, ArrowUp, ArrowDown, Sparkles } from "lucide-react";
 import { outputs, carryEdits, reconcile } from "./outputs.ts";
+import celebrateRobotGif from "../gif/Tiny robot celebrates with a bounce.gif";
 type Draft = {
   source: string;
   rows: Item[];
@@ -532,7 +533,7 @@ export function Review({
           value={replacement}
           onChange={(e) => setReplacement(e.target.value)}
         />
-        <p>{replacement.length} / 10,000</p>
+        <p>{replacement.length.toLocaleString("en-US")} / 50,000</p>
         <div className="answerButtons">
           <button type="button" onClick={back}>
             Start over
@@ -544,7 +545,7 @@ export function Review({
             Cancel
           </button>
           <button
-            disabled={!replacement.trim() || replacement.length > 10000}
+            disabled={!replacement.trim() || replacement.length > 50000}
             className="primary"
             onClick={() => {
               requestDialog.current?.close();
@@ -990,7 +991,14 @@ export function Review({
                 )}
               </div>
               {!open.length && (
-                <p className="questionsEmpty">All questions resolved.</p>
+                <div className="questionsDone">
+                  <img
+                    src={celebrateRobotGif}
+                    alt=""
+                    className="mascotGif mascotCelebrate"
+                  />
+                  <p className="questionsEmpty">All questions resolved.</p>
+                </div>
               )}
               {open.length > 0 && (
                 <div className="line questionsBar">
